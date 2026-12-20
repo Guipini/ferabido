@@ -137,6 +137,7 @@ mod recurse_submodules;
 mod ref_filter;
 mod reflog_expire;
 use ferabido_porcelain::refs;
+mod credential_manager;
 mod refs_support;
 mod replace_objects;
 mod repo;
@@ -687,7 +688,7 @@ fn run(args: Vec<String>) -> CmdResult {
     // `fer` only, and only as the first argument (no global options), so
     // that git's command line stays git's.
     if !ctx.invoked_as_git && args.get(1).map(String::as_str) == Some("setup") {
-        return setup::main(&args[2..]);
+        return setup::main(&ctx, &args[2..]);
     }
     let parsed = global::parse(&mut ctx, &args[1.min(args.len())..]);
     if ferabido_trace::trace2::enabled() && matches!(parsed, Ok(global::Action::Exit(_)) | Err(_)) {

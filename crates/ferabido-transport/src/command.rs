@@ -53,6 +53,79 @@ pub fn needs_shell(cmd: &[u8]) -> bool {
     cmd.iter().any(|b| SHELL_META.contains(b))
 }
 
+/// Split `cmd` into words as `sh` does, if it is made only of words:
+/// blanks separate them, `\\` escapes the next character, `'...'` and
+/// `"..."` quote. `None` if the shell would do more with it (variables,
+/// globs, redirections, pipes, `~`, an assignment) or it is not UTF-8.
+///
+/// ```
+/// use ferabido_transport::command::split_words;
+///
+/// let w = split_words(br"C:/Users/A\ B/gcm.exe 'get it'").unwrap();
+/// assert_eq!(w, ["C:/Users/A B/gcm.exe", "get it"]);
+/// assert!(split_words(b"helper $HOME").is_none());
+/// ```
+pub fn split_words(cmd: &[u8]) -> Option<Vec<OsString>> {
+    let cmd = std::str::from_utf8(cmd).ok()?;
+    let mut words: Vec<OsString> = Vec::new();
+    let mut word = String::new();
+    let mut in_word = false;
+    let mut chars = cmd.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            ' ' | '\t' => {
+                if in_word {
+                    words.push(std::mem::take(&mut word).into());
+                    in_word = false;
+                }
+            }
+            '\\' => {
+                word.push(chars.next()?);
+                in_word = true;
+            }
+            '\'' => {
+                loop {
+                    match chars.next()? {
+                        '\'' => break,
+                        c => word.push(c),
+                    }
+                }
+                in_word = true;
+            }
+            '"' => {
+                loop {
+                    match chars.next()? {
+                        '"' => break,
+                        '\\' => match chars.next()? {
+                            c @ ('"' | '\\' | '$' | '`') => word.push(c),
+                            c => {
+                                word.push('\\');
+                                word.push(c);
+                            }
+                        },
+                        '$' | '`' => return None,
+                        c => word.push(c),
+                    }
+                }
+                in_word = true;
+            }
+            '~' if !in_word => return None,
+            '=' if words.is_empty() => return None,
+            '|' | '&' | ';' | '<' | '>' | '(' | ')' | '$' | '`' | '*' | '?' | '[' | '#' | '\n' => {
+                return None;
+            }
+            c => {
+                word.push(c);
+                in_word = true;
+            }
+        }
+    }
+    if in_word {
+        words.push(word.into());
+    }
+    (!words.is_empty()).then_some(words)
+}
+
 /// Quote `s` for the shell: `'...'`, with `'` and `!` written as `'\''`
 /// and `'\!'`.
 pub fn sq_quote(s: &[u8]) -> Vec<u8> {
@@ -183,6 +256,15 @@ impl Command {
     pub fn resolved_argv(&self) -> Vec<OsString> {
         let first = self.argv[0].as_encoded_bytes();
         if self.use_shell && needs_shell(first) {
+            // Without a shell (Windows without Git for Windows), a command
+            // made of plain words is run directly, split as sh would
+            // split it: a credential helper given by its path, say.
+            if ferabido_fs::spawn::no_shell_hint().is_some()
+                && let Some(mut words) = split_words(first)
+            {
+                words.extend(self.argv[1..].iter().cloned());
+                return words;
+            }
             let mut script = self.argv[0].clone();
             if self.argv.len() > 1 {
                 script.push(" \"$@\"");
@@ -271,6 +353,34 @@ impl Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn split_words_like_sh() {
+        let w = |s: &str| {
+            split_words(s.as_bytes()).map(|v| {
+                v.iter()
+                    .map(|w| w.to_string_lossy().into_owned())
+                    .collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(w("a  b\tc").unwrap(), ["a", "b", "c"]);
+        assert_eq!(w(r"C:/x\ y/h.exe get").unwrap(), ["C:/x y/h.exe", "get"]);
+        assert_eq!(
+            w(r#""C:/x y/h.exe" 'g e' "a\"b\c""#).unwrap(),
+            ["C:/x y/h.exe", "g e", r#"a"b\c"#]
+        );
+        assert_eq!(
+            w("C:/PROGRA~1/h.exe get").unwrap(),
+            ["C:/PROGRA~1/h.exe", "get"]
+        );
+        assert_eq!(w("h --opt=v get").unwrap(), ["h", "--opt=v", "get"]);
+        for s in [
+            "a | b", "a; b", "$X get", "\"$X\"", "~/h get", "A=1 h", "h *", "'open", "a\\", "",
+            "  ",
+        ] {
+            assert_eq!(w(s), None, "{s:?}");
+        }
+    }
 
     #[test]
     fn shell_wrapping() {

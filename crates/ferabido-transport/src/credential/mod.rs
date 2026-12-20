@@ -623,7 +623,24 @@ impl Credential {
         ferabido_trace::trace2::region_enter("credential", "interactive", None, false);
         let res = self.fill_interactive(ctx, settings.sanitize_prompt);
         ferabido_trace::trace2::region_leave();
+        if res.is_err() && settings.helpers.is_empty() && self.wants_helper_hint(ctx) {
+            for line in messages::NO_CREDENTIAL_HELPER {
+                ctx.sink.hint(line);
+            }
+        }
         res
+    }
+
+    /// Whether a failed sign-in without helpers suggests installing Git
+    /// Credential Manager: on Windows (no terminal prompt there), for an
+    /// HTTP(S) server, when the user could be asked at all.
+    fn wants_helper_hint(&self, ctx: &CredentialContext<'_>) -> bool {
+        cfg!(windows)
+            && ctx.prompter.is_some()
+            && matches!(
+                self.protocol.as_deref().map(|p| p.as_slice()),
+                Some(b"https" | b"http")
+            )
     }
 
     /// Ask for the missing user name and password.

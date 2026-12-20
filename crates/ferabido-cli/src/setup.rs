@@ -48,6 +48,8 @@ enum Action {
     Install,
     Undo,
     Status,
+    /// `--credential-manager` with its action ([`crate::credential_manager`]).
+    CredentialManager(crate::credential_manager::Action),
 }
 
 /// The parsed command line.
@@ -60,11 +62,13 @@ struct Options {
 
 fn parse(args: &[String]) -> Result<Options, String> {
     let (mut as_git, mut undo, mut status, mut ask) = (false, false, false, false);
+    let mut gcm = false;
     let mut dir = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--as-git" => as_git = true,
+            "--credential-manager" => gcm = true,
             "--undo" => undo = true,
             "--status" => status = true,
             "--ask" => ask = true,
@@ -79,6 +83,20 @@ fn parse(args: &[String]) -> Result<Options, String> {
             },
         }
     }
+    if gcm {
+        use crate::credential_manager::Action as G;
+        let action = match (as_git, ask, undo, status) {
+            (false, false, false, false) => G::Install,
+            (false, false, true, false) => G::Undo,
+            (false, false, false, true) => G::Status,
+            _ => return Err(String::new()),
+        };
+        return Ok(Options {
+            action: Action::CredentialManager(action),
+            dir,
+            ask,
+        });
+    }
     let action = match (as_git, undo, status) {
         (true, false, false) => Action::Install,
         _ if ask => return Err(String::new()),
@@ -90,7 +108,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
 }
 
 /// Runs `ferabido setup <args>`; `args` starts after `setup`.
-pub fn main(args: &[String]) -> CmdResult {
+pub fn main(ctx: &Context, args: &[String]) -> CmdResult {
     let opts = match parse(args) {
         Ok(o) => o,
         Err(e) if e.is_empty() => {
@@ -107,6 +125,9 @@ pub fn main(args: &[String]) -> CmdResult {
             return Ok(129);
         }
     };
+    if let Action::CredentialManager(action) = opts.action {
+        return crate::credential_manager::main(ctx, action, opts.dir);
+    }
     let exe = std::env::current_exe().map_err(|e| Die::Fatal(msg::no_own_path(&e.to_string())))?;
     let dir = match &opts.dir {
         Some(d) => d.clone(),
@@ -122,7 +143,7 @@ pub fn main(args: &[String]) -> CmdResult {
         }
         Action::Install => install(&exe, &dir)?,
         Action::Undo => undo(&dir)?,
-        Action::Status => {}
+        Action::Status | Action::CredentialManager(_) => {}
     }
     report(&dir);
     Ok(0)
