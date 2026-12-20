@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Regenerates crates/rgit-convert/src/iconv_tables.rs: where the system
+"""Regenerates crates/ferabido-convert/src/iconv_tables.rs: where the system
 iconv differs from encoding_rs.
 
   cargo build --release --manifest-path scripts/iconv-dump/Cargo.toml

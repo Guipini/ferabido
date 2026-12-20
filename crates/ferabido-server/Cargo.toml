@@ -1,0 +1,37 @@
+[package]
+name = "ferabido-server"
+description = "Server side of the git transfer protocols (receive-pack, upload-pack, http-backend, daemon rules) for ferabido (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+ferabido-attr = { path = "../ferabido-attr" }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-ingest = { path = "../ferabido-ingest" }
+ferabido-messages = { path = "../ferabido-messages" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-protocol = { path = "../ferabido-protocol" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-trace = { path = "../ferabido-trace" }
+regex = { version = "1.13", default-features = false, features = ["std", "perf", "unicode"] }
+thiserror = "2"
+
+[dev-dependencies]
+ferabido-ingest = { path = "../ferabido-ingest" }
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"

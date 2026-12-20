@@ -6,7 +6,7 @@ server in the same process. `fetch`, `pull`, `push`, `clone` and
 `ls_remote` take a host-supplied `Connector` for `ssh://` and scp-like
 locations (`host:path`, `user@host:path`) so that the library starts no
 `ssh` child process and reads no `GIT_SSH*` setting for them
-(rgit-cove #268). The HTTP proxy and the TLS roots are options too.
+(ferabido-cove #268). The HTTP proxy and the TLS roots are options too.
 
 Without these options nothing changes: `ssh://` and scp-like URLs run
 `ssh`, HTTP reads `http.*` and the environment of the handle, the
@@ -17,7 +17,7 @@ command line has no connector.
 ```rust,no_run
 use std::sync::Arc;
 
-use rgit::{ConnectRequest, Connector, Streams};
+use ferabido::{ConnectRequest, Connector, Streams};
 
 /// Opens the stream of `git-upload-pack` / `git-receive-pack` on `host`.
 struct Tunnel;
@@ -32,9 +32,9 @@ impl Connector for Tunnel {
     }
 }
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-let options = rgit::FetchOptions::new().connector(Arc::new(Tunnel));
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let options = ferabido::FetchOptions::new().connector(Arc::new(Tunnel));
 repo.fetch("origin", options)?;
 # Ok(())
 # }
@@ -66,13 +66,13 @@ done, when it gives up and for a pack it cannot finish. The call blocks
 until the stream can be used.
 
 The service is the server of the other side of the pipe. Over an
-in-memory pipe it can be the in-process server of `rgit::serve`:
+in-memory pipe it can be the in-process server of `ferabido::serve`:
 
 ```rust,no_run
 use std::io;
 
-use rgit::serve::{self, Protocol, UploadPackOptions};
-use rgit::{Cancel, ConnectRequest, Repository, Streams};
+use ferabido::serve::{self, Protocol, UploadPackOptions};
+use ferabido::{Cancel, ConnectRequest, Repository, Streams};
 
 fn pipe() -> (impl io::Read + Send + 'static, impl io::Write + Send + 'static) {
     // Any in-memory pipe: a channel-backed reader and writer.
@@ -94,7 +94,7 @@ fn open(request: &ConnectRequest) -> io::Result<Streams> {
 }
 ```
 
-`crates/rgit-lib/tests/connector.rs` has a complete version for fetch and
+`crates/ferabido-lib/tests/connector.rs` has a complete version for fetch and
 push.
 
 ### Errors
@@ -112,9 +112,9 @@ settings is not skipped, but nothing from it is used with a connector.
 ## HTTP proxy and TLS roots
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-let options = rgit::FetchOptions::new()
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let options = ferabido::FetchOptions::new()
     .http_proxy("http://user:secret@proxy.example.com:3128")
     .tls_roots("/etc/my-service/ca-bundle.pem");
 repo.fetch("origin", options)?;
@@ -143,10 +143,10 @@ the process environment, or that need a proxy per transfer.
 ## Pinning the addresses of HTTP(S) connections
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
+# fn main() -> ferabido::Result<()> {
 use std::net::SocketAddr;
-let repo = rgit::Repository::open("/srv/checkout")?;
-let resolver = rgit::Resolver::new(|host, port| {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let resolver = ferabido::Resolver::new(|host, port| {
     // Look the name up, check every address against the policy, and
     // return the ones that pass: the connection goes to those only.
     let addrs: Vec<SocketAddr> = std::net::ToSocketAddrs::to_socket_addrs(&(host, port))?
@@ -154,7 +154,7 @@ let resolver = rgit::Resolver::new(|host, port| {
         .collect();
     Ok(addrs)
 });
-repo.fetch("origin", rgit::FetchOptions::new().resolver(resolver))?;
+repo.fetch("origin", ferabido::FetchOptions::new().resolver(resolver))?;
 # Ok(())
 # }
 ```
@@ -170,7 +170,7 @@ error or an empty list is reported as a host that could not be resolved.
 ## Local repositories in process
 
 `in_process_local(true)` on the options of `fetch`, `clone`, `pull` and
-`ls_remote` serves a local path or `file://` URL with `rgit::serve`
+`ls_remote` serves a local path or `file://` URL with `ferabido::serve`
 on a thread of the same process, through in-memory pipes. No
 `git-upload-pack` (or `--upload-pack` / `remote.<name>.uploadpack`
 program) is started. Pushes to local paths still run `git-receive-pack`.

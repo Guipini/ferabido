@@ -1,0 +1,26 @@
+[package]
+name = "ferabido-unpack"
+description = "Tree unpacking for ferabido: one- and two-way read-tree merges and work tree checkout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-trace = { path = "../ferabido-trace" }
+ferabido-worktree = { path = "../ferabido-worktree" }
+thiserror = "2.0.18"
+
+[dev-dependencies]
+tempfile = "3"

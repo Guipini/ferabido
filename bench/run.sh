@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# rgit vs. git benchmark suite (issue #77).
+# ferabido vs. git benchmark suite (issue #77).
 #
-#   bench/run.sh --repos DIR --rgit PATH --git PATH --out bench/results/<version>.json
+#   bench/run.sh --repos DIR --ferabido PATH --git PATH --out bench/results/<version>.json
 #
 # DIR holds bare clones named git.git, gitea.git and linux.git (missing ones are
 # skipped). Every scenario of bench/scenarios.sh runs once per tool as a
@@ -13,19 +13,19 @@
 #
 # Options:
 #   --repos DIR        directory with the bare source repositories (required)
-#   --rgit PATH        rgit binary (required)
+#   --ferabido PATH        ferabido binary (required)
 #   --git PATH         reference git binary; also runs all setup steps (required)
 #   --out FILE         result JSON (required)
 #   --work DIR         scratch space for worktrees and copies (default: DIR/../work)
-#   --label TEXT       version label in the result (default: rgit --version)
-#   --rgit-commit SHA  commit rgit was built from, recorded in the result
+#   --label TEXT       version label in the result (default: ferabido --version)
+#   --ferabido-commit SHA  commit ferabido was built from, recorded in the result
 #   --only LIST        comma-separated scenarios to run; each item is a scenario
 #                      name or "<scenario>/<repo>" (extended regexes, matched
 #                      whole), e.g. --only fetch-noop,status-.*,log-L/linux
 #   --repo-list LIST   comma-separated repositories (default: git,gitea,linux)
-#   --tool both|rgit   time both tools (default) or only rgit; with rgit the
+#   --tool both|ferabido   time both tools (default) or only ferabido; with ferabido the
 #                      git side of every scenario comes from --baseline
-#   --baseline FILE    earlier result JSON of this suite (required with --tool rgit)
+#   --baseline FILE    earlier result JSON of this suite (required with --tool ferabido)
 #   --runs N           timed runs per tool (default 10)
 #   --warmup N         warmup runs per tool (default 2)
 #   --slow SECONDS     scenarios whose validation run takes longer use
@@ -47,17 +47,17 @@ die() {
     exit 1
 }
 
-repos='' rgit='' git='' out='' work='' label='' rgit_commit='' only='' check='' tool_sel=both baseline=''
+repos='' ferabido='' git='' out='' work='' label='' ferabido_commit='' only='' check='' tool_sel=both baseline=''
 repo_list=git,gitea,linux runs=10 warmup=2 slow=60 slow_runs=3 timeout_s=1800 dirty_files=1000
 while (($#)); do
     case $1 in
     --repos) repos=$2 ;;
-    --rgit) rgit=$2 ;;
+    --ferabido) ferabido=$2 ;;
     --git) git=$2 ;;
     --out) out=$2 ;;
     --work) work=$2 ;;
     --label) label=$2 ;;
-    --rgit-commit) rgit_commit=$2 ;;
+    --ferabido-commit) ferabido_commit=$2 ;;
     --only) only=$2 ;;
     --repo-list) repo_list=$2 ;;
     --runs) runs=$2 ;;
@@ -77,15 +77,15 @@ while (($#)); do
     esac
     shift 2 || die "option '$1' needs a value"
 done
-[[ -n $repos && -n $rgit && -n $git && -n $out ]] || die "--repos, --rgit, --git and --out are required"
+[[ -n $repos && -n $ferabido && -n $git && -n $out ]] || die "--repos, --ferabido, --git and --out are required"
 case $tool_sel in
 both) ;;
-rgit)
-    [[ -n $baseline ]] || die "--tool rgit needs --baseline FILE (the git side comes from there)"
+ferabido)
+    [[ -n $baseline ]] || die "--tool ferabido needs --baseline FILE (the git side comes from there)"
     [[ -r $baseline ]] || die "cannot read baseline $baseline"
     baseline=$(cd "$(dirname "$baseline")" && echo "$(pwd)/$(basename "$baseline")")
     ;;
-*) die "--tool must be 'both' or 'rgit'" ;;
+*) die "--tool must be 'both' or 'ferabido'" ;;
 esac
 for tool in hyperfine jq /usr/bin/time timeout sha256sum; do
     command -v "$tool" >/dev/null || die "missing dependency: $tool"
@@ -93,9 +93,9 @@ done
 
 abspath() { (cd "$(dirname "$1")" && echo "$(pwd)/$(basename "$1")"); }
 repos=$(cd "$repos" && pwd)
-rgit=$(abspath "$rgit")
+ferabido=$(abspath "$ferabido")
 git=$(abspath "$git")
-[[ -x $rgit ]] || die "not executable: $rgit"
+[[ -x $ferabido ]] || die "not executable: $ferabido"
 [[ -x $git ]] || die "not executable: $git"
 [[ -n $work ]] || work=$(dirname "$repos")/work
 mkdir -p "$work" "$(dirname "$out")"
@@ -256,8 +256,8 @@ run_scenario() {
 
 run_scenario_once() {
     rm -f "$raw/$id".*
-    local ec_git ec_rgit
-    if [[ $tool_sel == rgit ]]; then
+    local ec_git ec_ferabido
+    if [[ $tool_sel == ferabido ]]; then
         # git side from the baseline result; its validation data stands in
         # for the git validation run.
         jq --arg s "$sc_name" --arg r "$REPO" \
@@ -269,9 +269,9 @@ run_scenario_once() {
     else
         ec_git=$(validate git "$git")
     fi
-    ec_rgit=$(validate rgit "$rgit")
+    ec_ferabido=$(validate ferabido "$ferabido")
     local wall n w
-    wall=$(jq -s 'map(.wall_s) | max' "$raw/$id.git.val.json" "$raw/$id.rgit.val.json")
+    wall=$(jq -s 'map(.wall_s) | max' "$raw/$id.git.val.json" "$raw/$id.ferabido.val.json")
     n=$runs w=$warmup
     if awk -v t="$wall" -v s="$slow" 'BEGIN { exit !(t > s) }'; then n=$slow_runs w=0; fi
     if awk -v t="$wall" -v s="$slow" 'BEGIN { exit !(t > 10 * s) }'; then n=1 w=0; fi
@@ -280,27 +280,27 @@ run_scenario_once() {
         status="no git result in the baseline"
     elif [[ $ec_git != 0 ]]; then
         status="git failed (exit $ec_git)"
-    elif [[ $tool_sel != rgit ]]; then
+    elif [[ $tool_sel != ferabido ]]; then
         time_tool git "$git" "$n" "$w" || status="hyperfine failed for git"
     fi
-    if [[ $ec_rgit == 124 ]]; then
-        status="rgit timed out (> ${timeout_s} s)"
-    elif [[ $ec_rgit != 0 ]]; then
-        status="rgit failed (exit $ec_rgit)"
-    elif [[ $status == ok || $tool_sel == rgit ]]; then
-        time_tool rgit "$rgit" "$n" "$w" || status="hyperfine failed for rgit"
+    if [[ $ec_ferabido == 124 ]]; then
+        status="ferabido timed out (> ${timeout_s} s)"
+    elif [[ $ec_ferabido != 0 ]]; then
+        status="ferabido failed (exit $ec_ferabido)"
+    elif [[ $status == ok || $tool_sel == ferabido ]]; then
+        time_tool ferabido "$ferabido" "$n" "$w" || status="hyperfine failed for ferabido"
     fi
     local same
-    same=$(jq -s '.[0].stdout_sha256 == .[1].stdout_sha256' "$raw/$id.git.val.json" "$raw/$id.rgit.val.json")
+    same=$(jq -s '.[0].stdout_sha256 == .[1].stdout_sha256' "$raw/$id.git.val.json" "$raw/$id.ferabido.val.json")
     if [[ $status == ok && $same != true ]]; then status="ok, output differs"; fi
     jq -n --arg name "$sc_name" --arg repo "$REPO" --arg status "$status" \
         --arg cmd "$(quote "${sc_args[@]}")" --arg prep "$sc_prep" \
-        --argjson git "$(tool_json git)" --argjson rgit "$(tool_json rgit)" \
+        --argjson git "$(tool_json git)" --argjson ferabido "$(tool_json ferabido)" \
         '{scenario: $name, repo: $repo, command: $cmd, prepare: $prep, status: $status,
-          git: $git, rgit: $rgit,
-          ratio: (if $git.median_s and $rgit.median_s then $rgit.median_s / $git.median_s else null end)}' \
+          git: $git, ferabido: $ferabido,
+          ratio: (if $git.median_s and $ferabido.median_s then $ferabido.median_s / $git.median_s else null end)}' \
         >"$raw/$id.result.json"
-    log "$id: $status $(jq -r '"git \(.git.median_s) s, rgit \(.rgit.median_s) s, ratio \(.ratio)"' "$raw/$id.result.json")"
+    log "$id: $status $(jq -r '"git \(.git.median_s) s, ferabido \(.ferabido.median_s) s, ratio \(.ratio)"' "$raw/$id.result.json")"
 }
 
 # sc NAME [--prep A] [--cleanup A] [--input F] -- ARGS...: called by scenarios.sh.
@@ -347,23 +347,23 @@ for REPO in "${repo_names[@]}"; do
 done
 
 governor=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown)
-jq -n --arg label "${label:-$("$rgit" --version | head -n 1)}" --arg rgit_commit "$rgit_commit" \
+jq -n --arg label "${label:-$("$ferabido" --version | head -n 1)}" --arg ferabido_commit "$ferabido_commit" \
     --arg started "$started" --arg finished "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --arg host "$(uname -n)" --arg kernel "$(uname -r)" \
     --arg cpu "$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | sort -u | head -n 1)" \
     --argjson cpus "$(nproc)" --argjson mem_kb "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" \
     --arg governor "$governor" --arg git_version "$("$git" --version)" \
-    --arg rgit_version "$("$rgit" --version | head -n 1)" --arg hyperfine "$(hyperfine --version)" \
+    --arg ferabido_version "$("$ferabido" --version | head -n 1)" --arg hyperfine "$(hyperfine --version)" \
     --argjson runs "$runs" --argjson warmup "$warmup" --argjson slow "$slow" --argjson slow_runs "$slow_runs" \
     --argjson dirty_files "$dirty_files" --arg tool "$tool_sel" --arg baseline "$baseline" \
     --slurpfile scenarios <(cat /dev/null "${results[@]}") \
-    '{label: $label, rgit_commit: $rgit_commit, started: $started, finished: $finished,
+    '{label: $label, ferabido_commit: $ferabido_commit, started: $started, finished: $finished,
       machine: {host: $host, kernel: $kernel, cpu: $cpu, cpus: $cpus, mem_kb: $mem_kb, governor: $governor},
-      tools: {git: $git_version, rgit: $rgit_version, hyperfine: $hyperfine},
+      tools: {git: $git_version, ferabido: $ferabido_version, hyperfine: $hyperfine},
       settings: ({runs: $runs, warmup: $warmup, slow_threshold_s: $slow, slow_runs: $slow_runs,
                  dirty_files: $dirty_files, cache: "warm", tool: $tool}
-                 + if $tool == "rgit" then {baseline: $baseline,
-                     notes: "only rgit was timed; the git columns come from \($baseline | split("/") | last)"}
+                 + if $tool == "ferabido" then {baseline: $baseline,
+                     notes: "only ferabido was timed; the git columns come from \($baseline | split("/") | last)"}
                    else {} end),
       scenarios: $scenarios}' >"$out"
 bash "$bench_dir/render.sh" "$out" >"$md_out"

@@ -1,0 +1,26 @@
+[package]
+name = "ferabido-revwalk"
+description = "ferabido: revision syntax (gitrevisions) and history walking"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-refs = { path = "../ferabido-refs" }
+memchr = "2.8"
+regex = { version = "1.13", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
+thiserror = "2"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

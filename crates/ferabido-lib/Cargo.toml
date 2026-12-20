@@ -1,0 +1,68 @@
+[package]
+name = "ferabido-lib"
+description = "ferabido as a library: a small, documented API over the ferabido crates (open, status, log, rev-parse; see docs/adr/0005-library-api.md)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+# Not published yet: the library is published as `ferabido-lib` (owner
+# decisions 06.12.2026 and 20.12.2026); the program crate is `ferabido`.
+publish = false
+
+# Package `ferabido-lib` (the package `ferabido` is the program, as with
+# jj-lib/jj-cli); the library itself is named `ferabido`, so programs write
+# `use ferabido::...`.
+[lib]
+name = "ferabido"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+ferabido-apply = { path = "../ferabido-apply" }
+ferabido-archive = { path = "../ferabido-archive" }
+ferabido-attr = { path = "../ferabido-attr" }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-commit = { path = "../ferabido-commit" }
+ferabido-commitgraph = { path = "../ferabido-commitgraph" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-convert = { path = "../ferabido-convert" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-diff = { path = "../ferabido-diff" }
+ferabido-fetch = { path = "../ferabido-fetch" }
+ferabido-ingest = { path = "../ferabido-ingest" }
+ferabido-server = { path = "../ferabido-server" }
+ferabido-protocol = { path = "../ferabido-protocol" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-hook = { path = "../ferabido-hook" }
+ferabido-ident = { path = "../ferabido-ident" }
+ferabido-notes = { path = "../ferabido-notes" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-messages = { path = "../ferabido-messages" }
+ferabido-merge = { path = "../ferabido-merge" }
+ferabido-rerere = { path = "../ferabido-rerere" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-porcelain = { path = "../ferabido-porcelain" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-pathspec = { path = "../ferabido-pathspec" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-remote = { path = "../ferabido-remote" }
+ferabido-repo = { path = "../ferabido-repo" }
+ferabido-revwalk = { path = "../ferabido-revwalk" }
+ferabido-submodule = { path = "../ferabido-submodule" }
+ferabido-trailer = { path = "../ferabido-trailer" }
+ferabido-transport = { path = "../ferabido-transport" }
+ferabido-unpack = { path = "../ferabido-unpack" }
+ferabido-worktree = { path = "../ferabido-worktree" }
+thiserror = "2"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"

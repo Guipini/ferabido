@@ -1,0 +1,42 @@
+[package]
+name = "ferabido-test-tool"
+description = "MIT stand-ins for the test-tool helpers that exercise git internals, built on ferabido's crates (used by ferabido-conformance)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "ferabido-test-tool"
+path = "src/main.rs"
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+ferabido-bundle = { path = "../ferabido-bundle" }
+ferabido-commitgraph = { path = "../ferabido-commitgraph" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-options = { path = "../ferabido-options" }
+ferabido-ident = { path = "../ferabido-ident" }
+ferabido-messages = { path = "../ferabido-messages" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pathspec = { path = "../ferabido-pathspec" }
+ferabido-protocol = { path = "../ferabido-protocol" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-repo = { path = "../ferabido-repo" }
+ferabido-submodule = { path = "../ferabido-submodule" }
+ferabido-trace = { path = "../ferabido-trace" }
+ferabido-version = { path = "../ferabido-version" }
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"

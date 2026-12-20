@@ -1,0 +1,20 @@
+[package]
+name = "ferabido-difftest"
+description = "Differential tests for ferabido: run the same command with the reference git and with ferabido, compare output and repository state"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+regex = "1"
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

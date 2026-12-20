@@ -8,7 +8,7 @@
 #     files: `// SPDX-License-Identifier: MIT`) on its
 #     first line, or on its second line after a `#!` shebang
 #   - no tracked file declares a GPL SPDX identifier (GPL-derived material lives
-#     only in the separate rgit-conformance repository)
+#     only in the separate ferabido-conformance repository)
 #
 # Usage: scripts/check-spdx.sh            (from anywhere inside the repository)
 set -euo pipefail
@@ -48,7 +48,7 @@ done < <(git ls-files -z -- 'scripts/*')
 gpl_pattern='SPDX-License-Identifier:[[:space:]]*(L|A)?'"GPL"
 if matches=$(git grep -l -I -E "$gpl_pattern" -- . ':!scripts/check-spdx.sh'); then
     while IFS= read -r f; do
-        echo "error: $f: GPL SPDX identifier; GPL material belongs in rgit-conformance" >&2
+        echo "error: $f: GPL SPDX identifier; GPL material belongs in ferabido-conformance" >&2
     done <<<"$matches"
     fail=1
 fi

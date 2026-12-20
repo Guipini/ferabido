@@ -1,0 +1,19 @@
+[package]
+name = "ferabido-messages"
+description = "ferabido: conventions of user-visible messages (fatal/error/warning/hint) and the advice.* framework (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-config = { path = "../ferabido-config" }
+unicode-width = { version = "0.2", default-features = false }
+
+# Locale objects, the charset of the locale and iconv for translated
+# messages (gettext module).
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

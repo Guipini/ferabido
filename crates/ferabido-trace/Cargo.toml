@@ -1,0 +1,19 @@
+[package]
+name = "ferabido-trace"
+description = "GIT_TRACE* tracing for ferabido (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+jiff = "0.2.35"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

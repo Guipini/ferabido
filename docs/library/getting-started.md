@@ -1,15 +1,15 @@
 # Getting started
 
-This page walks through the basics of the facade crate `rgit-lib` (imported as `rgit`)
+This page walks through the basics of the facade crate `ferabido-lib` (imported as `ferabido`)
 ([ADR 0005](../adr/0005-library-api.md)): the dependency, opening a
 repository, environments, references, revisions, history, status,
 cancellation, threads and errors. Every other area (diff, commit, branches,
 merge, fetch and push, maintenance, ...) has a guide of its own; the table
 at the [end of this page](#further-areas) lists them. The code blocks of
-this page and of the guides are compiled as doc tests of `crates/rgit-lib`.
+this page and of the guides are compiled as doc tests of `crates/ferabido-lib`.
 
-The complete reference is the rustdoc (`cargo doc -p rgit-lib --open`); small
-programs are in [`crates/rgit-lib/examples`](../../crates/rgit-lib/examples/):
+The complete reference is the rustdoc (`cargo doc -p ferabido-lib --open`); small
+programs are in [`crates/ferabido-lib/examples`](../../crates/ferabido-lib/examples/):
 
 | Example | Shows |
 |---|---|
@@ -35,51 +35,51 @@ programs are in [`crates/rgit-lib/examples`](../../crates/rgit-lib/examples/):
 | `transfer` | clone, then fetch with the server's messages as `remote:` lines |
 | `maintenance` | `count-objects`, `fsck` and `gc --auto` |
 
-Run one with `cargo run -p rgit-lib --example status -- /path/to/checkout`.
+Run one with `cargo run -p ferabido-lib --example status -- /path/to/checkout`.
 
 ## How the crates fit together
 
 ```text
-rgit-cli (the rgit command)      rgit (this crate, the facade)
+ferabido-cli (the ferabido command)      ferabido (this crate, the facade)
             \                        /
              v                      v
-     rgit-porcelain: the operations, shared by both
+     ferabido-porcelain: the operations, shared by both
                          |
                          v
-     plumbing crates: rgit-odb, rgit-refs, rgit-index, rgit-diff, ...
+     plumbing crates: ferabido-odb, ferabido-refs, ferabido-index, ferabido-diff, ...
 ```
 
 The operations (status, diff, commit, merge, fetch, ...) live in
-`rgit-porcelain`, and the `rgit` command and this crate call the same
+`ferabido-porcelain`, and the `ferabido` command and this crate call the same
 functions: the command renders the result in git's format, the facade
-hands it to you as data. Only `rgit` is API; `rgit-porcelain` and the
+hands it to you as data. Only `ferabido` is API; `ferabido-porcelain` and the
 plumbing crates make no stability promise. The
 [architecture](architecture.md) page has the crate map and the list of
 porcelain modules.
 
 ## Adding the dependency
 
-The package is named `rgit-lib` (owner decision 06.12.2026, #735); the
-crate is imported as `rgit` (`use rgit::Repository`). It is not on
+The package is named `ferabido-lib` (owner decision 06.12.2026, #735); the
+crate is imported as `ferabido` (`use ferabido::Repository`). It is not on
 crates.io yet (`publish = false`). Depend on the repository instead, pinned to a commit because
 the API is `0.x` and changes:
 
 ```toml
 [dependencies]
-rgit-lib = { git = "https://github.com/BaamStudios/rgit", rev = "<commit>" }
+ferabido-lib = { git = "https://github.com/ferabido/ferabido", rev = "<commit>" }
 ```
 
 or, with a local checkout next to your project:
 
 ```toml
 [dependencies]
-rgit-lib = { path = "../rgit/crates/rgit-lib" }
+ferabido-lib = { path = "../ferabido/crates/ferabido-lib" }
 ```
 
-Inside the rgit workspace, crates use `rgit-lib = { path = "../rgit-lib" }`.
+Inside the ferabido workspace, crates use `ferabido-lib = { path = "../ferabido-lib" }`.
 
-The package name is `rgit-lib` in every case and the library name is
-`rgit`, so code says `use rgit::...`.
+The package name is `ferabido-lib` in every case and the library name is
+`ferabido`, so code says `use ferabido::...`.
 The minimum Rust version is the workspace's `rust-version` (1.88).
 
 ## Opening a repository
@@ -94,12 +94,12 @@ default options) and on `OpenOptions`:
   current directory.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // The top of a work tree, a `.git` directory or a bare repository.
-    let repo = rgit::Repository::open("/srv/checkout")?;
+    let repo = ferabido::Repository::open("/srv/checkout")?;
 
     // Anywhere inside a work tree.
-    let repo2 = rgit::Repository::discover("/srv/checkout/src/deep/dir")?;
+    let repo2 = ferabido::Repository::discover("/srv/checkout/src/deep/dir")?;
 
     // Facts about the repository; all paths are absolute.
     println!("git dir:    {}", repo.git_dir().display());
@@ -130,8 +130,8 @@ open time; open again to see changed configuration.
 which are an option here:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::OpenOptions::new()
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::OpenOptions::new()
         .ceiling_dir("/home")
         .discover("/home/me/project/src")?;
     println!("{}", repo.git_dir().display());
@@ -156,9 +156,9 @@ it only through the `Environment` of the `OpenOptions`:
 `git -c key=value`. `None` is the value-less form (true for a boolean).
 
 ```rust,no_run
-use rgit::{MapEnv, OpenOptions};
+use ferabido::{MapEnv, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // A server: nothing from the process, settings given here.
     let repo = OpenOptions::isolated()
         .config_override("core.abbrev", Some("12"))
@@ -196,9 +196,9 @@ whatever environment the options have. The process environment itself is
 never changed.
 
 ```rust,no_run
-use rgit::{CommitOptions, MapEnv, OpenOptions};
+use ferabido::{CommitOptions, MapEnv, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // The user's environment, with one variable more and one less for
     // everything the handle reads and starts.
     let repo = OpenOptions::new()
@@ -226,9 +226,9 @@ process was started with), `GIT_SHALLOW_FILE`, `HOME` for `~/.netrc`,
 `GIT_EXEC_PATH` and `GIT_TRANSPORT_HELPER_DEBUG` of the transfer code.
 
 ```rust,no_run
-use rgit::{MapEnv, OpenOptions};
+use ferabido::{MapEnv, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // Dates in `--date=local` style are shown in Berlin time, whatever
     // the process's TZ is.
     let repo = OpenOptions::new()
@@ -252,9 +252,9 @@ tree from the path given to `open`. Programs the handle starts get the
 variables as `git` has them.
 
 ```rust,no_run
-use rgit::{AddOptions, OpenOptions};
+use ferabido::{AddOptions, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // Stage into a second index, leaving the real one alone.
     let repo = OpenOptions::new()
         .index_file(".git/staging-index")
@@ -285,7 +285,7 @@ not the references the handle itself reads and writes;
 `namespace_prefix()` gives the prefix for callers that serve references
 themselves.
 
-The example `staging_index` (`cargo run -p rgit-lib --example staging_index
+The example `staging_index` (`cargo run -p ferabido-lib --example staging_index
 -- <dir> <index-file> <path>...`) puts these together: a second index, an
 extra variable for the programs the handle starts, and a `Cancel` token.
 
@@ -300,9 +300,9 @@ with `GIT_TEST_REFTABLE_AUTOCOMPACTION=false`, which the library does not
 read).
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     // Every write adds a table, as with GIT_TEST_REFTABLE_AUTOCOMPACTION=false.
-    let repo = rgit::OpenOptions::new()
+    let repo = ferabido::OpenOptions::new()
         .reftable_auto_compaction(false)
         .open("/srv/checkout")?;
     repo.create_branch("topic", "HEAD", false)?;
@@ -313,9 +313,9 @@ fn main() -> rgit::Result<()> {
 ## HEAD and references
 
 ```rust,no_run
-use rgit::{Head, Repository, Target};
+use ferabido::{Head, Repository, Target};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
 
     match repo.head()? {
@@ -370,8 +370,8 @@ Branches, tags, `switch`, worktrees and reference transactions are in the
 object it names:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
 
     let tip = repo.rev_parse("HEAD")?;
     let parent = repo.rev_parse("HEAD~1")?;
@@ -384,7 +384,7 @@ fn main() -> rgit::Result<()> {
     // A name that does not exist is an error you can match.
     match repo.rev_parse("no-such-branch") {
         Ok(id) => println!("{id}"),
-        Err(rgit::Error::RevisionNotFound { spec }) => println!("unknown revision {spec}"),
+        Err(ferabido::Error::RevisionNotFound { spec }) => println!("unknown revision {spec}"),
         Err(e) => return Err(e),
     }
     Ok(())
@@ -411,9 +411,9 @@ from the commit-graph where it has them. See
 iterator of `Result<Commit>`:
 
 ```rust,no_run
-use rgit::{LogOptions, Order, Repository};
+use ferabido::{LogOptions, Order, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
 
     // git log --first-parent -n 20 v1.0..main
@@ -466,9 +466,9 @@ commits as text (`--pretty`/`--format`), notes and reflogs in the
 `status` computes what `git status --short` shows, as data:
 
 ```rust,no_run
-use rgit::{Change, Repository, State, StatusOptions, UntrackedFiles};
+use ferabido::{Change, Repository, State, StatusOptions, UntrackedFiles};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     let status = repo.status(StatusOptions::new().untracked_files(UntrackedFiles::All))?;
 
@@ -537,9 +537,9 @@ cloning and checking are cheap, and any thread can cancel.
 ```rust,no_run
 use std::time::Duration;
 
-use rgit::{Cancel, Error, LogOptions, Repository};
+use ferabido::{Cancel, Error, LogOptions, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     let cancel = Cancel::new();
 
@@ -601,17 +601,17 @@ and `maintenance_run_auto` check it before each task (and hand it to `gc`
 and `commit-graph`); the tasks done before stay done.
 
 ```rust,no_run
-use rgit::{AddOptions, Cancel, Error, RebaseOptions, Repository};
+use ferabido::{AddOptions, Cancel, Error, RebaseOptions, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     let cancel = Cancel::new();
     match repo.add(["."], AddOptions::new().cancel(cancel.clone())) {
         Err(Error::Cancelled) => println!("nothing was staged"),
         other => println!("{other:?}"),
     }
-    let options = rgit::ResetOptions::new().cancel(cancel.clone());
-    match repo.reset_with("HEAD~1", rgit::ResetMode::Hard, [] as [&str; 0], options) {
+    let options = ferabido::ResetOptions::new().cancel(cancel.clone());
+    match repo.reset_with("HEAD~1", ferabido::ResetMode::Hard, [] as [&str; 0], options) {
         Err(Error::Cancelled) => println!("HEAD, index and work tree unchanged"),
         other => println!("{other:?}"),
     }
@@ -643,7 +643,7 @@ what `git` shows.
 ```rust
 use std::sync::{Arc, Mutex};
 
-use rgit::{MessageLevel, Messages, Meters, Sink};
+use ferabido::{MessageLevel, Messages, Meters, Sink};
 
 #[derive(Default)]
 struct Screen(Mutex<String>);
@@ -669,9 +669,9 @@ assert!(meters.is_shown());
 use from as many threads as you like:
 
 ```rust,no_run
-use rgit::{LogOptions, Repository, StatusOptions};
+use ferabido::{LogOptions, Repository, StatusOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     std::thread::scope(|s| {
         let status = s.spawn(|| repo.status(StatusOptions::new()));
@@ -689,7 +689,7 @@ pool (`spawn_blocking`); there is no async API.
 
 ## Errors
 
-Every call returns `rgit::Result<T>`, with one error enum, `rgit::Error`
+Every call returns `ferabido::Result<T>`, with one error enum, `ferabido::Error`
 (`#[non_exhaustive]`: new variants can come in minor versions, so a `match`
 needs a catch-all arm).
 
@@ -721,7 +721,7 @@ needs a catch-all arm).
 - `Display` is git's message for the situation, the text git prints after
   `fatal: `. A command line client prints `error.diagnostics()`, then
   `fatal: {error}`, and exits with `error.exit_code()` (128; 130 for
-  `Cancelled`; 1 for `HookFailed`, `NothingToCommit` and `OutsideSparse`). That is exactly what `rgit-cli/src/library.rs` does.
+  `Cancelled`; 1 for `HookFailed`, `NothingToCommit` and `OutsideSparse`). That is exactly what `ferabido-cli/src/library.rs` does.
 - The error of the crate below, where there is one, is available through
   `std::error::Error::source()`. Its type is not part of the API.
 - Warnings that did not stop the operation (git's `warning:` and `error:`
@@ -730,9 +730,9 @@ needs a catch-all arm).
   `Display` adds git's prefix (`warning: `, `error: `, `hint: `).
 
 ```rust,no_run
-use rgit::{Error, OpenOptions};
+use ferabido::{Error, OpenOptions};
 
-fn branch_tip(path: &str, branch: &str) -> Result<Option<rgit::ObjectId>, String> {
+fn branch_tip(path: &str, branch: &str) -> Result<Option<ferabido::ObjectId>, String> {
     let repo = match OpenOptions::isolated().open(path) {
         Ok(repo) => repo,
         Err(Error::NotARepository { .. }) => return Ok(None),

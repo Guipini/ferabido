@@ -1,6 +1,6 @@
 # Stash
 
-How to set local changes aside and bring them back with the `rgit`
+How to set local changes aside and bring them back with the `ferabido`
 library: `git stash push`, `list`, `show`, `apply`, `pop`, `drop`,
 `branch`, `clear`, `create` and `store` as calls on an open
 [`Repository`](getting-started.md) (#729).
@@ -21,10 +21,10 @@ library: `git stash push`, `list`, `show`, `apply`, `pop`, `drop`,
 ## Saving
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::StashOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::StashOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 match repo.stash_push(StashOptions::new().message("before the upgrade"))? {
     Some(id) => println!("saved as {id}"),
     None => println!("No local changes to save"),
@@ -77,14 +77,14 @@ tree state is `HEAD` with the picked hunks; the picked hunks leave the
 work tree and the rest stays. As with `--patch`, the index stays
 (`keep_index(false)` resets it). Nothing picked is `Error::Refused` (`No
 changes selected`) and changes nothing. Binary files and mode changes
-are not offered. The hunks are `rgit_porcelain::stash::file_hunks` and
+are not offered. The hunks are `ferabido_porcelain::stash::file_hunks` and
 `apply_selected`.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::StashOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::StashOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // Set aside the debugging output, keep the rest of the work.
 let options = StashOptions::new()
     .message("debug prints")
@@ -106,9 +106,9 @@ untracked files of the entry count as added, with
 `StashShow::OnlyUntracked` only they are shown:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
-let diff = repo.stash_show(0, rgit::StashShow::IncludeUntracked)?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
+let diff = repo.stash_show(0, ferabido::StashShow::IncludeUntracked)?;
 diff.write_stat(&mut std::io::stdout(), &Default::default())?;
 # Ok(())
 # }
@@ -122,8 +122,8 @@ without options depends on `stash.showStat` (default true),
 as git would (the summary, an empty line, the patch).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // Exactly what `git stash show` prints.
 repo.write_stash_show(0, &mut std::io::stdout())?;
 // Or choose the format yourself, with the configured files.
@@ -137,10 +137,10 @@ diff.write_name_only(&mut std::io::stdout())?;
 ## Applying
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{StashApplyOptions, StashOutcome};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{StashApplyOptions, StashOutcome};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 match repo.stash_pop(0, StashApplyOptions::new().index(true))? {
     StashOutcome::Applied => println!("back"),
     StashOutcome::Conflicts { conflicts } => {
@@ -183,13 +183,13 @@ made on, switches to it and pops the entry with its index.
 
 ## How it is shared with the command line
 
-`rgit_porcelain::stash` holds the whole of `git stash push`, `create`
+`ferabido_porcelain::stash` holds the whole of `git stash push`, `create`
 and `apply` as step sequences (`push`, `create`, `apply`) over the
 traits `PushSteps` and `ApplySteps`, plus the layout of an entry, its
 messages, reading (`parts`, `entries`, `reflog_position`), storing,
 dropping, the reverse application of `--staged` (`unapply_staged`) and
 the index after an application without `--index` (`keep_new`).
-`rgit stash` implements the steps with its in-process commands and
+`ferabido stash` implements the steps with its in-process commands and
 prints what the steps say; the library implements them with its own
 status, reset, restore and merge and turns what they say into errors
 and diagnostics. Both run the steps in the same order.

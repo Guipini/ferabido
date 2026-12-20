@@ -1,0 +1,18 @@
+[package]
+name = "ferabido-simcheck"
+description = "License guard: flags ferabido code that is suspiciously similar to upstream git's GPL implementation sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "ferabido-simcheck"
+path = "src/main.rs"
+
+[dependencies]

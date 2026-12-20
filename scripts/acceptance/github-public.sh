@@ -2,34 +2,34 @@
 # SPDX-License-Identifier: MIT
 #
 # Nightly check for issue #163: anonymous HTTPS `ls-remote` and `clone` of
-# public repositories on github.com with rgit alone on PATH.
+# public repositories on github.com with ferabido alone on PATH.
 #
-# Usage: scripts/acceptance/github-public.sh [--rgit <path>] <url>...
+# Usage: scripts/acceptance/github-public.sh [--ferabido <path>] <url>...
 #
-# For each URL, rgit runs under `env -i` with only itself (as `git`) on PATH.
-# Afterwards the host's reference git checks the result: rgit's ls-remote
+# For each URL, ferabido runs under `env -i` with only itself (as `git`) on PATH.
+# Afterwards the host's reference git checks the result: ferabido's ls-remote
 # output equals git's, the clone's HEAD is the advertised HEAD, the work tree
 # is clean and `git fsck` passes (not --strict: old history of
 # public repositories has known fsck warnings such as bad file modes).
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-client=$here/../../target/release/rgit
-if [ "${1:-}" = --rgit ]; then
+client=$here/../../target/release/ferabido
+if [ "${1:-}" = --ferabido ]; then
     client=$2
     shift 2
 fi
-[ $# -gt 0 ] || { echo "usage: $0 [--rgit <path>] <url>..." >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 [--ferabido <path>] <url>..." >&2; exit 2; }
 client=$(cd "$(dirname "$client")" && pwd)/$(basename "$client")
 [ -x "$client" ] || { echo "client not found: $client" >&2; exit 2; }
 reference=$(command -v git) || { echo "reference git not found" >&2; exit 2; }
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/rgit-public.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/ferabido-public.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/home"
 ln -s "$client" "$work/bin/git"
 
-# strict <command...>: run with rgit alone on PATH and an empty home.
+# strict <command...>: run with ferabido alone on PATH and an empty home.
 strict() {
     env -i PATH="$work/bin" HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" \
         GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 LC_ALL=C "$@"
@@ -45,19 +45,19 @@ for url in "$@"; do
     name=$(basename "$url" .git)
     echo "=== $url"
     start=$(date +%s)
-    if ! strict git ls-remote "$url" >"$work/$name.rgit-refs"; then
+    if ! strict git ls-remote "$url" >"$work/$name.ferabido-refs"; then
         echo "FAIL: ls-remote $url"
         failed="$failed $url"
         continue
     fi
     reference_git ls-remote "$url" >"$work/$name.git-refs"
-    if ! cmp -s "$work/$name.rgit-refs" "$work/$name.git-refs"; then
+    if ! cmp -s "$work/$name.ferabido-refs" "$work/$name.git-refs"; then
         echo "FAIL: ls-remote output differs from git's"
-        diff "$work/$name.git-refs" "$work/$name.rgit-refs" | head -n 20 || true
+        diff "$work/$name.git-refs" "$work/$name.ferabido-refs" | head -n 20 || true
         failed="$failed $url"
         continue
     fi
-    echo "ls-remote: $(wc -l <"$work/$name.rgit-refs") refs, equal to git's"
+    echo "ls-remote: $(wc -l <"$work/$name.ferabido-refs") refs, equal to git's"
 
     if ! strict git clone -q "$url" "$work/$name"; then
         echo "FAIL: clone $url"

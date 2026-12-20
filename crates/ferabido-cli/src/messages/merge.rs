@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: MIT
+//! Messages, usage lines and option help of `git merge` (CLEANROOM.md:
+//! user-visible strings are reproduced verbatim and collected here).
+
+pub const USAGE: &[&str] = &[
+    "git merge [<options>] [<commit>...]",
+    "git merge --abort",
+    "git merge --continue",
+];
+
+pub const HELP_N: &str = "do not show a diffstat at the end of the merge";
+pub const HELP_STAT: &str = "show a diffstat at the end of the merge";
+pub const HELP_SUMMARY: &str = "(synonym to --stat)";
+pub const HELP_COMPACT_SUMMARY: &str = "show a compact-summary at the end of the merge";
+pub const HELP_LOG: &str = "add (at most <n>) entries from shortlog to merge commit message";
+pub const HELP_SQUASH: &str = "create a single commit instead of doing a merge";
+pub const HELP_COMMIT: &str = "perform a commit if the merge succeeds (default)";
+pub const HELP_EDIT: &str = "edit message before committing";
+pub const HELP_CLEANUP: &str = "how to strip spaces and #comments from message";
+pub const HELP_FF: &str = "allow fast-forward (default)";
+pub const HELP_FF_ONLY: &str = "abort if fast-forward is not possible";
+pub const HELP_RERERE: &str = "update the index with reused conflict resolution if possible";
+pub const HELP_VERIFY_SIGNATURES: &str = "verify that the named commit has a valid GPG signature";
+pub const HELP_STRATEGY: &str = "merge strategy to use";
+pub const HELP_STRATEGY_OPTION: &str = "option for selected merge strategy";
+pub const HELP_MESSAGE: &str = "merge commit message (for a non-fast-forward merge)";
+pub const HELP_FILE: &str = "read message from file";
+pub const HELP_INTO_NAME: &str = "use <name> instead of the real target";
+pub const HELP_VERBOSE: &str = "be more verbose";
+pub const HELP_QUIET: &str = "be more quiet";
+pub const HELP_ABORT: &str = "abort the current in-progress merge";
+pub const HELP_QUIT: &str = "--abort but leave index and working tree alone";
+pub const HELP_CONTINUE: &str = "continue the current in-progress merge";
+pub const HELP_ALLOW_UNRELATED: &str = "allow merging unrelated histories";
+pub const HELP_PROGRESS: &str = "force progress reporting";
+pub const HELP_GPG_SIGN: &str = "GPG sign commit";
+pub const HELP_AUTOSTASH: &str = "automatically stash/stash pop before and after";
+pub const HELP_OVERWRITE_IGNORE: &str = "update ignored files (default)";
+pub const HELP_SIGNOFF: &str = "add a Signed-off-by trailer";
+pub const HELP_NO_VERIFY: &str = "bypass pre-merge-commit and commit-msg hooks";
+pub const HELP_VERIFY: &str = "opposite of --no-verify";
+
+pub fn not_something_we_can_merge(name: &str) -> String {
+    format!("merge: {name} - not something we can merge")
+}
+
+pub const DID_YOU_MEAN_ONE: &str = "Did you mean this?";
+pub const DID_YOU_MEAN_MANY: &str = "Did you mean one of these?";
+
+pub fn could_not_open_for_reading(path: &str, err: &str) -> String {
+    format!("could not open '{path}' for reading: {err}")
+}
+
+pub fn expects_no_arguments(option: &str) -> String {
+    format!("{option} expects no arguments")
+}
+
+/// git puts the period inside the quotes here.
+pub fn incompatible(a: &str, b: &str) -> String {
+    format!("options '{a}' and '{b}.' cannot be used together")
+}
+
+pub const LOG_NOT_A_NUMBER: &str = "option `log' expects a numerical value";
+
+pub const NO_MERGE_TO_ABORT: &str = "There is no merge to abort (MERGE_HEAD missing).";
+pub const NO_MERGE_IN_PROGRESS: &str = "There is no merge in progress (MERGE_HEAD missing).";
+pub const NOT_CONCLUDED: &str = "You have not concluded your merge (MERGE_HEAD exists).
+Please, commit your changes before you merge.";
+pub const NOT_CONCLUDED_CHERRY_PICK: &str =
+    "You have not concluded your cherry-pick (CHERRY_PICK_HEAD exists).
+Please, commit your changes before you merge.";
+pub const UNMERGED: &str = "Merging is not possible because you have unmerged files.";
+
+pub const NO_CURRENT_BRANCH: &str = "No current branch.";
+pub const NO_REMOTE: &str = "No remote for the current branch.";
+pub const NO_DEFAULT_UPSTREAM: &str = "No default upstream defined for the current branch.";
+pub const NO_COMMIT_SPECIFIED: &str = "No commit specified and merge.defaultToUpstream not set.";
+
+pub fn no_remote_tracking_branch(merge: &str, remote: &str) -> String {
+    format!("No remote-tracking branch for {merge} from {remote}")
+}
+
+pub fn unknown_strategy(name: &str, custom: &[String]) -> String {
+    let mut s = format!(
+        "Could not find merge strategy '{name}'.\n\
+         Available strategies are: octopus ours recursive resolve subtree."
+    );
+    if !custom.is_empty() {
+        s.push_str("\nAvailable custom strategies are: ");
+        s.push_str(&custom.join(" "));
+        s.push('.');
+    }
+    s
+}
+
+/// Custom strategies are programs named this followed by the strategy.
+pub const STRATEGY_PROGRAM_PREFIX: &str = "git-merge-";
+
+// The resolve strategy.
+pub use ferabido_porcelain::messages::merge::resolve_local_changes;
+
+pub const READ_TREE_FAILED: &str = "read-tree failed";
+
+pub const SQUASHED_HEADER: &str = "Squashed commit of the following:";
+pub use ferabido_porcelain::messages::merge::{
+    CONFLICTS, DIVERGING_HINT, MERGE_PROGRAM_FAILED, NOT_POSSIBLE_FF, OCTOPUS_STOP,
+    RESOLVE_COULD_NOT_STAT, SIMPLE_FAILED, TRYING_SIMPLE, added_differently, octopus_fast_forward,
+    octopus_trying, octopus_up_to_date, resolve_auto_merging, resolve_content_and_permissions,
+    resolve_content_conflict, resolve_not_handling, resolve_permissions, resolve_symlink,
+    resolve_unreadable_blob,
+};
+
+/// `merge-recursive --<option>` with an unknown strategy option.
+pub fn merge_recursive_unknown_option(opt: &str) -> String {
+    format!("unknown option --{opt}")
+}
+/// `git merge-recursive -h`.
+pub const MERGE_RECURSIVE_USAGE: &str =
+    "usage: git merge-recursive <base>... -- <head> <remote> ...";
+
+pub const MERGE_RECURSIVE_TWO_HEADS: &str = "not handling anything other than two heads merge.";
+
+pub fn merge_recursive_bad_object(name: &str) -> String {
+    format!("could not resolve ref '{name}'")
+}

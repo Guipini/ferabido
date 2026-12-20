@@ -1,9 +1,9 @@
 # References as text (`for-each-ref`)
 
 `git for-each-ref`, `git branch --format` and `git tag --format` share one
-format language (git-for-each-ref(1), "FIELD NAMES"). The `rgit-lib` facade
+format language (git-for-each-ref(1), "FIELD NAMES"). The `ferabido-lib` facade
 offers it as `Repository::for_each_ref` and `Repository::format_reference`
-(#728); the command line runs the same engine (`rgit_porcelain::ref_filter`)
+(#728); the command line runs the same engine (`ferabido_porcelain::ref_filter`)
 and prints the same bytes.
 
 ## Listing references
@@ -14,9 +14,9 @@ reachability filters and quoting. `for_each_ref` returns an iterator of
 `FormattedRef` (name, object id, symbolic target, text):
 
 ```rust,no_run
-use rgit::{RefFilterOptions, Repository};
+use ferabido::{RefFilterOptions, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     let options = RefFilterOptions::new()
         .pattern("refs/heads")
@@ -45,9 +45,9 @@ key, ties go by name. `version:refname` orders `v1.10` after `v1.9` and
 honours `versionsort.suffix`:
 
 ```rust,no_run
-use rgit::{RefFilterOptions, Repository};
+use ferabido::{RefFilterOptions, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open(".")?;
     // Release tags reachable from main, newest version first, at most 5.
     let options = RefFilterOptions::new()
@@ -73,8 +73,8 @@ filters) `Error::InvalidArgument`.
 `format_reference` formats a single reference by its full name:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let text = repo.format_reference("refs/heads/main", "%(objectname:short) %(upstream:trackshort)")?;
     println!("{text}");
     Ok(())

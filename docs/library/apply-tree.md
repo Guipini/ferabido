@@ -1,6 +1,6 @@
 # Applying a patch to a tree
 
-`Repository::apply_to_tree` (rgit-cove #72) applies a patch to a **tree**
+`Repository::apply_to_tree` (ferabido-cove #72) applies a patch to a **tree**
 in memory: what `git read-tree <tree>`, `git apply --cached` and `git
 write-tree` do together, without an index file, a work tree, a lock or a
 reference. It is the engine of [`Repository::apply`](apply.md) (parsing,
@@ -10,10 +10,10 @@ from the base tree, the result blobs and trees go to the object database.
 A bare repository is enough.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{ApplyOptions, TreeApplyOutcome};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{ApplyOptions, TreeApplyOutcome};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let base = repo.rev_parse("HEAD^{tree}")?;
 let patch = std::fs::read("fix.patch").unwrap();
 match repo.apply_to_tree(Some(&base), &patch, &ApplyOptions::new().three_way(true))? {
@@ -89,7 +89,7 @@ read from the `.gitattributes` files of the base tree.
 
 ## Tested against git
 
-`crates/rgit-lib/tests/apply_tree.rs` builds repositories with the
+`crates/ferabido-lib/tests/apply_tree.rs` builds repositories with the
 reference `git`, makes patches with `git diff` and `git format-patch`
 (add, delete, modify, rename, copy, mode change, symlinks, binary patches
 with and without data, several files, whitespace errors under every

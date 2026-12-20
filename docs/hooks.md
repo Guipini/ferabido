@@ -1,6 +1,6 @@
 # Hooks
 
-rgit finds and runs hooks with the crate `rgit-hook` (issue #76), following
+ferabido finds and runs hooks with the crate `ferabido-hook` (issue #76), following
 `githooks(5)`, `git-hook(1)` and `config/hook.adoc`:
 
 - the hooks configured with `hook.<name>.command` / `hook.<name>.event` run
@@ -21,9 +21,9 @@ rgit finds and runs hooks with the crate `rgit-hook` (issue #76), following
 
 ## Call sites
 
-Every hook of `githooks(5)`, where git runs it, and where rgit stands.
+Every hook of `githooks(5)`, where git runs it, and where ferabido stands.
 
-| Hook | Run by | rgit | Owner |
+| Hook | Run by | ferabido | Owner |
 |---|---|---|---|
 | `applypatch-msg` | `am` | not yet (no `am`) | #136 |
 | `pre-applypatch` | `am` | not yet (no `am`) | #136 |

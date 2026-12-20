@@ -6,16 +6,16 @@ how the branch relates to its upstream and which operation (merge, rebase,
 ...) is waiting to be finished. It returns data; rendering (`--short`,
 `--porcelain`, the long format, colours) is up to the caller.
 
-The computation is the one `rgit status` runs: `rgit_porcelain::status`
+The computation is the one `ferabido status` runs: `ferabido_porcelain::status`
 (ADR 0005, step 4, #726). The facade reads the objects and the work tree
 for it and turns its result into the types below.
 
 ## The entries
 
 ```rust,no_run
-use rgit::{Change, OpenOptions, State, StatusOptions};
+use ferabido::{Change, OpenOptions, State, StatusOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = OpenOptions::new().discover(".")?;
     let status = repo.status(StatusOptions::new())?;
     for entry in &status.entries {
@@ -52,10 +52,10 @@ Paths are byte strings relative to the top of the work tree.
 Rename detection compares file contents, so it is off unless asked for:
 
 ```rust,no_run
-use rgit::{Change, Renames, State, StatusOptions};
+use ferabido::{Change, Renames, State, StatusOptions};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let status = repo.status(StatusOptions::new().renames(Renames::FromConfig))?;
     for entry in &status.entries {
         if let State::Tracked { index: Change::Renamed, .. } = entry.state {
@@ -82,10 +82,10 @@ side, the old path in `entry.worktree_source`.
 ## Branch and upstream
 
 ```rust,no_run
-use rgit::{AheadBehind, StatusOptions};
+use ferabido::{AheadBehind, StatusOptions};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let status = repo.status(StatusOptions::new())?;
     match status.upstream() {
         Some(up) => match up.ahead_behind {
@@ -110,10 +110,10 @@ commits differ (`AheadBehind::Different`), like `--no-ahead-behind`.
 ## Operations in progress
 
 ```rust,no_run
-use rgit::{InProgress, StatusOptions};
+use ferabido::{InProgress, StatusOptions};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let status = repo.status(StatusOptions::new())?;
     for op in status.operations() {
         match op {
@@ -146,10 +146,10 @@ its own setting, as in `git status`: `submodule.<name>.ignore` from the
 configuration, else from `.gitmodules`, else `diff.ignoreSubmodules`.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{IgnoreSubmodules, StatusOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{IgnoreSubmodules, StatusOptions};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 // git status --ignore-submodules=dirty
 let status = repo.status(StatusOptions::new().ignore_submodules(IgnoreSubmodules::Dirty))?;
 for entry in &status.entries {
@@ -185,11 +185,11 @@ a held lock or a bare repository only skips it), and
 `Repository::refresh_index` refreshes without a status:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 // `true` when the index file was written.
 let written = repo.refresh_index()?;
-let status = repo.status(rgit::StatusOptions::new().refresh_index(true))?;
+let status = repo.status(ferabido::StatusOptions::new().refresh_index(true))?;
 # let _ = (written, status);
 # Ok(())
 # }

@@ -6,8 +6,8 @@ members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/BaamStudios/rgit"
-homepage = "https://rgit-scm.org"
+repository = "https://github.com/ferabido/ferabido"
+homepage = "https://ferabido.org"
 rust-version = "1.88"
 
 # Keep build directories small: many agents build in parallel worktrees.
@@ -30,9 +30,9 @@ codegen-units = 1
 
 # Lints the MSRV bump to 1.88 (#237) newly enables. They only suggest let
 # chains and `is_multiple_of`; existing code is not rewritten wholesale.
-# `rgit_pgo`: the instrumented build of scripts/pgo-build.sh.
+# `ferabido_pgo`: the instrumented build of scripts/pgo-build.sh.
 [workspace.lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rgit_pgo)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ferabido_pgo)'] }
 
 [workspace.lints.clippy]
 collapsible_if = "allow"

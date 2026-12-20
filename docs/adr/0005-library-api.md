@@ -1,6 +1,6 @@
-# ADR 0005: rgit as a Rust library
+# ADR 0005: ferabido as a Rust library
 
-- Status: accepted (owner decision 2026-11-23: rgit becomes a Rust library)
+- Status: accepted (owner decision 2026-11-23: ferabido becomes a Rust library)
 - Date: 2026-11-26
 - Issue: #587 (milestone M6)
 
@@ -12,7 +12,7 @@ not. Measured on `main` (2026-11-26, lines of Rust below `src/`):
 
 | Where | Lines | Share |
 |---|---:|---:|
-| `rgit-cli` (435 files, 198 of them in `src/commands/`) | 170,006 | 54 % |
+| `ferabido-cli` (435 files, 198 of them in `src/commands/`) | 170,006 | 54 % |
 | the 45 other crates together | 142,971 | 46 % |
 
 What a Rust program can use today is therefore the plumbing only: objects,
@@ -21,7 +21,7 @@ algorithms. Everything a user of git thinks in (status, commit, log, switch,
 merge, rebase, fetch, push) lives in the binary crate and is written for one
 process that runs one command:
 
-| In `rgit-cli/src` | Count |
+| In `ferabido-cli/src` | Count |
 |---|---:|
 | mentions of the error type `Die` (message + exit code) | about 3,800 |
 | `print!`/`println!`/`eprint!`/`eprintln!` | 1,175 |
@@ -37,25 +37,25 @@ warnings while opening. No command can be called from another program as it
 is.
 
 The plumbing crates are closer, but not clean either. They print in about 85
-places (`rgit-fetch` 33, `rgit-convert` 12, `rgit-transport` 9, `rgit-pack`
+places (`ferabido-fetch` 33, `ferabido-convert` 12, `ferabido-transport` 9, `ferabido-pack`
 9, ...) and read the environment or keep process-wide state in these places:
 
 | Crate | Process-wide state |
 |---|---|
-| `rgit-odb` | `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`; the lazy-fetch hook (`static FETCHER`); skipped object copies printed by default |
-| `rgit-index` | `GIT_INDEX_FILE`; `MAX_PATH_LEN`, `PROTECT_NTFS`/`PROTECT_HFS`; thread-local sparse-index reader and write transform; write observer |
-| `rgit-refs` | reftable options and the registry of open stacks |
-| `rgit-date` | `TZ`, `GIT_TEST_DATE_NOW` in `DateContext::from_env` |
-| `rgit-config` | `PWD` for `includeIf "gitdir:"` |
-| `rgit-pathspec` | `GIT_*_PATHSPECS` in `GlobalFlags::from_env` |
-| `rgit-worktree` | `core.precomposeUnicode` switch |
-| `rgit-convert` | the running filter processes and their base environment |
-| `rgit-protocol`, `rgit-http`, `rgit-trace` | trace and sideband switches (`GIT_TRACE*`, `GIT_CURL_VERBOSE`) |
-| `rgit-fs` | the registry of lock files, with an `atexit` hook and signal handlers |
-| `rgit-messages` | `NO_ADVICE` |
+| `ferabido-odb` | `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`; the lazy-fetch hook (`static FETCHER`); skipped object copies printed by default |
+| `ferabido-index` | `GIT_INDEX_FILE`; `MAX_PATH_LEN`, `PROTECT_NTFS`/`PROTECT_HFS`; thread-local sparse-index reader and write transform; write observer |
+| `ferabido-refs` | reftable options and the registry of open stacks |
+| `ferabido-date` | `TZ`, `GIT_TEST_DATE_NOW` in `DateContext::from_env` |
+| `ferabido-config` | `PWD` for `includeIf "gitdir:"` |
+| `ferabido-pathspec` | `GIT_*_PATHSPECS` in `GlobalFlags::from_env` |
+| `ferabido-worktree` | `core.precomposeUnicode` switch |
+| `ferabido-convert` | the running filter processes and their base environment |
+| `ferabido-protocol`, `ferabido-http`, `ferabido-trace` | trace and sideband switches (`GIT_TRACE*`, `GIT_CURL_VERBOSE`) |
+| `ferabido-fs` | the registry of lock files, with an `atexit` hook and signal handlers |
+| `ferabido-messages` | `NO_ADVICE` |
 
-Good news from the same survey: `rgit-repo` never changes the current
-directory and takes it as an argument, `rgit-config` reads the environment
+Good news from the same survey: `ferabido-repo` never changes the current
+directory and takes it as an argument, `ferabido-config` reads the environment
 through a trait (`Environment`, with `MapEnv` for a fixed map), 20 crates
 have typed errors with `thiserror`, and the object database, the reference
 store and the configuration are `Send + Sync`.
@@ -65,7 +65,7 @@ store and the configuration are `Send + Sync`.
 1. **Embedding.** A Rust program (a forge or CI server, an editor or IDE, a
    build or release tool) opens repositories and runs git operations in its
    own process, on many repositories and from many threads, without starting
-   `rgit`.
+   `ferabido`.
 2. **One implementation.** The command line runs the same code as the
    library. A command is: parse arguments, call the library, render the
    result, choose the exit code.
@@ -85,7 +85,7 @@ store and the configuration are `Send + Sync`.
   (a C API can be put on top of the facade later; it is not designed here).
 - An async API. ADR 0003 stays: synchronous I/O, threads inside. Async
   callers use their runtime's blocking pool.
-- Stability of the `rgit-*` crates below the facade.
+- Stability of the `ferabido-*` crates below the facade.
 - Byte-identical *output* from the library. Output formats (`--porcelain`,
   `--format`, the long status, pager, colours, columns) belong to the command
   line. The library returns data; where git has an error message for a
@@ -96,36 +96,36 @@ store and the configuration are `Send + Sync`.
 ### 1. Three tiers
 
 ```
-rgit-cli          argv, option tables, help, pager, colour, terminal,
+ferabido-cli          argv, option tables, help, pager, colour, terminal,
    │              rendering of results, exit codes
    ▼
-rgit              the facade: Repository and a few value types;
+ferabido              the facade: Repository and a few value types;
    │              documented, semver, small (this ADR)
    ▼
-rgit-porcelain    the operations (status, history, checkout, sequencer,
-   │              transfer ...) moved out of rgit-cli; typed errors, no
+ferabido-porcelain    the operations (status, history, checkout, sequencer,
+   │              transfer ...) moved out of ferabido-cli; typed errors, no
    │              printing; API may change with every release
    ▼
-rgit-repo, rgit-odb, rgit-refs, rgit-index, rgit-diff, ...   (plumbing)
+ferabido-repo, ferabido-odb, ferabido-refs, ferabido-index, ferabido-diff, ...   (plumbing)
 ```
 
-- **`rgit` (facade).** What other programs depend on. It contains API
+- **`ferabido` (facade).** What other programs depend on. It contains API
   types, composition and documentation, not algorithms.
-- **`rgit-porcelain`.** One crate, created by step 2, that receives the
-  modules of `rgit-cli` one group at a time (order below). One crate and not
+- **`ferabido-porcelain`.** One crate, created by step 2, that receives the
+  modules of `ferabido-cli` one group at a time (order below). One crate and not
   one per command, because the modules reference each other heavily (status
   uses diff, the sequencer uses commit, checkout and merge); moving them
   into several crates at once would mean untangling all of that first. It
   can be split later along the seams that have appeared. Heavy optional
-  parts get cargo features (`http` for `rgit-http` and rustls).
-- **`rgit-cli`.** May use all three lower tiers: the facade where its data
-  is enough, `rgit-porcelain` for what only git's output formats need.
+  parts get cargo features (`http` for `ferabido-http` and rustls).
+- **`ferabido-cli`.** May use all three lower tiers: the facade where its data
+  is enough, `ferabido-porcelain` for what only git's output formats need.
 
 Dependencies still point downwards only (ADR 0003).
 
 ### 2. The facade API
 
-One handle, `rgit::Repository`, and operations as methods on it. Options are
+One handle, `ferabido::Repository`, and operations as methods on it. Options are
 builders without public fields; results are plain data. In the table,
 "step 1" is implemented by the PR that adds this ADR.
 
@@ -195,14 +195,14 @@ git does not require reference names and file names to be UTF-8.
 - Text that is defined to be bytes (commit messages, author names) is
   `BString`; text the library itself produces (error messages) is `String`.
 
-Step 1 already has these types. `rgit-refs` still takes `str` (#214 changes
-that); until then the facade converts in one module (`crates/rgit-lib/src/refs.rs`)
+Step 1 already has these types. `ferabido-refs` still takes `str` (#214 changes
+that); until then the facade converts in one module (`crates/ferabido-lib/src/refs.rs`)
 and returns `Error::InvalidRefName` for a name that is not UTF-8.
 
 ### 4. Errors
 
-- **Typed, at every tier.** `rgit-porcelain` and the plumbing crates have
-  their own `thiserror` enums. The facade has one enum, `rgit::Error`,
+- **Typed, at every tier.** `ferabido-porcelain` and the plumbing crates have
+  their own `thiserror` enums. The facade has one enum, `ferabido::Error`,
   `#[non_exhaustive]`, with variants a caller can act on (`NotARepository`,
   `BareRepository`, `RevisionNotFound`, `Revision`, `InvalidRefName`,
   `ObjectNotFound`, `Corrupt`, `Io`, `Config`, `Open`, `Unsupported`,
@@ -212,7 +212,7 @@ and returns `Error::InvalidRefName` for a name that is not UTF-8.
   appears as `std::error::Error::source()` (boxed, `Send + Sync`), never as a
   type in the facade's API, so those crates can change freely.
 - **No printing, no exit.** `eprintln!`, `process::exit`, `Die`, and
-  `panic!` on bad input are not allowed in `rgit` and `rgit-porcelain`.
+  `panic!` on bad input are not allowed in `ferabido` and `ferabido-porcelain`.
   A damaged repository is input.
 - **Messages.** `Display` of an error is the text git prints after
   `fatal: ` wherever git has a message for the situation; the texts stay in
@@ -222,9 +222,9 @@ and returns `Error::InvalidRefName` for a name that is not UTF-8.
   (`Error::diagnostics()`) when it belongs to a failure, on the handle
   (`Repository::take_diagnostics()`) when the operation went on.
 - **How the command line maps them.** One place,
-  `rgit-cli/src/library.rs`: print the diagnostics with their prefixes, then
+  `ferabido-cli/src/library.rs`: print the diagnostics with their prefixes, then
   `fatal: {error}`, exit with `Error::exit_code()` (128; 130 for
-  `Cancelled`). `impl From<rgit::Error> for Die` makes `?` work in command
+  `Cancelled`). `impl From<ferabido::Error> for Die` makes `?` work in command
   code. Exit codes other than 128 that a command defines for a *result*
   (1 for "there are differences", 1 for a merge that stopped with conflicts,
   129 for usage) are decided by the command from the returned data: a
@@ -235,7 +235,7 @@ and returns `Error::InvalidRefName` for a name that is not UTF-8.
 
 ### 5. No process-wide state
 
-Rules for `rgit` and `rgit-porcelain`, and the target for the plumbing:
+Rules for `ferabido` and `ferabido-porcelain`, and the target for the plumbing:
 
 - **Current directory.** Never changed, never read after the call that
   resolves a relative path argument. Every path the library keeps is
@@ -260,17 +260,17 @@ Rules for `rgit` and `rgit-porcelain`, and the target for the plumbing:
   `OpenOptions::config_override(key, value)` with the precedence of `-c`.
   Loaded once per handle; a handle is a snapshot of the configuration, not
   of the repository (index, references and objects are read when used).
-- **Clock and time zone.** Passed in (`rgit-date` has `DateContext`); the
+- **Clock and time zone.** Passed in (`ferabido-date` has `DateContext`); the
   default reads the clock, and the zone from the injected environment.
 - **Signals and exit hooks.** The library installs none. Lock and temporary
-  files are removed by `Drop`. The process-wide registry of `rgit-fs`
+  files are removed by `Drop`. The process-wide registry of `ferabido-fs`
   (cleanup on `SIGINT` and at exit) becomes opt-in and is switched on by the
   command line.
 - **Tracing** (`GIT_TRACE*`, trace2) is a facility of the process and stays
   process-wide; it is off unless the host enables it, and its target is set
   by the host, not read from the environment by library code.
-- **Statics** with settings (`rgit-index` path protection, `rgit-refs`
-  reftable options, `rgit-odb` lazy-fetch hook, `rgit-worktree`
+- **Statics** with settings (`ferabido-index` path protection, `ferabido-refs`
+  reftable options, `ferabido-odb` lazy-fetch hook, `ferabido-worktree`
   precompose switch) become fields of the handle or arguments.
 
 The table in "Context" is the work list; it is tracked in #724 and done
@@ -279,7 +279,7 @@ crate by crate, each time a group that needs the crate moves.
 ### 6. Threads
 
 - `Repository` is `Send + Sync` (checked at compile time in
-  `crates/rgit-lib/src/lib.rs`). Operations take `&self`. One handle serves many
+  `crates/ferabido-lib/src/lib.rs`). Operations take `&self`. One handle serves many
   threads; opening the same repository twice is also fine.
 - Per-operation state (the index, attribute and ignore stacks, caches of
   trees) lives in the operation, not in the handle, so there is no interior
@@ -297,7 +297,7 @@ crate by crate, each time a group that needs the crate moves.
 
 ### 7. Stability
 
-- **`rgit`**: semantic versioning. `0.x` while this plan runs (a minor
+- **`ferabido`**: semantic versioning. `0.x` while this plan runs (a minor
   version may break), `1.0` when the areas of the table are covered and the
   commands of those areas run through the library. From then on: breaking
   changes only in a major version; enums and result structs are
@@ -305,32 +305,32 @@ crate by crate, each time a group that needs the crate moves.
 - **MSRV** is `rust-version` of the workspace; raising it is a minor
   release.
 - **Re-exports are API.** The facade re-exports only `ObjectId`, `HashKind`
-  (`rgit-hash`), `Environment`, `MapEnv`, `SystemEnv` (`rgit-config`) and
+  (`ferabido-hash`), `Environment`, `MapEnv`, `SystemEnv` (`ferabido-config`) and
   `BStr`, `BString` (`bstr`). A breaking change to one of these is a
-  breaking change of `rgit`. Everything else from below is wrapped.
-- **`rgit-porcelain` and the plumbing crates** make no promise. If they are
+  breaking change of `ferabido`. Everything else from below is wrapped.
+- **`ferabido-porcelain` and the plumbing crates** make no promise. If they are
   published (the facade needs them on crates.io), each release is a new
   `0.x`, and the facade pins exact versions (`=0.x.y`).
 - **Deprecation**: at least one minor release with `#[deprecated]` before
   removal, after 1.0.
 - **License**: MIT, as the repository. The GPL test suite stays in
-  `rgit-conformance` and is never part of a published crate.
+  `ferabido-conformance` and is never part of a published crate.
 - **Publication** waits for the open question on the crate name (below);
   until then the facade has `publish = false`.
 
-### 8. Moving the porcelain out of `rgit-cli`
+### 8. Moving the porcelain out of `ferabido-cli`
 
-A move takes a group of modules from `rgit-cli/src` to `rgit-porcelain`
+A move takes a group of modules from `ferabido-cli/src` to `ferabido-porcelain`
 and, in the same pull request or a directly following one, makes them
 library code:
 
 1. `Die` becomes a typed error of the module; messages move to the
-   `messages.rs` of `rgit-porcelain` unchanged.
+   `messages.rs` of `ferabido-porcelain` unchanged.
 2. Printing becomes a return value, a `Diagnostic`, or (for streamed
    output such as a patch) a `&mut dyn Write` argument.
 3. `std::env`, the current directory and statics become arguments or
    fields of the handle.
-4. The command file in `rgit-cli` keeps the option table, the usage text,
+4. The command file in `ferabido-cli` keeps the option table, the usage text,
    the call and the rendering.
 5. The facade grows the methods of the area, with rustdoc examples and
    differential tests.
@@ -338,13 +338,13 @@ library code:
 No behaviour changes in a move: the conformance baseline must not move
 either way, and the differential tests of the commands stay as they are.
 
-Survey of `rgit-cli/src` by destination (lines; a command file counts with
+Survey of `ferabido-cli/src` by destination (lines; a command file counts with
 the group whose logic it holds, although its option parsing and rendering
 stay behind, so the library's share of a group is smaller than its size):
 
 | Step | Group | Lines | Main modules |
 |---:|---|---:|---|
-| – | stays in `rgit-cli` | 13,347 | `main`, `cmdlist`, `alias`, `autocorrect`, `pager`, `color`, `column`, `context`, `global`, `external`, `interactive/` (terminal dialogs), `help`, the server and credential programs, small text tools |
+| – | stays in `ferabido-cli` | 13,347 | `main`, `cmdlist`, `alias`, `autocorrect`, `pager`, `color`, `column`, `context`, `global`, `external`, `interactive/` (terminal dialogs), `help`, the server and credential programs, small text tools |
 | – | `messages/` | 13,124 | move with the code that raises them |
 | 2 | Repository handle | 6,340 | `repo`, `repo_objects`, `repository`, `revisions`, `revision`, `refs_support`, `refs`, `objects`, `grafts`, `replace_objects`, `commit_graph`, `index_config`, `promisor`, `sparse_index`, `sparse`, `hooks` |
 | 3 | Work tree content | 1,056 | `convert` (line endings, `ident`, encodings, filter drivers), `attributes` |
@@ -363,10 +363,10 @@ step 7 #729, step 8 #730, step 9 #731, step 10 #732, step 11 #733.
 Why this order:
 
 - **The handle is first because everything takes it.** Every function to
-  be moved has a `&Repo` parameter; `Repo` cannot leave `rgit-cli` as long
+  be moved has a `&Repo` parameter; `Repo` cannot leave `ferabido-cli` as long
   as it prints, changes directory and installs process-wide hooks. Step 2
-  creates `rgit-porcelain` with the handle (the facade's `Repository` of
-  step 1 becomes a thin wrapper around it) and gives `rgit-cli` an adapter
+  creates `ferabido-porcelain` with the handle (the facade's `Repository` of
+  step 1 becomes a thin wrapper around it) and gives `ferabido-cli` an adapter
   that builds the handle from its global options. This is also the reason
   why step 1 switches no command over: with two different handles in one
   process, a command would open the repository twice and lose replace
@@ -377,7 +377,7 @@ Why this order:
   switch, merge): the read side is what servers and editors need first,
   it has no locking and no hooks, and the writers build on it.
 - **Transfer late**: it needs credentials and progress callbacks through
-  several crates that print today (`rgit-fetch`, `rgit-transport`).
+  several crates that print today (`ferabido-fetch`, `ferabido-transport`).
 - **Maintenance last**: least asked for by embedders.
 
 Steps 4 to 6 and 7 to 11 can overlap once step 2 is in; within a step the
@@ -387,17 +387,17 @@ pull request that touches the moved files.
 
 ### 9. Testing
 
-- **The differential tests stay** where they are: the tests of `rgit-cli`
+- **The differential tests stay** where they are: the tests of `ferabido-cli`
   run the binary against git and do not care where the code lives. That is
   what makes a move safe.
 - **The conformance suite stays** the acceptance test of behaviour.
-- **The facade has its own differential tests** (`crates/rgit-lib/tests/`):
+- **The facade has its own differential tests** (`crates/ferabido-lib/tests/`):
   repositories are built with the reference git, and each answer of the API
   is compared with what git prints for the same question (`status
   --porcelain`, `rev-list`, `rev-parse`, `for-each-ref`, `log --format`).
   They open repositories with `OpenOptions::isolated()` or a `MapEnv`, so
   they cannot read the user's configuration.
-- **Three-way test** (`crates/rgit-cli/tests/library.rs`): the same
+- **Three-way test** (`crates/ferabido-cli/tests/library.rs`): the same
   repository asked through the binary, the library and git must give the
   same answers and the same error messages. While both code paths exist it
   is the test that notices when they drift apart; afterwards it is the test
@@ -405,8 +405,8 @@ pull request that touches the moved files.
 - **Rustdoc examples** on every operation of the facade. They compile in
   CI; examples that need a repository are `no_run` until the API can create
   one itself (`init`, `add`, `commit`), then they run.
-- **Purity check** (#734): a script in CI greps `crates/rgit-lib` and
-  `crates/rgit-porcelain` for `println!`, `eprintln!`, `process::exit`,
+- **Purity check** (#734): a script in CI greps `crates/ferabido-lib` and
+  `crates/ferabido-porcelain` for `println!`, `eprintln!`, `process::exit`,
   `std::env::var`, `set_current_dir` and `static mut` outside tests and
   comments, with an allow-list for the reviewed exceptions. The plumbing crates are added as
   they are cleaned.
@@ -415,17 +415,17 @@ pull request that touches the moved files.
 
 ## Step 1 (the pull request that adds this ADR)
 
-- `crates/rgit-lib`: `Repository`, `OpenOptions`, `Head`, `Reference`,
+- `crates/ferabido-lib`: `Repository`, `OpenOptions`, `Head`, `Reference`,
   `rev_parse`, `log`, `status`, `Cancel`, `Error`, `Diagnostic`; no
-  dependency on `rgit-cli`, no printing, no environment access except
+  dependency on `ferabido-cli`, no printing, no environment access except
   through `Environment`; 19 differential tests against git and compiled
   rustdoc examples.
-- `rgit-cli` depends on the facade: `src/library.rs` maps `rgit::Error` to
+- `ferabido-cli` depends on the facade: `src/library.rs` maps `ferabido::Error` to
   the command line's error type, and `tests/library.rs` is the three-way
   test. No command is switched yet (see "The handle is first").
-- The bin target `rgit` of `rgit-cli` has `doc = false`: the library crate
-  has the same name and owns `target/doc/rgit` (the package is `rgit-lib`
-  since #735, 06.12.2026, the library name stays `rgit`).
+- The bin target `ferabido` of `ferabido-cli` has `doc = false`: the library crate
+  has the same name and owns `target/doc/ferabido` (the package is `ferabido-lib`
+  since #735, 06.12.2026, the library name stays `ferabido`).
 
 Limits of step 1, each removed by the step named:
 
@@ -434,7 +434,7 @@ Limits of step 1, each removed by the step named:
 | `status` reports renames as deletion plus addition, no ahead/behind, no state of a running merge or rebase, and for a submodule only another checked-out commit | step 4 (#726) |
 | `status` returns `Error::Unsupported` when a file must be read to be compared and its content goes through a `filter.<name>.clean`/`.process` driver (text, `eol`, `ident` and encodings are converted) | step 3 (#725) |
 | `status`, `log` and `rev_parse` do not use replace refs, grafts or the commit-graph | step 2 (#723) |
-| The facade has its own glue for revisions (`revision.rs`), content (`convert.rs`) and the status walk (`status.rs`): about 1,200 lines that duplicate what `rgit-cli` does with more features | steps 2, 3, 4 (the facade then calls `rgit-porcelain`) |
+| The facade has its own glue for revisions (`revision.rs`), content (`convert.rs`) and the status walk (`status.rs`): about 1,200 lines that duplicate what `ferabido-cli` does with more features | steps 2, 3, 4 (the facade then calls `ferabido-porcelain`) |
 | Reference names that are not UTF-8 are refused | #214, then #736 |
 | `TZ` and the trace variables are still read from the process by the plumbing | #724 |
 
@@ -447,10 +447,10 @@ the decision above is unchanged.
 |---|---|
 | `status`: renames, ahead/behind, operation in progress, submodule detail | removed (#726) |
 | `status` and filter drivers | removed (#725): content goes through the porcelain converter with `clean`/`process` drivers |
-| Replace refs, grafts, commit-graph | removed (#723): the facade wraps `rgit_porcelain::Repo`; `log` with paths also uses the changed-path Bloom filters |
-| The facade's own glue | revisions and content conversion call `rgit-porcelain`; the status walk is the porcelain's except the untracked walk |
+| Replace refs, grafts, commit-graph | removed (#723): the facade wraps `ferabido_porcelain::Repo`; `log` with paths also uses the changed-path Bloom filters |
+| The facade's own glue | revisions and content conversion call `ferabido-porcelain`; the status walk is the porcelain's except the untracked walk |
 | Reference names that are not UTF-8 | removed (#214, #736) |
-| Environment read from the process | `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_INDEX_FILE` and `GIT_ALLOC_LIMIT` are no longer read by `rgit-odb`/`rgit-index` (values are parameters, the alternates error sink is `ObjectDirs::report`, the lazy-fetch hook is a field of the database); the facade takes `core.protectNTFS`, `core.protectHFS` and `index.maxPathLen` from the config of each handle (18.12.2026, test `crates/rgit-lib/tests/two_repositories.rs`); open (#724): the local time zone without `TZ` in the `Environment`, some variables of the transfer code, the environment of programs the library starts, tracing |
+| Environment read from the process | `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_INDEX_FILE` and `GIT_ALLOC_LIMIT` are no longer read by `ferabido-odb`/`ferabido-index` (values are parameters, the alternates error sink is `ObjectDirs::report`, the lazy-fetch hook is a field of the database); the facade takes `core.protectNTFS`, `core.protectHFS` and `index.maxPathLen` from the config of each handle (18.12.2026, test `crates/ferabido-lib/tests/two_repositories.rs`); open (#724): the local time zone without `TZ` in the `Environment`, some variables of the transfer code, the environment of programs the library starts, tracing |
 
 | Step | State |
 |---|---|
@@ -466,11 +466,11 @@ the decision above is unchanged.
 | 11, maintenance (#733) | done: gc, repack, prune, pack-refs, commit-graph, multi-pack index, maintenance run, fsck |
 | Process-wide state (#724) | in progress |
 | Purity check in CI (#734) | done |
-| Name and publication (#735) | name decided (package `rgit-lib`, library `rgit`, 06.12.2026); publication open |
+| Name and publication (#735) | name decided (package `ferabido-lib`, library `ferabido`, 06.12.2026); publication open |
 
 Each area has a facade API and a guide in `docs/library`; the command line
-and the facade run the same `rgit-porcelain` code on the same handle
-(`rgit_porcelain::Repo`); commands call the porcelain directly, since they
+and the facade run the same `ferabido-porcelain` code on the same handle
+(`ferabido_porcelain::Repo`); commands call the porcelain directly, since they
 need git's output formats, and use the facade for its error mapping. What the
 facade does not offer yet is listed under "Remaining work" in
 `docs/library/api-roadmap.md`.
@@ -486,7 +486,7 @@ stands unchanged; what changed is how much of it is carried out:
 | Cancellation | the writing operations take a `Cancel` too (index, branches, tags, stash, merge, sequencer, apply, `am`); `Sink` is part of the API; since the evening also `multi_pack_index_write`, `maintenance_run_with`, `maintenance_run_auto` and the sparse checkout methods (`SparseCheckoutOptions::cancel`, `sparse_checkout_disable_with`). |
 | History, diff, search | `describe --contains/--dirty/--broken` and blobs; `blame` of the work tree, `--reverse`, `--since`, textconv, ignored revisions; the diff options of the command line (pickaxe, filters, `-B`, `-R`, `--relative`, order files, colours, `--color-moved`, dirstat, external diff programs, the textconv cache); `grep` with untracked files, plain directories, submodules and function context; `refresh_index`. |
 | Index, stash, sparse, branches | `attr:` pathspecs, signing with the configured programs, rerere and automatic maintenance after `commit`, submodules in `reset`, `restore`, `remove`; `stash --patch` through a callback; `sparse_checkout_set/add/reapply/disable/list`; signed tags, the hooks of branch and tag commands, `add_worktree` in every setting. |
-| Merge and sequencer | custom strategies (`StrategyRequest`), hooks and autostash for `merge`; `am` in the library (`rgit_porcelain::am`, shared with the command and the `apply` back end of rebase); every rebase option, notes, `post-rewrite` and rerere; `bisect_run`, `bisect_replay`, `bisect_visualize`. |
+| Merge and sequencer | custom strategies (`StrategyRequest`), hooks and autostash for `merge`; `am` in the library (`ferabido_porcelain::am`, shared with the command and the `apply` back end of rebase); every rebase option, notes, `post-rewrite` and rerere; `bisect_run`, `bisect_replay`, `bisect_visualize`. |
 | Transfer and maintenance | signed pushes, `--force-if-includes`, `push.negotiate`, submodules and remote helpers in push; every `pull.rebase` mode; the clone options; `submodule_foreach/sync/deinit` and every update mode; legacy remote files; `gc` with cruft packs and all its steps, every `git maintenance` task, `maintenance_run_auto`. |
 
 What is left is listed under "Remaining work" in
@@ -502,17 +502,17 @@ that keeps the facade at `0.x`.
 
 Tracked in #735. Question 1 is decided (06.12.2026).
 
-1. **Crate name.** `rgit` on crates.io belongs to another project (a git
+1. **Crate name.** `ferabido` on crates.io belongs to another project (a git
    web interface, 0.11.0). Options: publish the facade under another package
-   name and keep the library name (`[lib] name = "rgit"` in a package such as
-   `rgit-lib`), choose a new name for package and library, or ask the owner
+   name and keep the library name (`[lib] name = "ferabido"` in a package such as
+   `ferabido-lib`), choose a new name for package and library, or ask the owner
    of the name. Decided by the owner on 06.12.2026: the package is
-   `rgit-lib` (`crates/rgit-lib`), the library name stays `rgit`
-   (`[lib] name = "rgit"`, imported as `use rgit::...`); it keeps `publish = false` until the publication question (2.) is settled. The names
-   `rgit-hash`, `rgit-object`, `rgit-refs`, `rgit-repo`, `rgit-config`,
-   `rgit-cli` were free on 2026-11-26.
+   `ferabido-lib` (`crates/ferabido-lib`), the library name stays `ferabido`
+   (`[lib] name = "ferabido"`, imported as `use ferabido::...`); it keeps `publish = false` until the publication question (2.) is settled. The names
+   `ferabido-hash`, `ferabido-object`, `ferabido-refs`, `ferabido-repo`, `ferabido-config`,
+   `ferabido-cli` were free on 2026-11-26.
 2. **Publishing the lower crates.** The facade cannot be published without
-   them. Either all `rgit-*` crates go to crates.io as unstable `0.x`, or the
+   them. Either all `ferabido-*` crates go to crates.io as unstable `0.x`, or the
    facade is released as one crate with the others merged in at release time.
    Recommended: publish them, marked "internal, no stability promise" in each
    README.
@@ -521,7 +521,7 @@ Tracked in #735. Question 1 is decided (06.12.2026).
 
 ## Consequences
 
-- `rgit-cli` shrinks from 170,000 lines towards the 13,000 that are
+- `ferabido-cli` shrinks from 170,000 lines towards the 13,000 that are
   genuinely command line, plus option tables and rendering.
 - A move is a large mechanical change. It is done between feature waves and
   one group at a time.
@@ -529,5 +529,5 @@ Tracked in #735. Question 1 is decided (06.12.2026).
   different code; the three-way test covers the gap.
 - The plumbing crates lose their direct reads of the environment and their
   prints; functions gain parameters.
-- New porcelain features are written in `rgit-porcelain` from the start
+- New porcelain features are written in `ferabido-porcelain` from the start
   once the group they belong to has moved.

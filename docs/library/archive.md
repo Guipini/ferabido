@@ -1,16 +1,16 @@
 # Archives
 
-`Repository::archive` writes `git archive` as a library call (rgit-cove
+`Repository::archive` writes `git archive` as a library call (ferabido-cove
 #68): a tar, a gzip-compressed tar or a zip of a commit, a tag or a tree,
 to any `std::io::Write`. It is made for forges that offer "download as
 ..." links.
 
 The command line and the library run the same engine
-(`rgit_archive::engine`): the library writes **the same bytes** as `rgit
+(`ferabido_archive::engine`): the library writes **the same bytes** as `ferabido
 archive` for the same inputs. Entries, modes, the pax header with the
 commit id, the zip comment, the modification times, `export-ignore`,
 `export-subst`, submodules as empty directories, prefixes and pathspecs
-are one code path; the integration test `crates/rgit-lib/tests/archive.rs`
+are one code path; the integration test `crates/ferabido-lib/tests/archive.rs`
 compares the bytes with the command line (and, for tar and zip, with the
 reference `git`).
 
@@ -26,9 +26,9 @@ reference `git`).
 | Stop it from another thread | | `ArchiveOptions::cancel(Cancel)` |
 
 ```rust,no_run
-use rgit::{ArchiveFormat, ArchiveOptions, Cancel, Repository};
+use ferabido::{ArchiveFormat, ArchiveOptions, Cancel, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/srv/git/project.git")?;
     let id = repo.rev_parse("v1.0")?; // a commit, a tag or a tree
 
@@ -100,7 +100,7 @@ the process; the zip's time stamps use the time zone of the repository's
 environment (`TZ` through `OpenOptions::env_var`, else the system's, as
 the command line does).
 
-## Differences from `rgit archive`
+## Differences from `ferabido archive`
 
 - No `--worktree-attributes`, no `--add-file`/`--add-virtual-file`, no
   `--remote`, no `--list`, no `-o`: the caller owns the output.

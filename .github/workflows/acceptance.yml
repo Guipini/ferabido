@@ -1,10 +1,10 @@
-# M2 acceptance (issue #163): clone -> edit -> commit -> push with rgit alone.
+# M2 acceptance (issue #163): clone -> edit -> commit -> push with ferabido alone.
 #
 # - gitea: a pinned Gitea container, the scenario over HTTPS (credential helper
 #   and askpass) and SSH, verified on the server with the reference git.
 #   Runs for every pull request and push to main.
-# - gitea-server (M5, issue #71): the same Gitea image with rgit installed as
-#   its only server-side git; scenarios with the reference git and rgit as
+# - gitea-server (M5, issue #71): the same Gitea image with ferabido installed as
+#   its only server-side git; scenarios with the reference git and ferabido as
 #   clients (HTTPS, OpenSSH, Gitea's built-in SSH, web views, PR merges,
 #   hooks, wiki, mirrors, maintenance). Baseline run with the image's git
 #   first. Known failures are listed in scripts/acceptance/m5-gitea-server.known.
@@ -46,10 +46,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Pull Gitea
         run: docker pull "$GITEA_IMAGE"
-      - name: Build rgit
-        run: cargo build --release -p rgit-cli
+      - name: Build ferabido
+        run: cargo build --release -p ferabido
       - name: Scenario (HTTPS helper, HTTPS askpass, SSH)
-        run: scripts/acceptance/m2-gitea.sh --rgit target/release/rgit
+        run: scripts/acceptance/m2-gitea.sh --ferabido target/release/ferabido
 
   gitea-server:
     if: github.event_name != 'schedule'
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 60
     env:
       GITEA_IMAGE: gitea/gitea:1.24.6
-      RGIT_MUSL: target/x86_64-unknown-linux-musl/release/rgit
+      FERABIDO_MUSL: target/x86_64-unknown-linux-musl/release/ferabido
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -67,13 +67,13 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
       - name: Pull Gitea
         run: docker pull "$GITEA_IMAGE"
-      - name: Build rgit (static, runs inside the Alpine image)
-        run: cargo build --release -p rgit-cli --target x86_64-unknown-linux-musl
+      - name: Build ferabido (static, runs inside the Alpine image)
+        run: cargo build --release -p ferabido --target x86_64-unknown-linux-musl
       - name: Baseline (the image's git as server git)
-        run: scripts/acceptance/m5-gitea-server.sh --server reference --rgit "$RGIT_MUSL"
-      - name: rgit as server git
+        run: scripts/acceptance/m5-gitea-server.sh --server reference --ferabido "$FERABIDO_MUSL"
+      - name: ferabido as server git
         if: ${{ !cancelled() }}
-        run: scripts/acceptance/m5-gitea-server.sh --server rgit --rgit "$RGIT_MUSL"
+        run: scripts/acceptance/m5-gitea-server.sh --server ferabido --ferabido "$FERABIDO_MUSL"
 
   github-public:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.public)
@@ -84,10 +84,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build rgit
-        run: cargo build --release -p rgit-cli
+      - name: Build ferabido
+        run: cargo build --release -p ferabido
       - name: Small repository
-        run: scripts/acceptance/github-public.sh --rgit target/release/rgit https://github.com/octocat/Hello-World.git
+        run: scripts/acceptance/github-public.sh --ferabido target/release/ferabido https://github.com/octocat/Hello-World.git
       - name: git/git
         if: ${{ !cancelled() }}
-        run: scripts/acceptance/github-public.sh --rgit target/release/rgit https://github.com/git/git.git
+        run: scripts/acceptance/github-public.sh --ferabido target/release/ferabido https://github.com/git/git.git

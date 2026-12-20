@@ -1,23 +1,23 @@
-# HTTP configuration: what rgit supports
+# HTTP configuration: what ferabido supports
 
-rgit's smart HTTP client (`crates/rgit-http`) is its own HTTP/1.1 and HTTP/2
+ferabido's smart HTTP client (`crates/ferabido-http`) is its own HTTP/1.1 and HTTP/2
 stack on `std::net` with TLS from rustls; it does not use libcurl or OpenSSL (decision
 on issue #162). This page lists every variable of git's
-`Documentation/config/http.adoc` and says whether rgit implements it, accepts
+`Documentation/config/http.adoc` and says whether ferabido implements it, accepts
 it without an effect, or rejects it, and why. `http.<url>.<key>` works for
 every key below with git's URL matching rules (issue #170).
 
 Status: **yes** = implemented as documented; **checked** = the value is
 parsed and checked like git (a bad boolean or number is the same fatal
-error) but has no effect in rgit; **no** = not supported, with the
+error) but has no effect in ferabido; **no** = not supported, with the
 behaviour described.
 
 | Variable | Status | Notes |
 |---|---|---|
 | `http.proxy` | yes | `http://`, `socks4://`, `socks4a://`, `socks5://`, `socks5h://` proxies, `user[:password]@` (a missing password is asked for through the credential helpers), `remote.<name>.proxy`, `http_proxy`, `https_proxy`, `all_proxy`, `no_proxy`. Invalid proxy URLs fail with git's messages (`Invalid proxy URL '...': unsupported proxy scheme '...'`). **no**: `https://` proxies (TLS to the proxy itself) and SOCKS proxies on Unix domain sockets (`socks5://localhost/path`) fail with an error naming the limitation. |
 | `http.proxyAuthMethod` | partly | Values are checked like git (`unsupported proxy authentication method ...: using anyauth`), `remote.<name>.proxyAuthMethod` and `GIT_HTTP_PROXY_AUTHMETHOD` are read. Proxy authentication is always Basic: Digest, Negotiate and NTLM are not implemented. |
-| `http.proxySSLCert`, `http.proxySSLKey`, `http.proxySSLCertPasswordProtected`, `http.proxySSLCAInfo` | no | Only apply to HTTPS proxies, which rgit does not support (see `http.proxy`). |
-| `http.emptyAuth` | yes | GSS-Negotiate (SPNEGO, RFC 4559) through the system GSS-API library (`libgssapi_krb5.so.2` or Heimdal's `libgssapi.so.3`, loaded at run time; rgit runs without it). `auto` retries a `401` that offers `Negotiate` with empty credentials, `true` has them from the first request, `false` goes straight to the credential helpers. With empty credentials a `401` offering `Negotiate` is answered once with a token for `HTTP@<host>`; without a Kerberos ticket the request is resent without one and then the helpers are asked, which gives the same number of `401` responses as git with libcurl. A server that offers only `Negotiate` gets no Basic credentials. Not available on macOS and Windows (no SSPI). |
+| `http.proxySSLCert`, `http.proxySSLKey`, `http.proxySSLCertPasswordProtected`, `http.proxySSLCAInfo` | no | Only apply to HTTPS proxies, which ferabido does not support (see `http.proxy`). |
+| `http.emptyAuth` | yes | GSS-Negotiate (SPNEGO, RFC 4559) through the system GSS-API library (`libgssapi_krb5.so.2` or Heimdal's `libgssapi.so.3`, loaded at run time; ferabido runs without it). `auto` retries a `401` that offers `Negotiate` with empty credentials, `true` has them from the first request, `false` goes straight to the credential helpers. With empty credentials a `401` offering `Negotiate` is answered once with a token for `HTTP@<host>`; without a Kerberos ticket the request is resent without one and then the helpers are asked, which gives the same number of `401` responses as git with libcurl. A server that offers only `Negotiate` gets no Basic credentials. Not available on macOS and Windows (no SSPI). |
 | `http.proactiveAuth` | yes | `basic`, `auto`, `none`; the helper's `authtype`/`credential` are used when it announces `capability[]=authtype`. |
 | `http.delegation` | yes | `none` (default), `policy` (`GSS_C_DELEG_POLICY_FLAG`), `always` (`GSS_C_DELEG_FLAG`) for Negotiate. Unknown values warn like git. |
 | `http.extraHeader` | yes | Multi-valued; an empty value resets the list. |
@@ -30,12 +30,12 @@ behaviour described.
 | `http.sslCert`, `http.sslKey` | yes | PEM certificate chain and PEM private key (PKCS#8, PKCS#1 or SEC1; the key may be in the certificate file). `GIT_SSL_CERT`, `GIT_SSL_KEY`. |
 | `http.sslCertPasswordProtected` | no | Encrypted private keys cannot be loaded (rustls has no PEM decryption); loading one fails with `unable to set private key file`. |
 | `http.sslCAInfo`, `http.sslCAPath` | yes | PEM files; setting either replaces the system trust store, like libcurl. `GIT_SSL_CAINFO`, `GIT_SSL_CAPATH`. |
-| `http.sslBackend` | partly | rgit has one backend, `rustls`; `openssl` is accepted as a synonym so existing configurations keep working. Any other value fails with git's message (`Unsupported SSL backend '...'. Supported SSL backends:`). |
+| `http.sslBackend` | partly | ferabido has one backend, `rustls`; `openssl` is accepted as a synonym so existing configurations keep working. Any other value fails with git's message (`Unsupported SSL backend '...'. Supported SSL backends:`). |
 | `http.sslCertType`, `http.sslKeyType` | partly | `PEM` only; `DER`, `P12` and `ENG` fail with `not supported file type`. `GIT_SSL_CERT_TYPE`, `GIT_SSL_KEY_TYPE`. |
 | `http.schannelCheckRevoke`, `http.schannelUseSSLCAInfo` | checked | Windows Schannel options; no Schannel backend. |
 | `http.pinnedPubkey` | yes | `sha256//<base64>` (several separated by `;`) or a PEM/DER public key file; a mismatch fails with `SSL: public key does not match pinned public key`. |
-| `http.sslTry` | checked | FTP only; rgit has no FTP transport. |
-| `http.maxRequests`, `http.minSessions` | checked | rgit's HTTP client sends one request at a time on one reused connection, also when it walks a dumb server (git's parallel object fetcher is what these tune). |
+| `http.sslTry` | checked | FTP only; ferabido has no FTP transport. |
+| `http.maxRequests`, `http.minSessions` | checked | ferabido's HTTP client sends one request at a time on one reused connection, also when it walks a dumb server (git's parallel object fetcher is what these tune). |
 | `http.postBuffer` | yes | Requests that would not leave room for one more maximum-size packet in the buffer are sent with `Transfer-Encoding: chunked` after a `0000` probe, as git does. |
 | `http.lowSpeedLimit`, `http.lowSpeedTime` | yes | `GIT_HTTP_LOW_SPEED_LIMIT`, `GIT_HTTP_LOW_SPEED_TIME`. |
 | `http.keepAliveIdle`, `http.keepAliveInterval`, `http.keepAliveCount` | checked | TCP keepalive tuning is not set; connections are reused while the server keeps them open. |

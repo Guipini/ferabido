@@ -5,13 +5,13 @@
 # installs the server-side `git` that Gitea shells out to, behind a thin
 # logging wrapper, and then hands over to the image's entrypoint.
 #
-#   m5-install-server-git.sh rgit|reference [entrypoint args...]
+#   m5-install-server-git.sh ferabido|reference [entrypoint args...]
 #
-# rgit:      /rgit/rgit becomes the only git in the container. The image's
+# ferabido:      /ferabido/ferabido becomes the only git in the container. The image's
 #            git and its exec path move to /opt/refgit (not on PATH); the
 #            `refgit` command runs it, for the test's own verification.
 # reference: the image's git stays, behind the same wrapper (the baseline
-#            run, to tell rgit failures from Gitea's normal non-zero exits).
+#            run, to tell ferabido failures from Gitea's normal non-zero exits).
 #
 # The wrapper is /usr/bin/git (and the dashed git-* links to it). It runs
 # the program of the same name in /usr/libexec/git-core and appends to
@@ -36,7 +36,7 @@ relink() {
     done
 }
 
-if [ "$kind" = rgit ]; then
+if [ "$kind" = ferabido ]; then
     mkdir -p /opt/refgit
     mv /usr/libexec/git-core /opt/refgit/git-core
     relink /opt/refgit/git-core
@@ -45,7 +45,7 @@ if [ "$kind" = rgit ]; then
 GIT_EXEC_PATH=/opt/refgit/git-core exec /opt/refgit/git-core/git "$@"
 EOF
     mkdir -p /usr/libexec/git-core
-    install -m 755 /rgit/rgit /usr/libexec/git-core/git
+    install -m 755 /ferabido/ferabido /usr/libexec/git-core/git
     for cmd in $(/usr/libexec/git-core/git --list-cmds=builtins); do
         ln -sf git "/usr/libexec/git-core/git-$cmd"
     done
@@ -60,14 +60,14 @@ chmod 755 /usr/local/bin/refgit
 
 # Dashed programs on PATH (git-upload-pack, git-receive-pack, git-shell, ...);
 # those the server git lacks are removed. With the reference git they go
-# through the wrapper. rgit's go straight to rgit: rgit hands requests it
+# through the wrapper. ferabido's go straight to ferabido: ferabido hands requests it
 # cannot serve yet (upload-pack v0) to a `git-<cmd>` on PATH that is not
-# rgit itself, and a wrapper script around rgit would loop forever.
+# ferabido itself, and a wrapper script around ferabido would loop forever.
 for prog in /usr/bin/git-*; do
     [ -e "$prog" ] || [ -L "$prog" ] || continue
     rm -f "$prog"
     if [ -e "/usr/libexec/git-core/${prog#/usr/bin/}" ]; then
-        if [ "$kind" = rgit ]; then
+        if [ "$kind" = ferabido ]; then
             ln -s "/usr/libexec/git-core/${prog#/usr/bin/}" "$prog"
         else
             ln -s git "$prog"

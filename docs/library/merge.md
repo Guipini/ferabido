@@ -4,7 +4,7 @@ The facade combines histories with the `ort` strategy of git (step 9,
 #731). Every operation leaves the repository in the state git would leave:
 the same commits (same ids for the same identities and dates), the same
 index, the same files and the same state files below `.git`. So an
-operation the library started can be finished with `git` or `rgit`, and the
+operation the library started can be finished with `git` or `ferabido`, and the
 other way round.
 
 Conflicts are an outcome, not an error. An operation that stops returns the
@@ -20,12 +20,12 @@ message callback edits them. It runs hooks only when asked to
 ## In memory: `merge_trees`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let base = repo.rev_parse("main~3")?;
 let ours = repo.rev_parse("main")?;
 let theirs = repo.rev_parse("topic")?;
-let merged = repo.merge_trees(base, ours, theirs, &rgit::MergeOptions::new())?;
+let merged = repo.merge_trees(base, ours, theirs, &ferabido::MergeOptions::new())?;
 if merged.is_clean() {
     println!("merged tree {}", merged.tree);
 } else {
@@ -46,13 +46,13 @@ markers are labelled with `MergeOptions::labels`.
 ## `merge`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-match repo.merge("topic", &rgit::MergeOptions::new())? {
-    rgit::MergeOutcome::UpToDate => println!("Already up to date."),
-    rgit::MergeOutcome::FastForward { to, .. } => println!("now at {to}"),
-    rgit::MergeOutcome::Merged { commit } => println!("merge commit {commit}"),
-    rgit::MergeOutcome::Conflicts { conflicts } => {
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+match repo.merge("topic", &ferabido::MergeOptions::new())? {
+    ferabido::MergeOutcome::UpToDate => println!("Already up to date."),
+    ferabido::MergeOutcome::FastForward { to, .. } => println!("now at {to}"),
+    ferabido::MergeOutcome::Merged { commit } => println!("merge commit {commit}"),
+    ferabido::MergeOutcome::Conflicts { conflicts } => {
         println!("{} conflicts; resolve, add, continue_operation()", conflicts.len());
     }
     other => println!("{other:?}"),
@@ -86,7 +86,7 @@ in turn, as git does.
 
 The decisions (fast-forward, squash, the state files `MERGE_HEAD`,
 `MERGE_MSG`, `MERGE_MODE`, `AUTO_MERGE`, the message, the commit) are
-`rgit_porcelain::merge::session`, the same code the `rgit merge` command
+`ferabido_porcelain::merge::session`, the same code the `ferabido merge` command
 runs. Hooks, `--autostash` and custom strategies go through its `Host`
 too: the command runs programs and the editor, the library calls the
 caller's callbacks and git's hooks.
@@ -109,9 +109,9 @@ code: `Clean` (0) lets the library make the merge commit from the index,
 (`Error::Conflict` with git's "Merge with strategy mine failed.").
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{MergeOptions, StrategyResult};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{MergeOptions, StrategyResult};
+let repo = ferabido::Repository::open(".")?;
 // Run a real git-merge-<name> program, as git would.
 let options = MergeOptions::new().custom_strategy("mine", |request| {
     // `command()`: the program with git's arguments, in the work tree,
@@ -142,11 +142,11 @@ it. When applying it conflicts, the changes stay in the stash list and a
 warning is in `take_diagnostics`, as git prints it.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let options = rgit::MergeOptions::new().run_hooks(true).autostash(true);
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let options = ferabido::MergeOptions::new().run_hooks(true).autostash(true);
 match repo.merge("topic", &options) {
-    Err(rgit::Error::HookFailed { hook, output, .. }) => {
+    Err(ferabido::Error::HookFailed { hook, output, .. }) => {
         println!("{hook} refused the merge: {output}");
     }
     outcome => println!("{outcome:?}"),
@@ -161,9 +161,9 @@ for d in repo.take_diagnostics() {
 ### Several heads
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let outcome = repo.merge_heads(&["topic-a", "topic-b", "topic-c"], &rgit::MergeOptions::new())?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let outcome = repo.merge_heads(&["topic-a", "topic-b", "topic-c"], &ferabido::MergeOptions::new())?;
 println!("{outcome:?}");
 # Ok(())
 # }
@@ -181,11 +181,11 @@ the merge would overwrite stop it before anything changes
 ## `cherry_pick` and `revert`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let fixes = [repo.rev_parse("topic~1")?, repo.rev_parse("topic")?];
-let outcome = repo.cherry_pick(&fixes, &rgit::PickOptions::new().record_origin(true))?;
-if let rgit::SequenceOutcome::Conflicts { commit, conflicts } = outcome {
+let outcome = repo.cherry_pick(&fixes, &ferabido::PickOptions::new().record_origin(true))?;
+if let ferabido::SequenceOutcome::Conflicts { commit, conflicts } = outcome {
     println!("{commit} stopped with {} conflicts", conflicts.len());
 }
 # Ok(())
@@ -219,17 +219,17 @@ A pick that turns out empty stops with `SequenceOutcome::Empty` (and
 it through; `skip_operation` drops it.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let merge = repo.rev_parse("HEAD")?;
 // git revert -m 1 HEAD
-repo.revert(&[merge], &rgit::PickOptions::new().mainline(1))?;
+repo.revert(&[merge], &ferabido::PickOptions::new().mainline(1))?;
 // git cherry-pick -x -s --empty=drop topic
 let topic = repo.rev_parse("topic")?;
-let options = rgit::PickOptions::new()
+let options = ferabido::PickOptions::new()
     .record_origin(true)
     .signoff(true)
-    .empty(rgit::PickEmpty::Drop);
+    .empty(ferabido::PickEmpty::Drop);
 repo.cherry_pick(&[topic], &options)?;
 # Ok(())
 # }
@@ -260,11 +260,11 @@ editor is used when the sequence was started with one (`edit` in its
 `MERGE_MSG` with git's conflict comments for the stopped pick.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{PickCallbacks, PickOptions, SequenceOutcome};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{PickCallbacks, PickOptions, SequenceOutcome};
+let repo = ferabido::Repository::open(".")?;
 let picks = [repo.rev_parse("topic~1")?, repo.rev_parse("topic")?];
-let note = |request: &rgit::MessageRequest<'_>| {
+let note = |request: &ferabido::MessageRequest<'_>| {
     let mut text = request.message.to_vec();
     text.extend_from_slice(b"\nBackported.\n");
     Some(text)
@@ -280,9 +280,9 @@ if let SequenceOutcome::Conflicts { commit, .. } = repo.continue_operation_with(
 ```
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{MessageCleanup, MergeStrategy, PickOptions};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{MessageCleanup, MergeStrategy, PickOptions};
+let repo = ferabido::Repository::open(".")?;
 let fix = repo.rev_parse("topic")?;
 let options = PickOptions::new()
     .strategy(MergeStrategy::Resolve)
@@ -312,9 +312,9 @@ repo.cherry_pick(&[fix], &options)?;
 ## `rebase`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let outcome = repo.rebase(&rgit::RebaseOptions::new("main"))?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let outcome = repo.rebase(&ferabido::RebaseOptions::new("main"))?;
 println!("{outcome:?}");
 # Ok(())
 # }
@@ -346,9 +346,9 @@ With the fork point, the upstream's reflog decides where the branch forked
 or rewritten are not replayed.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::RebaseOptions;
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::RebaseOptions;
+let repo = ferabido::Repository::open(".")?;
 // The upstream was force-pushed: replay only our own commits.
 repo.rebase(&RebaseOptions::new("origin/main").fork_point(true))?;
 // Rebuild the whole history onto another root.
@@ -367,9 +367,9 @@ rebase`, as git writes it). Branches checked out in another worktree are left al
 the rebase:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseCommand, RebaseOptions};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseCommand, RebaseOptions};
+let repo = ferabido::Repository::open(".")?;
 let options = RebaseOptions::new("main").update_refs(true);
 let todo = repo.rebase_todo(&options)?;
 for command in todo.commands() {
@@ -389,9 +389,9 @@ repo.rebase(&options.todo(todo))?;
 `RebaseOptions::todo`:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseCommand, RebaseOptions, RebaseOutcome};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseCommand, RebaseOptions, RebaseOutcome};
+let repo = ferabido::Repository::open(".")?;
 let options = RebaseOptions::new("main");
 let mut todo = repo.rebase_todo(&options)?;
 println!("already upstream: {:?}", todo.skipped());
@@ -447,9 +447,9 @@ author; a new octopus `merge` (or `merge -c`) asks the message callback
 before it merges.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseCallbacks, RebaseOptions, RebaseOutcome};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseCallbacks, RebaseOptions, RebaseOutcome};
+let repo = ferabido::Repository::open(".")?;
 let callbacks = RebaseCallbacks::new()
     .message(|request| Some(request.message.to_ascii_uppercase()))
     .exec(|command, work_dir| {
@@ -486,10 +486,10 @@ messages and authors; the reflog reads `rebase (pick): <subject>` as
 with git.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseOptions, RebaseOutcome};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseOptions, RebaseOutcome};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 match repo.rebase(&RebaseOptions::new("main").apply_backend(true))? {
     RebaseOutcome::Conflicts { commit, conflicts } => {
         println!("{commit}: {} conflicts", conflicts.len());
@@ -543,10 +543,10 @@ the rebase detaches `HEAD`; for each commit `prepare-commit-msg` and
 and `commit-msg`, as `git commit` runs them.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseCallbacks, RebaseOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseCallbacks, RebaseOptions};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let callbacks = RebaseCallbacks::new()
     .run_hooks(true)
     .sign(|payload: &[u8]| Ok(sign_somehow(payload)));
@@ -587,14 +587,14 @@ a rebase and `am_skip`/`am_abort` forget the conflicts of the current
 step, as with git.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{RebaseCallbacks, RebaseOptions, RebaseOutcome};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{RebaseCallbacks, RebaseOptions, RebaseOutcome};
+let repo = ferabido::Repository::open(".")?;
 let callbacks = RebaseCallbacks::new().run_hooks(true);
 let options = RebaseOptions::new("main").callbacks(callbacks.clone());
 if let RebaseOutcome::Conflicts { .. } = repo.rebase(&options)? {
     // A resolution recorded before may already be in the work tree.
-    repo.add(["."], rgit::AddOptions::default())?;
+    repo.add(["."], ferabido::AddOptions::default())?;
     repo.continue_operation_with(&callbacks)?;
 }
 for diagnostic in repo.take_diagnostics() {
@@ -607,25 +607,25 @@ for diagnostic in repo.take_diagnostics() {
 ### One loop for the library and the command line
 
 `cherry-pick`, `revert` and `rebase` run through the same loop in
-`rgit_porcelain::sequencer::engine` whether the `rgit` command or the
+`ferabido_porcelain::sequencer::engine` whether the `ferabido` command or the
 library starts them: it writes the todo list, `done`, `msgnum`, `end` and
 `abort-safety` and decides when a run stops. The steps are the caller's
 (`PickSteps`, `TodoSteps`). One cherry-pick or revert step is shared as
-well (`rgit_porcelain::sequencer::pick`): the checks, `--ff`, the merge
+well (`ferabido_porcelain::sequencer::pick`): the checks, `--ff`, the merge
 with git's labels, the messages (`-x`, `-s`, `Revert "..."`,
 `--reference`), the state a conflict or `--no-commit` leaves, the empty
 cases and the commit, with a `PickHost` for the index and work tree,
 the strategy, hooks, signing, `git commit` for an edited or empty result
 and the messages. The steps of a rebase are shared too
-(`rgit_porcelain::sequencer::steps`): picking, melding `squash`/`fixup`
+(`ferabido_porcelain::sequencer::steps`): picking, melding `squash`/`fixup`
 chains and their messages, `merge`, `reset`, `label`, `update-ref` and
 `exec` run the same code, with a `StepHost` for what differs: the command
 line brings the editor, child processes, signing and its messages, the
 library its callbacks; both run the hooks, rerere and the notes copy the
 same way. The todo list parser
-(`rgit_porcelain::sequencer::todo`), the list of `--rebase-merges`
-(`rgit_porcelain::sequencer::merges`) and the patch-id parser
-(`rgit_porcelain::patch_id`) are shared the same way.
+(`ferabido_porcelain::sequencer::todo`), the list of `--rebase-merges`
+(`ferabido_porcelain::sequencer::merges`) and the patch-id parser
+(`ferabido_porcelain::patch_id`) are shared the same way.
 
 ## Going on
 
@@ -643,9 +643,9 @@ with what `am_continue` or `am_skip` would have returned; one that applied
 every mail is `SequenceOutcome::Completed`.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{AmOptions, SequenceOutcome};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{AmOptions, SequenceOutcome};
+let repo = ferabido::Repository::open(".")?;
 match repo.continue_operation_with(&AmOptions::new().three_way(true))? {
     SequenceOutcome::Am { outcome } => println!("am stopped: {outcome:?}"),
     outcome => println!("{outcome:?}"),

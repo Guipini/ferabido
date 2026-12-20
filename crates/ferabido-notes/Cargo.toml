@@ -1,0 +1,18 @@
+[package]
+name = "ferabido-notes"
+description = "Notes for ferabido: notes trees with fan-out, combining notes, notes refs and their display"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+thiserror = "2"

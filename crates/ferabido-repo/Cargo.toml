@@ -1,0 +1,28 @@
+[package]
+name = "ferabido-repo"
+description = "ferabido: repository discovery, layout, format version and extensions"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-trace = { path = "../ferabido-trace" }
+thiserror = "2"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "process"] }
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

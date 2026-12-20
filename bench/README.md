@@ -1,6 +1,6 @@
-# Benchmarks: rgit vs. git
+# Benchmarks: ferabido vs. git
 
-A hyperfine-based suite that runs the same operations with rgit and with the
+A hyperfine-based suite that runs the same operations with ferabido and with the
 reference git on real repositories (git, gitea, linux) and records wall time,
 CPU time and peak memory per release (issue #77).
 
@@ -23,9 +23,9 @@ git clone --bare https://github.com/git/git.git git.git
 git clone --bare https://github.com/go-gitea/gitea.git gitea.git
 git clone --bare https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git linux.git
 
-cargo build --release -p rgit-cli
-bench/run.sh --repos ~/bench/repos --rgit target/release/rgit \
-    --git /path/to/git-2.56.1/bin/git --rgit-commit "$(git rev-parse HEAD)" \
+cargo build --release -p ferabido
+bench/run.sh --repos ~/bench/repos --ferabido target/release/ferabido \
+    --git /path/to/git-2.56.1/bin/git --ferabido-commit "$(git rev-parse HEAD)" \
     --label v0.1.0 --out bench/results/v0.1.0.json
 ```
 
@@ -33,19 +33,19 @@ bench/run.sh --repos ~/bench/repos --rgit target/release/rgit \
 items (regexes, matched whole), `--repo-list` selects repositories;
 `bench/run.sh --help` lists all options.
 
-## Re-measuring a performance fix (rgit only)
+## Re-measuring a performance fix (ferabido only)
 
-A fix is measured on rgit alone; the git side of each scenario comes from a
-stored full run (`--baseline`), so the table still shows git, rgit and the
+A fix is measured on ferabido alone; the git side of each scenario comes from a
+stored full run (`--baseline`), so the table still shows git, ferabido and the
 ratio. Run it on the same machine as the baseline, with the same repositories
 and work directory (setup then only resets the existing worktrees):
 
 ```sh
-cargo build --release -p rgit-cli
-bench/run.sh --tool rgit --baseline bench/results/main-4b31a34.json \
+cargo build --release -p ferabido
+bench/run.sh --tool ferabido --baseline bench/results/main-4b31a34.json \
     --only fetch-noop,status-clean,status-dirty \
     --repos ~/bench/repos --work ~/bench/work --git ~/bench/git-2.56.1/bin/git \
-    --rgit target/release/rgit --rgit-commit "$(git rev-parse HEAD)" \
+    --ferabido target/release/ferabido --ferabido-commit "$(git rev-parse HEAD)" \
     --check ~/bench/check.sh --out bench/results/fix-<topic>.json
 ```
 
@@ -66,7 +66,7 @@ Each result file keeps its raw hyperfine and validation data in
   `repack`/`gc` are hard-linked.
 - Each scenario first runs once per tool untimed: exit status, a checksum of
   stdout (the table flags "output differs"), and peak RSS via `/usr/bin/time -v`.
-  A failing rgit is reported in the table and under "Failures" instead of timed.
+  A failing ferabido is reported in the table and under "Failures" instead of timed.
   "output differs" is expected for `pack-objects` (pack bytes depend on delta
   choices); elsewhere it points at a behaviour difference worth a look.
 - Timing: `hyperfine -N` with warm cache, `--runs 10 --warmup 2` by default;
@@ -79,13 +79,13 @@ Each result file keeps its raw hyperfine and validation data in
 ## Build variants (target-cpu, PGO)
 
 The default release profile (`Cargo.toml`) is fat LTO with one codegen unit
-and `panic = "unwind"` (#592): rgit relies on unwinding, for example lock
+and `panic = "unwind"` (#592): ferabido relies on unwinding, for example lock
 files are removed by `Drop` when a command panics, and the main thread turns
 a panic of the command thread into exit code 101 after waiting for the pager.
 Two further build-level options were measured against that baseline (#593,
 #594); neither is the default and CI does not use them.
 
-- `RUSTFLAGS=-Ctarget-cpu=x86-64-v3 cargo build --release -p rgit-cli`
+- `RUSTFLAGS=-Ctarget-cpu=x86-64-v3 cargo build --release -p ferabido`
   (AVX2): within noise for most scenarios, 1-3 % faster on some read paths,
   but about 3 % slower on `index-pack` and slower on `repack -a -d` of git.git.
   Not worth a separate distribution build.

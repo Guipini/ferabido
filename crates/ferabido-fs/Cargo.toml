@@ -1,0 +1,18 @@
+[package]
+name = "ferabido-fs"
+description = "ferabido: lock files, temp files and atomic file replacement compatible with git's <path>.lock protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = "2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

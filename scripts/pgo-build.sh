@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Profile-guided release build of rgit (issue #594).
+# Profile-guided release build of ferabido (issue #594).
 #
 #   scripts/pgo-build.sh --repos DIR [options]
 #
@@ -22,7 +22,7 @@
 #   --work DIR         scratch space for clones and profiles (default:
 #                      DIR/../pgo-work); must be on the file system of DIR,
 #                      the repack/gc scenarios hard-link the repositories
-#   --out FILE         where to copy the optimised binary (default: target/pgo/rgit)
+#   --out FILE         where to copy the optimised binary (default: target/pgo/ferabido)
 #   --jobs N           cargo build jobs (default: 8)
 #
 # llvm-profdata must come from the LLVM release rustc uses (`rustc -vV`): the
@@ -42,7 +42,7 @@ die() {
 }
 log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
 
-repos='' repo_list=gitea,git git='' target_cpu='' work='' out=$root/target/pgo/rgit jobs=8
+repos='' repo_list=gitea,git git='' target_cpu='' work='' out=$root/target/pgo/ferabido jobs=8
 while (($#)); do
     case $1 in
     --repos) repos=$2 ;;
@@ -86,12 +86,12 @@ done
 log "llvm-profdata: $profdata (LLVM $rustc_major)"
 
 base_flags=${RUSTFLAGS:-}
-# RGIT_NO_PIE=1 links a position-dependent executable: no dynamic relocations
+# FERABIDO_NO_PIE=1 links a position-dependent executable: no dynamic relocations
 # to apply at start (about 1 MB less resident memory in short commands) and
 # no ASLR for the executable's own image. The flags then go to the target
 # only (--target), as proc macros cannot be built that way.
 tgt_args=() tgt_dir=release
-if [[ ${RGIT_NO_PIE:-} == 1 ]]; then
+if [[ ${FERABIDO_NO_PIE:-} == 1 ]]; then
     base_flags+=" -Crelocation-model=static -Clink-arg=-no-pie"
     host=$(rustc -vV | sed -n 's/^host: //p')
     tgt_args=(--target "$host") tgt_dir=$host/release
@@ -104,18 +104,18 @@ mkdir -p "$prof"
 # ------------------------------------------------------------ 1. instrumented
 
 log "instrumented build (target/pgo-gen)"
-(cd "$root" && RUSTFLAGS="$base_flags --cfg rgit_pgo -Cprofile-generate=$prof" \
-    cargo build --release -j "$jobs" -p rgit-cli --target-dir target/pgo-gen "${tgt_args[@]}")
-# rgit dispatches on argv[0]: the training binary must be called `rgit`.
+(cd "$root" && RUSTFLAGS="$base_flags --cfg ferabido_pgo -Cprofile-generate=$prof" \
+    cargo build --release -j "$jobs" -p ferabido --target-dir target/pgo-gen "${tgt_args[@]}")
+# ferabido dispatches on argv[0]: the training binary must be called `ferabido`.
 mkdir -p "$work/bin"
-ln -sf "$root/target/pgo-gen/$tgt_dir/rgit" "$work/bin/rgit"
-rgit=$work/bin/rgit
+ln -sf "$root/target/pgo-gen/$tgt_dir/ferabido" "$work/bin/ferabido"
+ferabido=$work/bin/ferabido
 
 # ------------------------------------------------------------ 2. training
 
 # One raw profile per process: scripts/pgo-order.py counts the processes
 # that ran each function.
-export RGIT_PROFILE_FILE="$prof/%p-%m"
+export FERABIDO_PROFILE_FILE="$prof/%p-%m"
 
 # Same isolated environment as bench/run.sh. cargo/rustup keep their homes.
 export RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup} CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}
@@ -208,7 +208,7 @@ sc() {
         return 0
     fi
     local t0=$SECONDS ec=0
-    "$rgit" "$@" <"$in" >/dev/null 2>"$work/last.err" || ec=$?
+    "$ferabido" "$@" <"$in" >/dev/null 2>"$work/last.err" || ec=$?
     prep "$c" || true
     log "  $name/$REPO: exit $ec, $((SECONDS - t0)) s"
 }
@@ -243,7 +243,7 @@ for REPO in "${repo_names[@]}"; do
         for c in "version" "rev-parse HEAD" "log -1" "cat-file -p HEAD" "ls-files -s" \
             "diff" "diff --cached" "show-ref" "status --short" "describe --always"; do
             # shellcheck disable=SC2086
-            "$rgit" -C "$WT" $c >/dev/null 2>&1 || true
+            "$ferabido" -C "$WT" $c >/dev/null 2>&1 || true
         done
     done
     # Dirty and untracked trees: status, diff and add -A with changed,
@@ -266,11 +266,11 @@ for REPO in "${repo_names[@]}"; do
             "diff" "diff --stat" "ls-files -o --exclude-standard" "add -A" "status --short" \
             "diff --cached --stat"; do
             # shellcheck disable=SC2086
-            "$rgit" -C "$UNT" $c >/dev/null 2>&1 || true
+            "$ferabido" -C "$UNT" $c >/dev/null 2>&1 || true
         done
         for c in "status --short" "diff" "add -A"; do
             # shellcheck disable=SC2086
-            "$rgit" -C "$DIRTY" $c >/dev/null 2>&1 || true
+            "$ferabido" -C "$DIRTY" $c >/dev/null 2>&1 || true
         done
         rm -rf "$UNT"
     fi
@@ -280,11 +280,11 @@ for REPO in "${repo_names[@]}"; do
         --stdout >"$TMP/stream/t.pack" 2>/dev/null || true
     "$git" -C "$BARE" fast-export HEAD~20..HEAD >"$TMP/stream/t.fi" 2>/dev/null || true
     "$git" init -q "$TMP/stream/up"
-    "$rgit" -C "$TMP/stream/up" unpack-objects -q <"$TMP/stream/t.pack" >/dev/null 2>&1 || true
+    "$ferabido" -C "$TMP/stream/up" unpack-objects -q <"$TMP/stream/t.pack" >/dev/null 2>&1 || true
     "$git" init -q "$TMP/stream/fi"
-    "$rgit" -C "$TMP/stream/fi" fast-import --quiet <"$TMP/stream/t.fi" >/dev/null 2>&1 || true
+    "$ferabido" -C "$TMP/stream/fi" fast-import --quiet <"$TMP/stream/t.fi" >/dev/null 2>&1 || true
     "$git" init -q "$TMP/stream/fi2"
-    "$rgit" -C "$TMP/stream/fi2" -c fastimport.unpackLimit=1 fast-import --quiet \
+    "$ferabido" -C "$TMP/stream/fi2" -c fastimport.unpackLimit=1 fast-import --quiet \
         <"$TMP/stream/t.fi" >/dev/null 2>&1 || true
     rm -rf "$TMP/stream"
 done
@@ -292,9 +292,9 @@ done
 # ------------------------------------------------------------ 3. optimised
 
 log "merging $(ls "$prof"/*.profraw | wc -l) raw profiles"
-"$profdata" merge -o "$prof/rgit.profdata" "$prof"/*.profraw
+"$profdata" merge -o "$prof/ferabido.profdata" "$prof"/*.profraw
 use_flags=
-if command -v ld.lld >/dev/null && [[ ${RGIT_NO_ORDER:-} != 1 ]]; then
+if command -v ld.lld >/dev/null && [[ ${FERABIDO_NO_ORDER:-} != 1 ]]; then
     # Functions in the order of how many training processes ran them
     # (scripts/pgo-order.py): a short command touches fewer pages of text.
     "$root/scripts/pgo-order.py" "$profdata" "$work/symbol-order.txt" "$prof"/*.profraw
@@ -302,13 +302,13 @@ if command -v ld.lld >/dev/null && [[ ${RGIT_NO_ORDER:-} != 1 ]]; then
     # Packed relative relocations (DT_RELR): 0.5 MB less to read at start,
     # still position-independent. Needs glibc 2.36 or newer at run time.
     glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
-    if [[ ${RGIT_NO_RELR:-} != 1 && -n $glibc ]] &&
+    if [[ ${FERABIDO_NO_RELR:-} != 1 && -n $glibc ]] &&
         [[ $(printf '%s\n2.36\n' "$glibc" | sort -V | head -1) == 2.36 ]]; then
         use_flags+=" -Clink-arg=-Wl,-z,pack-relative-relocs"
     fi
 fi
 log "optimised build (target/pgo-use)"
-(cd "$root" && RUSTFLAGS="$base_flags $use_flags -Cprofile-use=$prof/rgit.profdata" \
-    cargo build --release -j "$jobs" -p rgit-cli --target-dir target/pgo-use "${tgt_args[@]}")
-cp "$root/target/pgo-use/$tgt_dir/rgit" "$out"
-log "wrote $out (profile: $prof/rgit.profdata)"
+(cd "$root" && RUSTFLAGS="$base_flags $use_flags -Cprofile-use=$prof/ferabido.profdata" \
+    cargo build --release -j "$jobs" -p ferabido --target-dir target/pgo-use "${tgt_args[@]}")
+cp "$root/target/pgo-use/$tgt_dir/ferabido" "$out"
+log "wrote $out (profile: $prof/ferabido.profdata)"

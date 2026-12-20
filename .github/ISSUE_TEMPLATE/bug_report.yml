@@ -1,0 +1,44 @@
+name: Bug report
+description: Ferabido behaves differently from Git, crashes, or corrupts data
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Ferabido aims to behave exactly like Git, so a
+        difference to Git is a bug. Please check that it is not already reported.
+  - type: input
+    id: version
+    attributes:
+      label: Ferabido version
+      description: Output of `ferabido --version`
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Operating system and architecture, e.g. Linux x86_64, Windows 11, macOS arm64
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands (ideally a small script) that show the problem.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What Git does
+      description: Output or behaviour of the same commands with Git (and its version).
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What Ferabido does
+    validations:
+      required: true

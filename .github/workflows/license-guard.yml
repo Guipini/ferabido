@@ -1,4 +1,4 @@
-# License guard (issue #85): compares rgit's sources with upstream git's GPL
+# License guard (issue #85): compares ferabido's sources with upstream git's GPL
 # implementation sources and reports suspicious similarity. The report holds
 # locations and scores only, never upstream text (see CLEANROOM.md).
 name: License guard
@@ -33,18 +33,18 @@ jobs:
       - name: Fetch upstream git
         run: scripts/fetch-upstream.sh
       - name: Build
-        run: cargo build --release -p rgit-simcheck
+        run: cargo build --release -p ferabido-simcheck
       - name: Self-test (planted fragments must be reported)
         id: selftest
         run: |
           set -o pipefail
-          target/release/rgit-simcheck --self-test 100 | tee self-test.txt
+          target/release/ferabido-simcheck --self-test 100 | tee self-test.txt
       - name: Scan crates/
         if: ${{ !cancelled() && steps.selftest.conclusion != 'skipped' }}
         run: |
           set -o pipefail
           status=0
-          target/release/rgit-simcheck --report simcheck-report.txt || status=$?
+          target/release/ferabido-simcheck --report simcheck-report.txt || status=$?
           {
             echo '## License guard'
             echo '```'

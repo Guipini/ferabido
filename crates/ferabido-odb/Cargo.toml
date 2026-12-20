@@ -1,0 +1,28 @@
+[package]
+name = "ferabido-odb"
+description = "Object database for ferabido: loose objects, packs and alternates behind one interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-config = { path = "../ferabido-config" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-repo = { path = "../ferabido-repo" }
+# zlib-rs backend: a Rust port of zlib (Zlib license) that reports zlib's own
+# error texts, which git prints ("inflate: data stream error (...)").
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+thiserror = "2.0.18"
+crc32fast = "1.5.0"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

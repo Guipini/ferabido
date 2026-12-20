@@ -1,0 +1,17 @@
+[package]
+name = "ferabido-trailer"
+description = "Trailers for ferabido: finding the trailer block of a message, trailer configuration and interpret-trailers processing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+ferabido-config = { path = "../ferabido-config" }

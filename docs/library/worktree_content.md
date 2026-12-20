@@ -23,9 +23,9 @@ the index. They are byte strings: `&str`, `&[u8]` and `BString` all work.
 ## Asking for attributes
 
 ```rust,no_run
-use rgit::{AttrState, Repository};
+use ferabido::{AttrState, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/path/to/checkout")?;
     // `git check-attr diff text -- src/main.c`
     for (name, state) in repo.attributes("src/main.c", ["diff", "text"])? {
@@ -48,9 +48,9 @@ attributes. Values are borrowed from the checker (`AttrValue`); call
 `to_state()` for an owned copy.
 
 ```rust,no_run
-use rgit::{AttributeSource, BStr, Repository};
+use ferabido::{AttributeSource, BStr, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/path/to/checkout")?;
     let mut checker = repo.attribute_checker(["export-ignore"], AttributeSource::WorkTree)?;
     for path in ["docs/", "src/lib.rs", "tests/data.bin"] {
@@ -94,12 +94,12 @@ A path that exists in neither is unspecified (git stops with `unable to
 stat`):
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let mut checker =
-        repo.attribute_checker(["builtin_objectmode", "diff"], rgit::AttributeSource::WorkTree)?;
+        repo.attribute_checker(["builtin_objectmode", "diff"], ferabido::AttributeSource::WorkTree)?;
     for (name, value) in checker.check("run.sh") {
-        println!("{name}: {}", rgit::BStr::new(value.as_bytes())); // builtin_objectmode: 100755
+        println!("{name}: {}", ferabido::BStr::new(value.as_bytes())); // builtin_objectmode: 100755
     }
     Ok(())
 }
@@ -113,9 +113,9 @@ digits, `-`, `_`, `.`, not starting with `-`). Warnings about the files
 ## Converting content
 
 ```rust,no_run
-use rgit::Repository;
+use ferabido::Repository;
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/path/to/checkout")?;
     // What `git add` would store for this content of `notes.txt`.
     let blob = repo.convert_to_git("notes.txt", std::fs::read("/path/to/checkout/notes.txt").unwrap())?;
@@ -139,9 +139,9 @@ long-running `process` filter (Git LFS, for example) is started for the
 first file that needs it and kept until the converter is dropped.
 
 ```rust,no_run
-use rgit::Repository;
+use ferabido::Repository;
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/path/to/checkout")?;
     let top = repo.work_dir().unwrap().to_path_buf();
     let converter = repo.content_converter()?;
@@ -190,7 +190,7 @@ driver that fails ends the status with `Error::Conversion`.
 
 ## Where the code lives
 
-`rgit_porcelain::worktree_content` holds the work: the attribute files
+`ferabido_porcelain::worktree_content` holds the work: the attribute files
 outside the work tree (`attribute_options`), the conversion configuration
 (`conversion_config`), the filter drivers (`filter_driver`) and the
 `Converter` that runs them for one operation. The `process` filters it
@@ -209,4 +209,4 @@ options, messages printed the moment they happen with
 keeps one `Filters` for the whole command, which it ends when the
 command exits.
 
-Example program: `cargo run -p rgit-lib --example worktree_content -- <dir> <path>...`.
+Example program: `cargo run -p ferabido-lib --example worktree_content -- <dir> <path>...`.

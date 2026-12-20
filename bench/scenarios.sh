@@ -2,7 +2,7 @@
 #
 # Benchmark scenarios (issue #77), sourced by bench/run.sh once per repository.
 #
-# Each `sc` line is one scenario that runs identically for git and rgit:
+# Each `sc` line is one scenario that runs identically for git and ferabido:
 #
 #   sc NAME [--prep "ACTION ARGS"] [--cleanup "ACTION ARGS"] [--input FILE] -- ARGS...
 #

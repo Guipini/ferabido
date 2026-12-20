@@ -1,15 +1,15 @@
-# rgit vs. git: main 4b31a34 (2026-11-23)
+# ferabido vs. git: main 4b31a34 (2026-11-23)
 
-- rgit: git version 2.56.1.rgit.0.1.0 (commit `4b31a3480650`)
+- ferabido: git version 2.56.1.ferabido.0.1.0 (commit `4b31a3480650`)
 - git: git version 2.56.1 (reference build)
 - Machine: titan, Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz, 80 CPUs, 126 GB RAM, kernel 6.12.116+deb13-amd64, CPU governor schedutil
 - hyperfine 1.19.0, warm cache, 10 runs after 2 warmups (3 runs without warmup when one validation run takes over 60 s); 1000 files dirty for status-dirty, add-A, commit
 - Note: git and gitea ran with the slow threshold 60 s; linux with 30 s (3 runs without warmup above 30 s, 1 run above 300 s) to fit the time budget
 - Run 2026-11-23T12:58:23Z – 2026-11-23T18:14:49Z
 
-Times are hyperfine medians (wall clock); CPU is mean user + system time per run; RSS is the peak resident set size of one validation run (`/usr/bin/time -v`). Ratio = rgit / git (below 1 means rgit is faster).
+Times are hyperfine medians (wall clock); CPU is mean user + system time per run; RSS is the peak resident set size of one validation run (`/usr/bin/time -v`). Ratio = ferabido / git (below 1 means ferabido is faster).
 
-| Scenario | Repo | git | rgit | rgit/git | CPU git | CPU rgit | RSS git | RSS rgit | Runs | Status |
+| Scenario | Repo | git | ferabido | ferabido/git | CPU git | CPU ferabido | RSS git | RSS ferabido | Runs | Status |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | status-clean | git | 10 ms | 69 ms | 7.12× | 19 ms | 69 ms | 6 MB | 35 MB | 10 | ok |
 | status-dirty | git | 21 ms | 100 ms | 4.67× | 31 ms | 101 ms | 6 MB | 49 MB | 10 | ok |

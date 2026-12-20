@@ -9,44 +9,44 @@ dispatches.
 
 | Crate | Responsibility |
 |---|---|
-| `rgit-hash` | Object ids, SHA-1 (collision detecting), SHA-256 |
-| `rgit-object` | Parse/serialize blob, tree, commit, tag |
-| `rgit-odb` | Object database: loose objects, alternates, lookup across packs |
-| `rgit-pack` | Pack/idx read and write, deltas, midx, bitmaps |
-| `rgit-commitgraph` | Commit-graph files and chains, changed-path Bloom filters (#22; split from `rgit-pack` because writing needs commit and tree parsing) |
-| `rgit-config` | Config files, includes, scopes |
-| `rgit-refs` | Loose/packed refs, reftable, reflog, transactions |
-| `rgit-repo` | Repository discovery, layout, extensions; ties the above together |
-| `rgit-revwalk` | Revision syntax, rev-list walking |
-| `rgit-index` | Index file format |
-| `rgit-worktree` | Status, checkout, ignore, attributes, filters |
-| `rgit-diff` | Diff algorithms and output formats |
-| `rgit-merge` | Three-way merge, merge-file, sequencer |
-| `rgit-protocol` | pkt-line, capabilities, protocol v0/v1/v2 |
-| `rgit-transport` | file, SSH, smart HTTP, credentials |
-| `rgit-http` | Smart HTTP client: HTTP/1.1 on rustls, `http.*` config, implements the `rgit-transport` trait (#162) |
-| `rgit-server` | upload-pack, receive-pack, http-backend (M5) |
-| `rgit-cli` | The `rgit` binary |
+| `ferabido-hash` | Object ids, SHA-1 (collision detecting), SHA-256 |
+| `ferabido-object` | Parse/serialize blob, tree, commit, tag |
+| `ferabido-odb` | Object database: loose objects, alternates, lookup across packs |
+| `ferabido-pack` | Pack/idx read and write, deltas, midx, bitmaps |
+| `ferabido-commitgraph` | Commit-graph files and chains, changed-path Bloom filters (#22; split from `ferabido-pack` because writing needs commit and tree parsing) |
+| `ferabido-config` | Config files, includes, scopes |
+| `ferabido-refs` | Loose/packed refs, reftable, reflog, transactions |
+| `ferabido-repo` | Repository discovery, layout, extensions; ties the above together |
+| `ferabido-revwalk` | Revision syntax, rev-list walking |
+| `ferabido-index` | Index file format |
+| `ferabido-worktree` | Status, checkout, ignore, attributes, filters |
+| `ferabido-diff` | Diff algorithms and output formats |
+| `ferabido-merge` | Three-way merge, merge-file, sequencer |
+| `ferabido-protocol` | pkt-line, capabilities, protocol v0/v1/v2 |
+| `ferabido-transport` | file, SSH, smart HTTP, credentials |
+| `ferabido-http` | Smart HTTP client: HTTP/1.1 on rustls, `http.*` config, implements the `ferabido-transport` trait (#162) |
+| `ferabido-server` | upload-pack, receive-pack, http-backend (M5) |
+| `ferabido-cli` | The `ferabido` binary |
 
 Infrastructure crates added in wave 1 (2026-11-12):
 
 | Crate | Responsibility |
 |---|---|
-| `rgit-options` | parse-options-compatible option parser |
-| `rgit-fs` | Lock files, temp files, atomic replacement, signal cleanup |
-| `rgit-trace` | `GIT_TRACE*` output |
-| `rgit-date` | Date parsing and formatting |
-| `rgit-bstr` | Byte strings that are not UTF-8 (ref names, arguments) carried losslessly in `String` (#214) |
-| `rgit-difftest` | Differential test helper (dev only, not published) |
-| `rgit-simcheck` | Similarity check against git's source (CI only, not published) |
-| `rgit-test-tool` | MIT replacements for `test-tool` internals (tests only, not published) |
+| `ferabido-options` | parse-options-compatible option parser |
+| `ferabido-fs` | Lock files, temp files, atomic replacement, signal cleanup |
+| `ferabido-trace` | `GIT_TRACE*` output |
+| `ferabido-date` | Date parsing and formatting |
+| `ferabido-bstr` | Byte strings that are not UTF-8 (ref names, arguments) carried losslessly in `String` (#214) |
+| `ferabido-difftest` | Differential test helper (dev only, not published) |
+| `ferabido-simcheck` | Similarity check against git's source (CI only, not published) |
+| `ferabido-test-tool` | MIT replacements for `test-tool` internals (tests only, not published) |
 
 Library API (added 2026-11-26, [ADR 0005](0005-library-api.md)):
 
 | Crate | Responsibility |
 |---|---|
-| `rgit` | The facade for Rust programs: `Repository` and a few value types over the crates above |
-| `rgit-porcelain` | The operations moved out of `rgit-cli` (created by step 2 of ADR 0005) |
+| `ferabido` | The facade for Rust programs: `Repository` and a few value types over the crates above |
+| `ferabido-porcelain` | The operations moved out of `ferabido-cli` (created by step 2 of ADR 0005) |
 
 Crates are created when the first issue needs them, not up front.
 Dependencies point downwards only (hash → object → odb/pack → repo → …).

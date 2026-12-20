@@ -12,15 +12,15 @@ changed behind the objects' back or described a second time:
 | The commit-graph (`objects/info/commit-graph`, chains, alternates) | parents and dates of the commits it has come from it without reading the commit objects; merge bases use its generation numbers | `core.commitGraph=false`; not used while one of the three above is in effect, as in git |
 
 The repository handle reads these once, on first use, and keeps them for
-its life: the same handle the command line uses (`rgit_porcelain::Repo`).
+its life: the same handle the command line uses (`ferabido_porcelain::Repo`).
 References are read in the files and in the reftable format alike.
 
 ## Reading the history
 
 ```rust,no_run
-use rgit::{LogOptions, OpenOptions};
+use ferabido::{LogOptions, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = OpenOptions::isolated().open("/srv/git/project.git")?;
 
     // `Commit::parents` are the parents the walk used: grafted ones, none
@@ -47,9 +47,9 @@ For tools that must see what is stored (a backup, a mirror, a checker),
 switch replacement off when opening:
 
 ```rust,no_run
-use rgit::{LogOptions, OpenOptions};
+use ferabido::{LogOptions, OpenOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = OpenOptions::isolated()
         .config_override("core.useReplaceRefs", Some("false"))
         .open("/srv/git/project.git")?;

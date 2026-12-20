@@ -4,7 +4,7 @@
  "source": {
   "kind": "ci",
   "run": 46994813693,
-  "url": "https://github.com/BaamStudios/rgit/actions/runs/46994813693",
+  "url": "https://github.com/ferabido/ferabido/actions/runs/46994813693",
   "commit": "8c765950f2bef0e8076c0cb6739369f35f17336d",
   "date": "2026-12-02T23:27:40Z"
  },
@@ -169,7 +169,7 @@
   {
    "name": "add",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 612,
    "strict": 612,
@@ -212,7 +212,7 @@
   {
    "name": "am",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 196,
    "strict": 196,
@@ -241,7 +241,7 @@
   {
    "name": "annotate",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 120,
    "strict": 120,
@@ -256,7 +256,7 @@
   {
    "name": "apply",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 484,
    "strict": 484,
@@ -317,7 +317,7 @@
   {
    "name": "archimport",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 0,
    "strict": 0,
@@ -328,7 +328,7 @@
   {
    "name": "archive",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 213,
    "strict": 213,
@@ -353,7 +353,7 @@
   {
    "name": "backfill",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 29,
    "strict": 29,
@@ -368,7 +368,7 @@
   {
    "name": "bisect",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 127,
    "strict": 127,
@@ -386,7 +386,7 @@
   {
    "name": "blame",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 377,
    "strict": 377,
@@ -416,7 +416,7 @@
   {
    "name": "branch",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 354,
    "strict": 354,
@@ -454,7 +454,7 @@
   {
    "name": "bugreport",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 16,
    "strict": 16,
@@ -469,7 +469,7 @@
   {
    "name": "bundle",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 54,
    "strict": 54,
@@ -486,7 +486,7 @@
   {
    "name": "cat-file",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 412,
    "strict": 412,
@@ -525,7 +525,7 @@
   {
    "name": "check-attr",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 52,
    "strict": 52,
@@ -541,7 +541,7 @@
   {
    "name": "check-ignore",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 397,
    "strict": 397,
@@ -558,7 +558,7 @@
   {
    "name": "check-mailmap",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 13,
    "strict": 13,
@@ -573,7 +573,7 @@
   {
    "name": "check-ref-format",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 111,
    "strict": 111,
@@ -588,7 +588,7 @@
   {
    "name": "checkout",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1267,
    "strict": 1267,
@@ -643,7 +643,7 @@
   {
    "name": "checkout-index",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 58,
    "strict": 58,
@@ -666,7 +666,7 @@
   {
    "name": "cherry",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 8,
    "strict": 8,
@@ -681,7 +681,7 @@
   {
    "name": "cherry-pick",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 256,
    "strict": 256,
@@ -712,7 +712,7 @@
   {
    "name": "citool",
    "category": "mainporcelain",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 0,
    "strict": 0,
@@ -723,7 +723,7 @@
   {
    "name": "clean",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 321,
    "strict": 321,
@@ -748,7 +748,7 @@
   {
    "name": "clone",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 599,
    "strict": 599,
@@ -825,7 +825,7 @@
   {
    "name": "column",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 19,
    "strict": 19,
@@ -840,7 +840,7 @@
   {
    "name": "commit",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 385,
    "strict": 385,
@@ -893,7 +893,7 @@
   {
    "name": "commit-graph",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 154,
    "strict": 154,
@@ -910,7 +910,7 @@
   {
    "name": "commit-tree",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 34,
    "strict": 34,
@@ -935,7 +935,7 @@
   {
    "name": "config",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 984,
    "strict": 984,
@@ -990,7 +990,7 @@
   {
    "name": "count-objects",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 16,
    "strict": 16,
@@ -1010,7 +1010,7 @@
   {
    "name": "credential",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 81,
    "strict": 81,
@@ -1026,7 +1026,7 @@
   {
    "name": "credential-cache",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 55,
    "strict": 55,
@@ -1041,7 +1041,7 @@
   {
    "name": "credential-store",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 68,
    "strict": 68,
@@ -1056,7 +1056,7 @@
   {
    "name": "cvsexportcommit",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 16,
    "strict": 16,
@@ -1069,7 +1069,7 @@
   {
    "name": "cvsimport",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 30,
    "strict": 30,
@@ -1085,7 +1085,7 @@
   {
    "name": "cvsserver",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 99,
    "strict": 99,
@@ -1100,7 +1100,7 @@
   {
    "name": "daemon",
    "category": "synchingrepositories",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 29,
    "strict": 29,
@@ -1117,7 +1117,7 @@
   {
    "name": "describe",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 141,
    "strict": 141,
@@ -1134,7 +1134,7 @@
   {
    "name": "diagnose",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 8,
    "strict": 8,
@@ -1150,7 +1150,7 @@
   {
    "name": "diff",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1880,
    "strict": 1880,
@@ -1245,7 +1245,7 @@
   {
    "name": "diff-files",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 26,
    "strict": 26,
@@ -1268,7 +1268,7 @@
   {
    "name": "diff-index",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 59,
    "strict": 59,
@@ -1294,7 +1294,7 @@
   {
    "name": "diff-pairs",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 10,
    "strict": 10,
@@ -1309,7 +1309,7 @@
   {
    "name": "diff-tree",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 17,
    "strict": 17,
@@ -1330,7 +1330,7 @@
   {
    "name": "difftool",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 98,
    "strict": 98,
@@ -1345,7 +1345,7 @@
   {
    "name": "fast-export",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 90,
    "strict": 90,
@@ -1361,7 +1361,7 @@
   {
    "name": "fast-import",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 388,
    "strict": 388,
@@ -1390,7 +1390,7 @@
   {
    "name": "fetch",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 933,
    "strict": 933,
@@ -1451,7 +1451,7 @@
   {
    "name": "fetch-pack",
    "category": "synchingrepositories",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 371,
    "strict": 371,
@@ -1467,7 +1467,7 @@
   {
    "name": "filter-branch",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 56,
    "strict": 56,
@@ -1482,7 +1482,7 @@
   {
    "name": "fmt-merge-msg",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 41,
    "strict": 41,
@@ -1497,7 +1497,7 @@
   {
    "name": "for-each-ref",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 621,
    "strict": 621,
@@ -1526,7 +1526,7 @@
   {
    "name": "for-each-repo",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 8,
    "strict": 8,
@@ -1541,7 +1541,7 @@
   {
    "name": "format-patch",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 281,
    "strict": 281,
@@ -1561,7 +1561,7 @@
   {
    "name": "format-rev",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -1574,7 +1574,7 @@
   {
    "name": "fsck",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 218,
    "strict": 218,
@@ -1606,7 +1606,7 @@
   {
    "name": "gc",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 57,
    "strict": 57,
@@ -1629,7 +1629,7 @@
   {
    "name": "get-tar-commit-id",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 2,
    "strict": 2,
@@ -1643,7 +1643,7 @@
   {
    "name": "grep",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 383,
    "strict": 383,
@@ -1671,7 +1671,7 @@
   {
    "name": "gui",
    "category": "mainporcelain",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 0,
    "strict": 0,
@@ -1682,7 +1682,7 @@
   {
    "name": "hash-object",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 92,
    "strict": 92,
@@ -1711,7 +1711,7 @@
   {
    "name": "help",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 200,
    "strict": 200,
@@ -1730,7 +1730,7 @@
   {
    "name": "history",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 101,
    "strict": 101,
@@ -1750,7 +1750,7 @@
   {
    "name": "hook",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 95,
    "strict": 95,
@@ -1765,7 +1765,7 @@
   {
    "name": "http-backend",
    "category": "synchingrepositories",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 44,
    "strict": 44,
@@ -1780,7 +1780,7 @@
   {
    "name": "http-fetch",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 64,
    "strict": 64,
@@ -1794,7 +1794,7 @@
   {
    "name": "http-push",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 18,
    "strict": 18,
@@ -1807,7 +1807,7 @@
   {
    "name": "imap-send",
    "category": "foreignscminterface",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -1820,7 +1820,7 @@
   {
    "name": "index-pack",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 57,
    "strict": 57,
@@ -1845,7 +1845,7 @@
   {
    "name": "init",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 331,
    "strict": 331,
@@ -1964,7 +1964,7 @@
   {
    "name": "instaweb",
    "category": "ancillaryinterrogators",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 4,
    "strict": 4,
@@ -1977,7 +1977,7 @@
   {
    "name": "interpret-trailers",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 103,
    "strict": 103,
@@ -1992,7 +1992,7 @@
   {
    "name": "last-modified",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 31,
    "strict": 31,
@@ -2007,7 +2007,7 @@
   {
    "name": "log",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 897,
    "strict": 897,
@@ -2061,7 +2061,7 @@
   {
    "name": "ls-files",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1156,
    "strict": 1156,
@@ -2112,7 +2112,7 @@
   {
    "name": "ls-remote",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 153,
    "strict": 153,
@@ -2138,7 +2138,7 @@
   {
    "name": "ls-tree",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 164,
    "strict": 164,
@@ -2167,7 +2167,7 @@
   {
    "name": "mailinfo",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 55,
    "strict": 55,
@@ -2182,7 +2182,7 @@
   {
    "name": "mailsplit",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -2196,7 +2196,7 @@
   {
    "name": "maintenance",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 83,
    "strict": 83,
@@ -2212,7 +2212,7 @@
   {
    "name": "merge",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 630,
    "strict": 630,
@@ -2280,7 +2280,7 @@
   {
    "name": "merge-base",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 38,
    "strict": 38,
@@ -2298,7 +2298,7 @@
   {
    "name": "merge-file",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 44,
    "strict": 44,
@@ -2314,7 +2314,7 @@
   {
    "name": "merge-index",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 10,
    "strict": 10,
@@ -2329,7 +2329,7 @@
   {
    "name": "merge-one-file",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 2,
    "strict": 2,
@@ -2342,7 +2342,7 @@
   {
    "name": "merge-tree",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 69,
    "strict": 69,
@@ -2358,7 +2358,7 @@
   {
    "name": "mergetool",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 34,
    "strict": 34,
@@ -2373,7 +2373,7 @@
   {
    "name": "mktag",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 153,
    "strict": 153,
@@ -2388,7 +2388,7 @@
   {
    "name": "mktree",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 36,
    "strict": 36,
@@ -2412,7 +2412,7 @@
   {
    "name": "multi-pack-index",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 168,
    "strict": 168,
@@ -2432,7 +2432,7 @@
   {
    "name": "mv",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 108,
    "strict": 108,
@@ -2457,7 +2457,7 @@
   {
    "name": "name-rev",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -2471,7 +2471,7 @@
   {
    "name": "notes",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 344,
    "strict": 344,
@@ -2500,7 +2500,7 @@
   {
    "name": "p4",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 375,
    "strict": 375,
@@ -2548,7 +2548,7 @@
   {
    "name": "pack-objects",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 236,
    "strict": 236,
@@ -2583,7 +2583,7 @@
   {
    "name": "pack-redundant",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 24,
    "strict": 24,
@@ -2599,7 +2599,7 @@
   {
    "name": "pack-refs",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 93,
    "strict": 93,
@@ -2623,7 +2623,7 @@
   {
    "name": "patch-id",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 29,
    "strict": 29,
@@ -2638,7 +2638,7 @@
   {
    "name": "prune",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 55,
    "strict": 55,
@@ -2659,7 +2659,7 @@
   {
    "name": "prune-packed",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 37,
    "strict": 37,
@@ -2678,7 +2678,7 @@
   {
    "name": "pull",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 221,
    "strict": 221,
@@ -2708,7 +2708,7 @@
   {
    "name": "push",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 447,
    "strict": 447,
@@ -2766,7 +2766,7 @@
   {
    "name": "quiltimport",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 4,
    "strict": 4,
@@ -2779,7 +2779,7 @@
   {
    "name": "range-diff",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 51,
    "strict": 51,
@@ -2794,7 +2794,7 @@
   {
    "name": "read-tree",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 325,
    "strict": 325,
@@ -2833,7 +2833,7 @@
   {
    "name": "rebase",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1048,
    "strict": 1048,
@@ -2893,7 +2893,7 @@
   {
    "name": "receive-pack",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 13,
    "strict": 13,
@@ -2910,7 +2910,7 @@
   {
    "name": "reflog",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 135,
    "strict": 135,
@@ -2939,7 +2939,7 @@
   {
    "name": "refs",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 634,
    "strict": 634,
@@ -2965,7 +2965,7 @@
   {
    "name": "remote",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 233,
    "strict": 233,
@@ -2995,7 +2995,7 @@
   {
    "name": "repack",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 242,
    "strict": 242,
@@ -3033,7 +3033,7 @@
   {
    "name": "replace",
    "category": "ancillarymanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 41,
    "strict": 41,
@@ -3049,7 +3049,7 @@
   {
    "name": "replay",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 58,
    "strict": 58,
@@ -3063,7 +3063,7 @@
   {
    "name": "repo",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 56,
    "strict": 56,
@@ -3079,7 +3079,7 @@
   {
    "name": "request-pull",
    "category": "foreignscminterface",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 19,
    "strict": 19,
@@ -3094,7 +3094,7 @@
   {
    "name": "rerere",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 43,
    "strict": 43,
@@ -3110,7 +3110,7 @@
   {
    "name": "reset",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 258,
    "strict": 258,
@@ -3144,7 +3144,7 @@
   {
    "name": "restore",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 50,
    "strict": 50,
@@ -3163,7 +3163,7 @@
   {
    "name": "rev-list",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1437,
    "strict": 1437,
@@ -3216,7 +3216,7 @@
   {
    "name": "rev-parse",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 705,
    "strict": 705,
@@ -3268,7 +3268,7 @@
   {
    "name": "revert",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 44,
    "strict": 44,
@@ -3287,7 +3287,7 @@
   {
    "name": "rm",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 135,
    "strict": 135,
@@ -3321,7 +3321,7 @@
   {
    "name": "send-email",
    "category": "foreignscminterface",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 216,
    "strict": 216,
@@ -3335,7 +3335,7 @@
   {
    "name": "send-pack",
    "category": "synchingrepositories",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 34,
    "strict": 34,
@@ -3353,7 +3353,7 @@
   {
    "name": "sh-i18n",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 0,
    "strict": 0,
@@ -3364,7 +3364,7 @@
   {
    "name": "sh-setup",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 0,
    "strict": 0,
@@ -3375,7 +3375,7 @@
   {
    "name": "shell",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 5,
    "strict": 5,
@@ -3388,7 +3388,7 @@
   {
    "name": "shortlog",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 67,
    "strict": 67,
@@ -3405,7 +3405,7 @@
   {
    "name": "show",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 89,
    "strict": 89,
@@ -3434,7 +3434,7 @@
   {
    "name": "show-branch",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 30,
    "strict": 30,
@@ -3449,7 +3449,7 @@
   {
    "name": "show-index",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 46,
    "strict": 46,
@@ -3470,7 +3470,7 @@
   {
    "name": "show-ref",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 196,
    "strict": 196,
@@ -3493,7 +3493,7 @@
   {
    "name": "sparse-checkout",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 206,
    "strict": 206,
@@ -3512,7 +3512,7 @@
   {
    "name": "stage",
    "category": "alias",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -3525,7 +3525,7 @@
   {
    "name": "stash",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 224,
    "strict": 224,
@@ -3553,7 +3553,7 @@
   {
    "name": "status",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 443,
    "strict": 443,
@@ -3592,7 +3592,7 @@
   {
    "name": "stripspace",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 34,
    "strict": 34,
@@ -3607,7 +3607,7 @@
   {
    "name": "submodule",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 535,
    "strict": 535,
@@ -3652,7 +3652,7 @@
   {
    "name": "svn",
    "category": "foreignscminterface",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 452,
    "strict": 452,
@@ -3733,7 +3733,7 @@
   {
    "name": "switch",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 26,
    "strict": 26,
@@ -3753,7 +3753,7 @@
   {
    "name": "symbolic-ref",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 155,
    "strict": 155,
@@ -3782,7 +3782,7 @@
   {
    "name": "tag",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 309,
    "strict": 309,
@@ -3845,7 +3845,7 @@
   {
    "name": "unpack-file",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -3859,7 +3859,7 @@
   {
    "name": "unpack-objects",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 17,
    "strict": 17,
@@ -3879,7 +3879,7 @@
   {
    "name": "update-index",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 125,
    "strict": 125,
@@ -3926,7 +3926,7 @@
   {
    "name": "update-ref",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 436,
    "strict": 436,
@@ -3958,7 +3958,7 @@
   {
    "name": "update-server-info",
    "category": "synchingrepositories",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 23,
    "strict": 23,
@@ -3974,7 +3974,7 @@
   {
    "name": "upload-archive",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -3988,7 +3988,7 @@
   {
    "name": "upload-pack",
    "category": "synchelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 80,
    "strict": 80,
@@ -4009,7 +4009,7 @@
   {
    "name": "url-parse",
    "category": "purehelpers",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 56,
    "strict": 56,
@@ -4024,7 +4024,7 @@
   {
    "name": "var",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 91,
    "strict": 91,
@@ -4043,7 +4043,7 @@
   {
    "name": "verify-commit",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 33,
    "strict": 33,
@@ -4059,7 +4059,7 @@
   {
    "name": "verify-pack",
    "category": "plumbinginterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 33,
    "strict": 33,
@@ -4082,7 +4082,7 @@
   {
    "name": "verify-tag",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 33,
    "strict": 33,
@@ -4098,7 +4098,7 @@
   {
    "name": "version",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 0,
    "strict": 0,
@@ -4109,7 +4109,7 @@
   {
    "name": "whatchanged",
    "category": "ancillaryinterrogators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -4122,7 +4122,7 @@
   {
    "name": "worktree",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 406,
    "strict": 406,
@@ -4153,7 +4153,7 @@
   {
    "name": "write-tree",
    "category": "plumbingmanipulators",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 39,
    "strict": 39,
@@ -4185,7 +4185,7 @@
   {
    "name": "gitk",
    "category": "mainporcelain",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 0,
    "strict": 0,
@@ -4196,7 +4196,7 @@
   {
    "name": "gitweb",
    "category": "ancillaryinterrogators",
-   "rgit": "handoff",
+   "ferabido": "handoff",
    "issue": 710,
    "valid": 160,
    "strict": 160,
@@ -4211,7 +4211,7 @@
   {
    "name": "scalar",
    "category": "mainporcelain",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 36,
    "strict": 36,
@@ -4225,7 +4225,7 @@
   {
    "name": "checkout--worker",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4239,7 +4239,7 @@
   {
    "name": "credential-cache--daemon",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4253,7 +4253,7 @@
   {
    "name": "difftool--helper",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 0,
    "strict": 0,
@@ -4264,7 +4264,7 @@
   {
    "name": "fsck-objects",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -4277,7 +4277,7 @@
   {
    "name": "fsmonitor--daemon",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 32,
    "strict": 32,
@@ -4292,7 +4292,7 @@
   {
    "name": "init-db",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 4,
    "strict": 4,
@@ -4307,7 +4307,7 @@
   {
    "name": "merge-octopus",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 7,
    "strict": 7,
@@ -4321,7 +4321,7 @@
   {
    "name": "merge-ours",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 10,
    "strict": 10,
@@ -4336,7 +4336,7 @@
   {
    "name": "merge-recursive",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 77,
    "strict": 77,
@@ -4353,7 +4353,7 @@
   {
    "name": "merge-recursive-ours",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4367,7 +4367,7 @@
   {
    "name": "merge-recursive-theirs",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4381,7 +4381,7 @@
   {
    "name": "merge-resolve",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 6,
    "strict": 6,
@@ -4395,7 +4395,7 @@
   {
    "name": "merge-subtree",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 15,
    "strict": 15,
@@ -4410,7 +4410,7 @@
   {
    "name": "pickaxe",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -4423,7 +4423,7 @@
   {
    "name": "remote-ext",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4437,7 +4437,7 @@
   {
    "name": "remote-fd",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4451,7 +4451,7 @@
   {
    "name": "remote-http",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 8,
    "strict": 8,
@@ -4467,7 +4467,7 @@
   {
    "name": "remote-https",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 0,
    "strict": 0,
@@ -4478,7 +4478,7 @@
   {
    "name": "submodule--helper",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 3,
    "strict": 3,
@@ -4492,7 +4492,7 @@
   {
    "name": "subtree",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 73,
    "strict": 73,
@@ -4505,7 +4505,7 @@
   {
    "name": "upload-archive--writer",
    "category": "extra",
-   "rgit": "native",
+   "ferabido": "native",
    "issue": null,
    "valid": 1,
    "strict": 1,
@@ -4520,7 +4520,7 @@
   "source": {
    "kind": "ci",
    "run": 46529913178,
-   "url": "https://github.com/BaamStudios/rgit/actions/runs/46529913178",
+   "url": "https://github.com/ferabido/ferabido/actions/runs/46529913178",
    "commit": "d71620664852883739060afa1162577a0ebcb1b0",
    "date": "2026-11-30T22:43:37Z"
   },
@@ -4537,1093 +4537,1093 @@
   "commands": [
    {
     "name": "add",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 587,
     "strict": 587
    },
    {
     "name": "am",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 196,
     "strict": 196
    },
    {
     "name": "annotate",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 120,
     "strict": 120
    },
    {
     "name": "apply",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 476,
     "strict": 476
    },
    {
     "name": "archimport",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "archive",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 211,
     "strict": 211
    },
    {
     "name": "backfill",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 29,
     "strict": 29
    },
    {
     "name": "bisect",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 120,
     "strict": 120
    },
    {
     "name": "blame",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 376,
     "strict": 376
    },
    {
     "name": "branch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 336,
     "strict": 336
    },
    {
     "name": "bugreport",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 16,
     "strict": 16
    },
    {
     "name": "bundle",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 52,
     "strict": 52
    },
    {
     "name": "cat-file",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 406,
     "strict": 406
    },
    {
     "name": "check-attr",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 52,
     "strict": 52
    },
    {
     "name": "check-ignore",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 395,
     "strict": 395
    },
    {
     "name": "check-mailmap",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 13,
     "strict": 13
    },
    {
     "name": "check-ref-format",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 5,
     "strict": 5
    },
    {
     "name": "checkout",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1259,
     "strict": 1259
    },
    {
     "name": "checkout-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 57,
     "strict": 57
    },
    {
     "name": "cherry",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 8,
     "strict": 8
    },
    {
     "name": "cherry-pick",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 253,
     "strict": 253
    },
    {
     "name": "citool",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "clean",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 313,
     "strict": 313
    },
    {
     "name": "clone",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 583,
     "strict": 583
    },
    {
     "name": "column",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 19,
     "strict": 19
    },
    {
     "name": "commit",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 378,
     "strict": 378
    },
    {
     "name": "commit-graph",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 154,
     "strict": 154
    },
    {
     "name": "commit-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 27,
     "strict": 27
    },
    {
     "name": "config",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 941,
     "strict": 941
    },
    {
     "name": "count-objects",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 16,
     "strict": 16
    },
    {
     "name": "credential",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 81,
     "strict": 81
    },
    {
     "name": "credential-cache",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 55,
     "strict": 55
    },
    {
     "name": "credential-store",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 68,
     "strict": 68
    },
    {
     "name": "cvsexportcommit",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "cvsimport",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "cvsserver",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "daemon",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 29,
     "strict": 29
    },
    {
     "name": "describe",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 134,
     "strict": 134
    },
    {
     "name": "diagnose",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 7,
     "strict": 7
    },
    {
     "name": "diff",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1851,
     "strict": 1851
    },
    {
     "name": "diff-files",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 25,
     "strict": 25
    },
    {
     "name": "diff-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 54,
     "strict": 54
    },
    {
     "name": "diff-pairs",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 10,
     "strict": 10
    },
    {
     "name": "diff-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 12,
     "strict": 12
    },
    {
     "name": "difftool",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 98,
     "strict": 98
    },
    {
     "name": "fast-export",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 90,
     "strict": 90
    },
    {
     "name": "fast-import",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 386,
     "strict": 386
    },
    {
     "name": "fetch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 924,
     "strict": 924
    },
    {
     "name": "fetch-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 371,
     "strict": 371
    },
    {
     "name": "filter-branch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 56,
     "strict": 56
    },
    {
     "name": "fmt-merge-msg",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 41,
     "strict": 41
    },
    {
     "name": "for-each-ref",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 539,
     "strict": 539
    },
    {
     "name": "for-each-repo",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 8,
     "strict": 8
    },
    {
     "name": "format-patch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 279,
     "strict": 279
    },
    {
     "name": "format-rev",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    },
    {
     "name": "fsck",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 218,
     "strict": 218
    },
    {
     "name": "gc",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 51,
     "strict": 51
    },
    {
     "name": "get-tar-commit-id",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 2,
     "strict": 2
    },
    {
     "name": "grep",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 375,
     "strict": 375
    },
    {
     "name": "gui",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "hash-object",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 91,
     "strict": 91
    },
    {
     "name": "help",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 197,
     "strict": 197
    },
    {
     "name": "history",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 99,
     "strict": 99
    },
    {
     "name": "hook",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 92,
     "strict": 92
    },
    {
     "name": "http-backend",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 44,
     "strict": 44
    },
    {
     "name": "http-fetch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 64,
     "strict": 64
    },
    {
     "name": "http-push",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 18,
     "strict": 18
    },
    {
     "name": "imap-send",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "index-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 56,
     "strict": 56
    },
    {
     "name": "init",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 303,
     "strict": 303
    },
    {
     "name": "instaweb",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 4,
     "strict": 0
    },
    {
     "name": "interpret-trailers",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 103,
     "strict": 103
    },
    {
     "name": "last-modified",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 31,
     "strict": 31
    },
    {
     "name": "log",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 835,
     "strict": 834
    },
    {
     "name": "ls-files",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1130,
     "strict": 1130
    },
    {
     "name": "ls-remote",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 142,
     "strict": 142
    },
    {
     "name": "ls-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 158,
     "strict": 158
    },
    {
     "name": "mailinfo",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 55,
     "strict": 55
    },
    {
     "name": "mailsplit",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "maintenance",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 83,
     "strict": 83
    },
    {
     "name": "merge",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 618,
     "strict": 618
    },
    {
     "name": "merge-base",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 38,
     "strict": 38
    },
    {
     "name": "merge-file",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 44,
     "strict": 44
    },
    {
     "name": "merge-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 10,
     "strict": 10
    },
    {
     "name": "merge-one-file",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 2,
     "strict": 2
    },
    {
     "name": "merge-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 69,
     "strict": 69
    },
    {
     "name": "mergetool",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 34,
     "strict": 34
    },
    {
     "name": "mktag",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 153,
     "strict": 153
    },
    {
     "name": "mktree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 35,
     "strict": 35
    },
    {
     "name": "multi-pack-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 168,
     "strict": 168
    },
    {
     "name": "mv",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 107,
     "strict": 107
    },
    {
     "name": "name-rev",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "notes",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 340,
     "strict": 340
    },
    {
     "name": "p4",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "pack-objects",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 233,
     "strict": 233
    },
    {
     "name": "pack-redundant",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 24,
     "strict": 24
    },
    {
     "name": "pack-refs",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 88,
     "strict": 88
    },
    {
     "name": "patch-id",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 29,
     "strict": 29
    },
    {
     "name": "prune",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 54,
     "strict": 54
    },
    {
     "name": "prune-packed",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 37,
     "strict": 37
    },
    {
     "name": "pull",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 204,
     "strict": 204
    },
    {
     "name": "push",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 439,
     "strict": 439
    },
    {
     "name": "quiltimport",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 4,
     "strict": 0
    },
    {
     "name": "range-diff",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 51,
     "strict": 51
    },
    {
     "name": "read-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 324,
     "strict": 324
    },
    {
     "name": "rebase",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1009,
     "strict": 1009
    },
    {
     "name": "receive-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 13,
     "strict": 13
    },
    {
     "name": "reflog",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 134,
     "strict": 134
    },
    {
     "name": "refs",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 633,
     "strict": 633
    },
    {
     "name": "remote",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 179,
     "strict": 179
    },
    {
     "name": "repack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 235,
     "strict": 235
    },
    {
     "name": "replace",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 41,
     "strict": 41
    },
    {
     "name": "replay",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 58,
     "strict": 58
    },
    {
     "name": "repo",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 56,
     "strict": 56
    },
    {
     "name": "request-pull",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 14,
     "strict": 14
    },
    {
     "name": "rerere",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 43,
     "strict": 43
    },
    {
     "name": "reset",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 106,
     "strict": 106
    },
    {
     "name": "restore",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 50,
     "strict": 50
    },
    {
     "name": "rev-list",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1441,
     "strict": 1441
    },
    {
     "name": "rev-parse",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 634,
     "strict": 634
    },
    {
     "name": "revert",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 40,
     "strict": 40
    },
    {
     "name": "rm",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 126,
     "strict": 126
    },
    {
     "name": "send-email",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 215,
     "strict": 215
    },
    {
     "name": "send-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 34,
     "strict": 34
    },
    {
     "name": "sh-i18n",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "sh-setup",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "shell",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 5,
     "strict": 5
    },
    {
     "name": "shortlog",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 58,
     "strict": 58
    },
    {
     "name": "show",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 79,
     "strict": 79
    },
    {
     "name": "show-branch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 30,
     "strict": 30
    },
    {
     "name": "show-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 46,
     "strict": 46
    },
    {
     "name": "show-ref",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 181,
     "strict": 181
    },
    {
     "name": "sparse-checkout",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 200,
     "strict": 200
    },
    {
     "name": "stage",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    },
    {
     "name": "stash",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 220,
     "strict": 220
    },
    {
     "name": "status",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 432,
     "strict": 432
    },
    {
     "name": "stripspace",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 34,
     "strict": 34
    },
    {
     "name": "submodule",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 503,
     "strict": 503
    },
    {
     "name": "svn",
-    "rgit": "handoff",
+    "ferabido": "handoff",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "switch",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 25,
     "strict": 25
    },
    {
     "name": "symbolic-ref",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 152,
     "strict": 152
    },
    {
     "name": "tag",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 279,
     "strict": 279
    },
    {
     "name": "unpack-file",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "unpack-objects",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 16,
     "strict": 16
    },
    {
     "name": "update-index",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 118,
     "strict": 118
    },
    {
     "name": "update-ref",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 433,
     "strict": 433
    },
    {
     "name": "update-server-info",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 23,
     "strict": 23
    },
    {
     "name": "upload-archive",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "upload-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 80,
     "strict": 80
    },
    {
     "name": "url-parse",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 56,
     "strict": 56
    },
    {
     "name": "var",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 90,
     "strict": 90
    },
    {
     "name": "verify-commit",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 33,
     "strict": 33
    },
    {
     "name": "verify-pack",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 33,
     "strict": 33
    },
    {
     "name": "verify-tag",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 33,
     "strict": 33
    },
    {
     "name": "version",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "whatchanged",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    },
    {
     "name": "worktree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 402,
     "strict": 402
    },
    {
     "name": "write-tree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 32,
     "strict": 32
    },
    {
     "name": "gitk",
-    "rgit": "missing",
+    "ferabido": "missing",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "gitweb",
-    "rgit": "missing",
+    "ferabido": "missing",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "scalar",
-    "rgit": "missing",
+    "ferabido": "missing",
     "valid": 35,
     "strict": 35
    },
    {
     "name": "checkout--worker",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "credential-cache--daemon",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "difftool--helper",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "fsck-objects",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    },
    {
     "name": "fsmonitor--daemon",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 32,
     "strict": 32
    },
    {
     "name": "init-db",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 4,
     "strict": 4
    },
    {
     "name": "merge-octopus",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 7,
     "strict": 7
    },
    {
     "name": "merge-ours",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 10,
     "strict": 10
    },
    {
     "name": "merge-recursive",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 77,
     "strict": 77
    },
    {
     "name": "merge-recursive-ours",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "merge-recursive-theirs",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "merge-resolve",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 6,
     "strict": 6
    },
    {
     "name": "merge-subtree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 15,
     "strict": 15
    },
    {
     "name": "pickaxe",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    },
    {
     "name": "remote-ext",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "remote-fd",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "remote-http",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 8,
     "strict": 8
    },
    {
     "name": "remote-https",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 0,
     "strict": 0
    },
    {
     "name": "submodule--helper",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 3,
     "strict": 3
    },
    {
     "name": "subtree",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 73,
     "strict": 73
    },
    {
     "name": "upload-archive--writer",
-    "rgit": "native",
+    "ferabido": "native",
     "valid": 1,
     "strict": 1
    }

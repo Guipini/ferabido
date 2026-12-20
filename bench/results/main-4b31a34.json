@@ -1,6 +1,6 @@
 {
   "label": "main 4b31a34 (2026-11-23)",
-  "rgit_commit": "4b31a34806506a3147268b95ac7653c5f5982c71",
+  "ferabido_commit": "4b31a34806506a3147268b95ac7653c5f5982c71",
   "started": "2026-11-23T12:58:23Z",
   "finished": "2026-11-23T18:14:49Z",
   "machine": {
@@ -13,7 +13,7 @@
   },
   "tools": {
     "git": "git version 2.56.1",
-    "rgit": "git version 2.56.1.rgit.0.1.0",
+    "ferabido": "git version 2.56.1.ferabido.0.1.0",
     "hyperfine": "hyperfine 1.19.0"
   },
   "settings": {
@@ -48,7 +48,7 @@
         "stdout_sha256": "0ed9f693c1b891e4",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.069358369,
         "mean_s": 0.0693478317,
         "stddev_s": 0.0009508248601141637,
@@ -88,7 +88,7 @@
         "stdout_sha256": "fdc926a0f8d02bfc",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.0998535975,
         "mean_s": 0.1010717515,
         "stddev_s": 0.004366679841427867,
@@ -128,7 +128,7 @@
         "stdout_sha256": "70670696e29203c2",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 2.257894106,
         "mean_s": 2.2721811648,
         "stddev_s": 0.04955349430988925,
@@ -168,7 +168,7 @@
         "stdout_sha256": "14180235b4f77ae5",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.24566209100000003,
         "mean_s": 0.24601204510000002,
         "stddev_s": 0.006226079330404973,
@@ -208,7 +208,7 @@
         "stdout_sha256": "a1561ae6b370833b",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 9.656070668,
         "mean_s": 9.659625123600001,
         "stddev_s": 0.08008404587890045,
@@ -248,7 +248,7 @@
         "stdout_sha256": "b42748c36be5a9f5",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 24.7461610055,
         "mean_s": 24.6308546463,
         "stddev_s": 0.42737656354149334,
@@ -288,7 +288,7 @@
         "stdout_sha256": "0ad9d9a624bd6cc4",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 2.21777307,
         "mean_s": 2.2108112553,
         "stddev_s": 0.05169788066197737,
@@ -328,7 +328,7 @@
         "stdout_sha256": "d0349ba4b2d87344",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.82388193,
         "mean_s": 0.8210828233,
         "stddev_s": 0.01191271408202272,
@@ -368,7 +368,7 @@
         "stdout_sha256": "bbd308f89ec3e9a2",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 2.241816912,
         "mean_s": 2.2286963480000006,
         "stddev_s": 0.03740068071431297,
@@ -408,7 +408,7 @@
         "stdout_sha256": "60342dbd4f19d035",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.0818306345,
         "mean_s": 0.0916563294,
         "stddev_s": 0.01789623649412495,
@@ -448,7 +448,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.0593490829999999,
         "mean_s": 1.0616702315000002,
         "stddev_s": 0.008497859689003595,
@@ -488,7 +488,7 @@
         "stdout_sha256": "cc7176b5db293a0b",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 19.5592469805,
         "mean_s": 19.5776972174,
         "stddev_s": 0.12465703955491478,
@@ -528,7 +528,7 @@
         "stdout_sha256": "5756bb9185c24aab",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 13.443119347500001,
         "mean_s": 13.459422492699996,
         "stddev_s": 0.08844027846831388,
@@ -568,7 +568,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 42.209525335500004,
         "mean_s": 42.242263048,
         "stddev_s": 0.24597611869541103,
@@ -608,7 +608,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.480177854,
         "mean_s": 0.48243619570000007,
         "stddev_s": 0.006489424523345088,
@@ -648,7 +648,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.42342403500000003,
         "mean_s": 0.42546368450000005,
         "stddev_s": 0.012477181611926997,
@@ -688,7 +688,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.0943651829999999,
         "mean_s": 1.0742594031000001,
         "stddev_s": 0.05578403519465781,
@@ -728,7 +728,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": "warning: in the working copy of 'compat/vcbuild/vcpkg_install.bat', LF will be replaced by CRLF the next time Git touches it"
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.21245231000000003,
         "mean_s": 0.21267881350000004,
         "stddev_s": 0.00150073176462183,
@@ -768,7 +768,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.22136612650000004,
         "mean_s": 0.20721488240000002,
         "stddev_s": 0.03259655365760986,
@@ -808,7 +808,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 56.247524998,
         "mean_s": 56.2482583738,
         "stddev_s": 0.3056648417550553,
@@ -848,7 +848,7 @@
         "stdout_sha256": "062fa7ed8c5d1966",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.10842887550000001,
         "mean_s": 0.10865660020000001,
         "stddev_s": 0.001053779866731695,
@@ -888,7 +888,7 @@
         "stdout_sha256": "67f20b9313182dd6",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.13526824399999998,
         "mean_s": 0.13582684560000002,
         "stddev_s": 0.003152021813844153,
@@ -928,7 +928,7 @@
         "stdout_sha256": "ba97232e997aca0c",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.5954498540000001,
         "mean_s": 0.6000606042000001,
         "stddev_s": 0.017102572138670755,
@@ -968,7 +968,7 @@
         "stdout_sha256": "d48f4d2a76834118",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.8040983580000001,
         "mean_s": 0.7981523880000002,
         "stddev_s": 0.013036672457690317,
@@ -1008,7 +1008,7 @@
         "stdout_sha256": "33aa7bc3469548c9",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.1962092705,
         "mean_s": 1.194473949,
         "stddev_s": 0.021902760374623294,
@@ -1048,7 +1048,7 @@
         "stdout_sha256": "f13f3e94b21b80ba",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 3.2269045185,
         "mean_s": 3.2198963539,
         "stddev_s": 0.03657764710978272,
@@ -1088,7 +1088,7 @@
         "stdout_sha256": "200b1f10cf0b0d11",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.757315509,
         "mean_s": 1.7563674489,
         "stddev_s": 0.0253966655542489,
@@ -1128,7 +1128,7 @@
         "stdout_sha256": "28eb08b7ac802c4a",
         "stderr_tail": "warning: exhaustive rename detection was skipped due to too many files.\nwarning: you may want to set your diff.renameLimit variable to at least 1632 and retry the command."
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.597363045,
         "mean_s": 0.5953711730000001,
         "stddev_s": 0.007264695621756705,
@@ -1168,7 +1168,7 @@
         "stdout_sha256": "c2fb557446510957",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.5675969455000001,
         "mean_s": 0.5706818264000001,
         "stddev_s": 0.011272763883083712,
@@ -1208,7 +1208,7 @@
         "stdout_sha256": "977a70127f8082d7",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.1056374635,
         "mean_s": 0.11117791190000001,
         "stddev_s": 0.01986565464026514,
@@ -1248,7 +1248,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.091933018,
         "mean_s": 0.0917562653,
         "stddev_s": 0.0006682462221859453,
@@ -1288,7 +1288,7 @@
         "stdout_sha256": "e31b77b0f0ce6558",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 17.353170910499998,
         "mean_s": 17.3231922218,
         "stddev_s": 0.07786588914717424,
@@ -1328,7 +1328,7 @@
         "stdout_sha256": "4058187f67631e99",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 19.258490175,
         "mean_s": 19.312819175799998,
         "stddev_s": 0.1787391163565387,
@@ -1368,7 +1368,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 47.9173466385,
         "mean_s": 47.9938044236,
         "stddev_s": 0.41496165044576716,
@@ -1408,7 +1408,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.504572142,
         "mean_s": 0.5046222417,
         "stddev_s": 0.00793740471294267,
@@ -1448,7 +1448,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.44409728950000005,
         "mean_s": 0.44353596920000005,
         "stddev_s": 0.00816277670063585,
@@ -1488,7 +1488,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.0485529845000001,
         "mean_s": 1.0446307565,
         "stddev_s": 0.1556447565999765,
@@ -1528,7 +1528,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.190679165,
         "mean_s": 0.1907678756,
         "stddev_s": 0.0030361973055635203,
@@ -1568,7 +1568,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.228165524,
         "mean_s": 0.21858828840000002,
         "stddev_s": 0.023161958866755417,
@@ -1608,7 +1608,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 50.757583059,
         "mean_s": 50.82694743980001,
         "stddev_s": 0.17853110384258725,
@@ -1648,7 +1648,7 @@
         "stdout_sha256": "314ff46c04cd22e0",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.903949114,
         "mean_s": 1.896746979,
         "stddev_s": 0.031002000927347936,
@@ -1688,7 +1688,7 @@
         "stdout_sha256": "213a6c8abddda6e9",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.864637263,
         "mean_s": 1.8789918065999998,
         "stddev_s": 0.044112674987977586,
@@ -1728,7 +1728,7 @@
         "stdout_sha256": "10e273eee2c4f50d",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 42.740533859,
         "mean_s": 42.98302536766667,
         "stddev_s": 0.8822295534993261,
@@ -1768,7 +1768,7 @@
         "stdout_sha256": "a3328e275bb86ccf",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 2.406189732,
         "mean_s": 2.4364778476,
         "stddev_s": 0.07392403690233927,
@@ -1808,7 +1808,7 @@
         "stdout_sha256": "bae1ad435e80995c",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 38.167989846,
         "mean_s": 37.946589583333335,
         "stddev_s": 0.6405332377091965,
@@ -1848,7 +1848,7 @@
         "stdout_sha256": "c80438ef137ae8e9",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 337.488902735,
         "mean_s": 337.488902735,
         "stddev_s": null,
@@ -1888,7 +1888,7 @@
         "stdout_sha256": "f6aaf4ce12353e2b",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 65.679892247,
         "mean_s": 65.77954164966667,
         "stddev_s": 0.42986599826788613,
@@ -1928,7 +1928,7 @@
         "stdout_sha256": "e8ce7cd7896ecd02",
         "stderr_tail": "warning: exhaustive rename detection was skipped due to too many files.\nwarning: you may want to set your diff.renameLimit variable to at least 5432 and retry the command."
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 14.359445276,
         "mean_s": 14.3421099991,
         "stddev_s": 0.10880129757207438,
@@ -1968,7 +1968,7 @@
         "stdout_sha256": "2756de5fa690574c",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 5.044065904,
         "mean_s": 5.0522772601999995,
         "stddev_s": 0.07842770543143229,
@@ -2008,7 +2008,7 @@
         "stdout_sha256": "1a0b8316a5d02476",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.631218757,
         "mean_s": 1.6388603217,
         "stddev_s": 0.031823631618166946,
@@ -2048,7 +2048,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 0.9207250265,
         "mean_s": 0.9211242346000003,
         "stddev_s": 0.004409852423206618,
@@ -2088,7 +2088,7 @@
         "stdout_sha256": "ccdc7a53f3f5a678",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 379.621815183,
         "mean_s": 379.621815183,
         "stddev_s": null,
@@ -2128,7 +2128,7 @@
         "stdout_sha256": "90bdbbe15f94e570",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 256.872905312,
         "mean_s": 256.79419044499997,
         "stddev_s": 0.7365477322039661,
@@ -2168,7 +2168,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1000.40568549,
         "mean_s": 1000.40568549,
         "stddev_s": null,
@@ -2208,7 +2208,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 13.1103329685,
         "mean_s": 13.1548134706,
         "stddev_s": 0.19516023690507348,
@@ -2248,7 +2248,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 14.247388229,
         "mean_s": 14.1957045021,
         "stddev_s": 0.13874854948502285,
@@ -2288,7 +2288,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 17.352742614,
         "mean_s": 17.332141254600003,
         "stddev_s": 0.2740251194202674,
@@ -2328,7 +2328,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1.6189991915,
         "mean_s": 1.6337586799000001,
         "stddev_s": 0.031369015971236494,
@@ -2368,7 +2368,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 3.125584772,
         "mean_s": 2.9548457205000003,
         "stddev_s": 0.36197350181122867,
@@ -2408,7 +2408,7 @@
         "stdout_sha256": "e3b0c44298fc1c14",
         "stderr_tail": ""
       },
-      "rgit": {
+      "ferabido": {
         "median_s": 1222.991831818,
         "mean_s": 1222.991831818,
         "stddev_s": null,

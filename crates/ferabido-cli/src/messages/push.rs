@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: MIT
+//! Messages of `git push`, as printed by the reference git 2.56.0.
+
+pub use ferabido_porcelain::push::messages::{
+    ABORTING, FAILED_SUBMODULES, FAILED_TO_SIGN_CERT, HEAD_MISMATCH, NEGOTIATION_FAILED, NO_SIGNED,
+    NO_SIGNED_IF_ASKED, ONLY_IS_ON_DEMAND, UNPUSHED_HEAD, UNPUSHED_TAIL,
+    bad_push_recurse_submodules, dst_multiple_src, failed_to_push, process_failed,
+    pushing_submodule, remote_not_configured, src_must_name_ref, submodule_entry_is_tag,
+    transport_not_supported, unable_to_push_submodule,
+};
+
+pub const USAGE: &[&str] = &["git push [<options>] [<repository> [<refspec>...]]"];
+
+pub const H_VERBOSE: &str = "be more verbose";
+pub const H_QUIET: &str = "be more quiet";
+pub const H_REPO: &str = "repository";
+pub const H_ALL: &str = "push all branches";
+pub const H_MIRROR: &str = "mirror all refs";
+pub const H_DELETE: &str = "delete refs";
+pub const H_TAGS: &str = "push tags (can't be used with --all or --branches or --mirror)";
+pub const H_DRY_RUN: &str = "dry run";
+pub const H_PORCELAIN: &str = "machine-readable output";
+pub const H_FORCE: &str = "force updates";
+pub const H_FORCE_WITH_LEASE: &str = "require old value of ref to be at this value";
+pub const H_FORCE_IF_INCLUDES: &str = "require remote updates to be integrated locally";
+pub const H_RECURSE_SUBMODULES: &str = "control recursive pushing of submodules";
+pub const H_THIN: &str = "use thin pack";
+pub const H_RECEIVE_PACK: &str = "receive pack program";
+pub const H_SET_UPSTREAM: &str = "set upstream for git pull/status";
+pub const H_PROGRESS: &str = "force progress reporting";
+pub const H_PRUNE: &str = "prune locally removed refs";
+pub const H_NO_VERIFY: &str = "bypass pre-push hook";
+pub const H_VERIFY: &str = "opposite of --no-verify";
+pub const H_FOLLOW_TAGS: &str = "push missing but relevant tags";
+pub const H_SIGNED: &str = "GPG sign the push";
+pub const H_ATOMIC: &str = "request atomic transaction on remote side";
+pub const H_PUSH_OPTION: &str = "option to transmit";
+pub const H_IPV4: &str = "use IPv4 addresses only";
+pub const H_IPV6: &str = "use IPv6 addresses only";
+
+/// ferabido: an option that is recognised but not implemented yet.
+pub fn not_supported(opt: &str) -> String {
+    format!("ferabido push: {opt} is not supported yet")
+}
+
+pub const DELETE_WITHOUT_REFS: &str = "--delete doesn't make sense without any refs";
+pub const DELETE_EMPTY: &str = "--delete only accepts plain target ref names";
+pub const ALL_WITH_REFSPECS: &str = "--all can't be combined with refspecs";
+pub const MIRROR_WITH_REFSPECS: &str = "--mirror can't be combined with refspecs";
+pub fn incompatible(a: &str, b: &str) -> String {
+    format!("options '{a}' and '{b}' cannot be used together")
+}
+pub const TAGS_WITH_ALL: &str = "options '--tags' and '--all/--branches' cannot be used together";
+pub const EVERYTHING_UP_TO_DATE: &str = "Everything up-to-date";
+pub const NO_PUSH_OPTIONS: &str = "the receiving end does not support push options";
+pub const NO_ATOMIC: &str = "the receiving end does not support --atomic push";
+pub const BAD_GPGSIGN: &str = "invalid value for 'push.gpgsign'";
+pub fn missing_value(key: &str) -> String {
+    format!("missing value for '{key}'")
+}
+pub fn bad_signed(value: &str) -> String {
+    format!("bad signed argument: {value}")
+}
+
+pub const NO_DESTINATION: &str = "No configured push destination.\n\
+Either specify the URL from the command-line or configure a remote repository using\n\
+\n\
+    \x20   git remote add <name> <url>\n\
+\n\
+and then push using the remote name\n\
+\n\
+    \x20   git push <name>\n\
+\n\
+To push to multiple remotes at once, configure a remote group using\n\
+\n\
+    \x20   git config remotes.<groupname> \"<remote1> <remote2>\"\n\
+\n\
+and then push using the group name\n\
+\n\
+    \x20   git push <groupname>\n";
+
+pub const NO_REFS_IN_COMMON: &str =
+    "No refs in common and none specified; doing nothing.\nPerhaps you should specify a branch.";
+
+pub fn bad_repository(name: &str) -> String {
+    format!("bad repository '{name}'")
+}
+
+pub fn not_a_push_target(name: &str) -> String {
+    format!("'{name}' is not a valid push target")
+}
+
+pub fn did_you_mean_push(remote: &str, rest: &str) -> String {
+    format!("Did you mean to use: git push {remote} {rest}?")
+}
+
+pub fn invalid_refspec(spec: &str) -> String {
+    format!("invalid refspec '{spec}'")
+}
+
+pub fn atomic_failed(name: &str, status: u32) -> String {
+    format!("atomic push failed for ref {name}. status: {status}")
+}
+
+pub fn pushing_to(url: &str) -> String {
+    format!("Pushing to {url}")
+}
+
+pub fn updating_tracking(name: &str) -> String {
+    format!("updating local tracking ref '{name}'")
+}
+
+pub fn upstream_set(branch: &str, remote: &str, dst_short: &str) -> String {
+    format!("branch '{branch}' set up to track '{remote}/{dst_short}'.")
+}
+
+pub fn would_set_upstream(branch: &str, dst_short: &str, remote: &str) -> String {
+    format!("Would set upstream of '{branch}' to '{dst_short}' of '{remote}'")
+}
+
+pub const HINT_NON_FF_CURRENT: &str = "Updates were rejected because the tip of your current branch is behind\n\
+its remote counterpart. If you want to integrate the remote changes,\n\
+use 'git pull' before pushing again.\n\
+See the 'Note about fast-forwards' in 'git push --help' for details.";
+
+pub const HINT_NON_FF_MATCHING: &str = "Updates were rejected because a pushed branch tip is behind its remote\n\
+counterpart. If you want to integrate the remote changes, use 'git pull'\n\
+before pushing again.\n\
+See the 'Note about fast-forwards' in 'git push --help' for details.";
+
+pub const HINT_ALREADY_EXISTS: &str =
+    "Updates were rejected because the tag already exists in the remote.";
+
+pub const HINT_FETCH_FIRST: &str = "Updates were rejected because the remote contains work that you do not\n\
+have locally. This is usually caused by another repository pushing to\n\
+the same ref. If you want to integrate the remote changes, use\n\
+'git pull' before pushing again.\n\
+See the 'Note about fast-forwards' in 'git push --help' for details.";
+
+pub const HINT_NEEDS_FORCE: &str = "You cannot update a remote ref that points at a non-commit object,\n\
+or update a remote ref to make it point at a non-commit object,\n\
+without using the '--force' option.";
+
+pub const SEND_PACK_USAGE: &[&str] = &["git send-pack [--mirror] [--dry-run] [--force]
+                     [--receive-pack=<git-receive-pack>]
+                     [--verbose] [--thin] [--atomic]
+                     [--[no-]signed | --signed=(true|false|if-asked)]
+                     [<host>:]<directory> (--all | <ref>...)"];
+pub const H_SP_REMOTE: &str = "remote name";
+pub const H_SP_ALL: &str = "push all refs";
+pub const H_SP_STATELESS_RPC: &str = "use stateless RPC protocol";
+pub const H_SP_STDIN: &str = "read refs from stdin";
+pub const H_SP_HELPER_STATUS: &str = "print status from remote helper";
+
+/// `git send-pack` when the refs do not match (exit 255).
+pub const REMOTE_HUNG_UP: &str = "the remote end hung up unexpectedly";
+
+/// `--atomic` with a remote group.
+pub const ATOMIC_ONE_REMOTE: &str = "--atomic can only be used when pushing to one remote";
+
+/// A member of a remote group failed.
+pub fn could_not_push_to(remote: &str) -> String {
+    format!("could not push to {remote}")
+}
+
+/// Status reason of a ref `--force-if-includes` refused.
+pub const REASON_REMOTE_UPDATED: &str = "remote ref updated since checkout";
+
+/// `--force-if-includes` refused a ref (advice.pushRefNeedsUpdate).
+pub const HINT_REF_NEEDS_UPDATE: &str = "Updates were rejected because the tip of the remote-tracking branch has\n\
+been updated since the last checkout. If you want to integrate the\n\
+remote changes, use 'git pull' before pushing again.\n\
+See the 'Note about fast-forwards' in 'git push --help' for details.";
+
+/// `--force-with-lease=<ref>:<expect>` with an `<expect>` that does not
+/// resolve (exit 129).
+pub fn cannot_parse_expected(expect: &str) -> String {
+    format!("cannot parse expected object name '{expect}'")
+}
+
+// --recurse-submodules
+pub fn bad_recurse_submodules(value: &str) -> String {
+    format!("bad recurse-submodules argument: {value}")
+}
