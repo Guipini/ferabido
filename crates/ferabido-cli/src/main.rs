@@ -147,6 +147,7 @@ mod revision;
 mod revisions;
 mod scalar;
 mod sequencer;
+mod setup;
 mod shared_config;
 mod shell_libs;
 mod signing;
@@ -681,6 +682,12 @@ fn run(args: Vec<String>) -> CmdResult {
         argv.extend(args.into_iter().skip(1));
         ctx.dashed = true;
         return dispatch(&mut ctx, argv);
+    }
+    // `setup` is ferabido's own command: under the names `ferabido` and
+    // `fer` only, and only as the first argument (no global options), so
+    // that git's command line stays git's.
+    if !ctx.invoked_as_git && args.get(1).map(String::as_str) == Some("setup") {
+        return setup::main(&args[2..]);
     }
     let parsed = global::parse(&mut ctx, &args[1.min(args.len())..]);
     if ferabido_trace::trace2::enabled() && matches!(parsed, Ok(global::Action::Exit(_)) | Err(_)) {

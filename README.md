@@ -49,9 +49,16 @@ cargo install --locked ferabido      # once released; until then: cargo install 
 This installs the program `ferabido`. Ferabido also answers to the short
 name `fer`: create a link with that name, e.g. `ln -s ferabido ~/.local/bin/fer`.
 
-Ferabido does not install itself as `git`. If you want to use it as a drop-in
-replacement, that is your choice on your machine, e.g. with a shell alias
-(`alias git=ferabido`) or a link named `git` early in your `PATH`.
+Ferabido does not install itself as `git` on its own. To use it as a drop-in
+replacement, let it create the links (and remove them again at any time):
+
+```sh
+ferabido setup --as-git          # git, git-upload-pack, ... next to ferabido
+ferabido setup --as-git --undo   # back to the previous git
+```
+
+See [docs/as-git.md](docs/as-git.md) for what it creates, `PATH` and
+Windows.
 
 ## Directory layout
 
