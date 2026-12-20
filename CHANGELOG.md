@@ -17,6 +17,7 @@ of the workspace share one version.
   `git-upload-archive`), never replacing a git that is not Ferabido.
   `--ask` shows the git in use and asks first, `--status` reports,
   `--undo` goes back to the previous git. See docs/as-git.md.
+- Prebuilt binaries for Windows on ARM64 (`aarch64-pc-windows-msvc`).
 - One-line installers on ferabido.org: `install.sh` for Linux and macOS,
   `install.ps1` for Windows.
 
