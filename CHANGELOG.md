@@ -8,6 +8,8 @@ of the workspace share one version.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
 ### Added
 
 - `ferabido setup --credential-manager`: installs Git Credential Manager
@@ -59,6 +61,7 @@ written in Rust.
   Intel) and Windows (x86_64). Linux is fully verified; Windows and macOS
   are being verified (see docs/platforms.md).
 
-[Unreleased]: https://github.com/ferabido/ferabido/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ferabido/ferabido/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ferabido/ferabido/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ferabido/ferabido/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ferabido/ferabido/releases/tag/v0.1.0
