@@ -8,6 +8,24 @@ of the workspace share one version.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- `ferabido setup --as-git`: makes Ferabido the `git` in `PATH` with links
+  next to the binary (`git`, `git-upload-pack`, `git-receive-pack`,
+  `git-upload-archive`), never replacing a git that is not Ferabido.
+  `--ask` shows the git in use and asks first, `--status` reports,
+  `--undo` goes back to the previous git. See docs/as-git.md.
+- One-line installers on ferabido.org: `install.sh` for Linux and macOS,
+  `install.ps1` for Windows.
+
+### Fixed
+
+- Windows: the installation of Git for Windows (its configuration and its
+  Git Credential Manager) is also found in its standard locations when it
+  is not in `PATH`.
+
 ## [0.1.0] - 2026-12-20
 
 The first release of Ferabido, a Git-compatible version control system
@@ -27,5 +45,6 @@ written in Rust.
   Intel) and Windows (x86_64). Linux is fully verified; Windows and macOS
   are being verified (see docs/platforms.md).
 
-[Unreleased]: https://github.com/ferabido/ferabido/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ferabido/ferabido/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ferabido/ferabido/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ferabido/ferabido/releases/tag/v0.1.0
