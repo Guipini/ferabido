@@ -24,11 +24,12 @@ reset_to() {
 # untracked sibling `<file>.bench-new`.
 make_dirty() {
     local dir=$1 n=$2 total step
-    total=$("$git" -C "$dir" ls-files -s | awk '$1 == "100644"' | wc -l)
+    # .gitmodules, .gitattributes and .gitignore stay: git reads them.
+    total=$("$git" -C "$dir" ls-files -s | awk '$1 == "100644" && $0 !~ /\t(.*\/)?\.git[^\/]*$/' | wc -l)
     step=$(( total / n ))
     (( step >= 1 )) || step=1
     "$git" -C "$dir" ls-files -s -z | tr '\0' '\n' |
-        awk -v s="$step" -v n="$n" '$1 == "100644" { if ((i++ % s) == 0 && k < n) { k++; sub(/^[^\t]*\t/, ""); print } }' |
+        awk -v s="$step" -v n="$n" '$1 == "100644" && $0 !~ /\t(.*\/)?\.git[^\/]*$/ { if ((i++ % s) == 0 && k < n) { k++; sub(/^[^\t]*\t/, ""); print } }' |
         while IFS= read -r f; do
             printf 'bench change\n' >>"$dir/$f"
             printf 'bench new file\n' >"$dir/$f.bench-new"
