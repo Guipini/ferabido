@@ -1,0 +1,23 @@
+[package]
+name = "ferabido-protocol"
+description = "pkt-line framing, sideband and capabilities of the git wire protocol for ferabido (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-trace = { path = "../ferabido-trace" }
+ferabido-version = { path = "../ferabido-version" }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

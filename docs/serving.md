@@ -1,30 +1,30 @@
 # Serving fetch and push from the library
 
-A server that embeds rgit answers fetches and pushes in its own process,
+A server that embeds ferabido answers fetches and pushes in its own process,
 on one shared repository handle, without starting any child process (no
 `pack-objects`, `index-pack`, `unpack-objects`, hook scripts, no `git` or
-`rgit` binary). The services are in `rgit-server`; the command line
-programs (`rgit upload-pack`, `rgit receive-pack`, `rgit pack-objects`) call
+`ferabido` binary). The services are in `ferabido-server`; the command line
+programs (`ferabido upload-pack`, `ferabido receive-pack`, `ferabido pack-objects`) call
 the same functions, so what the conformance suite checks is what a server
 runs.
 
 ## Fetch
 
-`rgit_server::upload_pack::upload_pack` serves protocol v0, v1 and v2
+`ferabido_server::upload_pack::upload_pack` serves protocol v0, v1 and v2
 (`gitprotocol-pack`, `gitprotocol-v2`) on any `Read` and `Write`: the
 negotiation, shallow requests, filters, `include-tag`, `thin-pack`,
 `ofs-delta`, `packfile-uris`. The pack is made by
-`rgit_server::pack_gen` (the code behind `rgit pack-objects --revs
+`ferabido_server::pack_gen` (the code behind `ferabido pack-objects --revs
 --stdout`) on a thread of its own and streamed into the sideband writer:
 pack data on band 1, progress on band 2, an empty packet every
 `uploadpack.keepAlive` seconds while nothing is ready.
 
 ```rust,no_run
-# fn demo(repo: &rgit_server::upload_pack::Repository<'_>, input: &[u8]) {
-use rgit_server::upload_pack::{Options, upload_pack};
+# fn demo(repo: &ferabido_server::upload_pack::Repository<'_>, input: &[u8]) {
+use ferabido_server::upload_pack::{Options, upload_pack};
 // No command to start: nothing can spawn a process.
 let mut opts = Options::in_process();
-opts.protocol = rgit_protocol::ProtocolVersion::V2;
+opts.protocol = ferabido_protocol::ProtocolVersion::V2;
 opts.stateless_rpc = true;
 let mut output = Vec::new();
 upload_pack(repo, &opts, input, &mut output).unwrap();
@@ -56,14 +56,14 @@ child as the fallback for exactly these two, and `PackBackend::Child` makes
 All inputs are explicit: the repository handle (`PackRepo`: hash, object
 database, configuration), the references that are needed as a `Refs`
 snapshot (read on the calling thread, so the work can move to another one),
-a `rgit_progress::Meters` for the progress (hidden meters draw nothing), and
-a `rgit_progress::callback::Cancel`. Nothing reads the environment or the
+a `ferabido_progress::Meters` for the progress (hidden meters draw nothing), and
+a `ferabido_progress::callback::Cancel`. Nothing reads the environment or the
 current directory, prints, exits or keeps global state; errors are the
 typed `PackError`. A cancelled token stops the enumeration of objects, the delta search at
 its next object and the writing at its next entry (`WriteError::Cancelled`).
 
-The library path is the one `rgit pack-objects --revs --stdout` and
-`rgit upload-pack` use, so it does everything they do: reachability
+The library path is the one `ferabido pack-objects --revs --stdout` and
+`ferabido upload-pack` use, so it does everything they do: reachability
 bitmaps (walk, order and reuse of packed objects), the `delta` attribute
 (`-delta` in `.gitattributes`, read from the index when there is one) and
 the pack order of git.
@@ -74,23 +74,23 @@ A push has three parts, each a library call with explicit inputs (no
 environment variables, no current directory, no printing, no `exit`, no
 global state; typed errors).
 
-### Receiving the pack (`rgit-ingest`)
+### Receiving the pack (`ferabido-ingest`)
 
 | Call | What it does | Command line |
 |---|---|---|
-| `rgit_ingest::store_pack(reader, &StoreParams, progress, cancel)` | `index-pack --stdin`: reads a pack, completes a thin pack from the object database, runs the checks, writes `pack-<id>.pack`, `.idx`, `.rev`, optionally `.keep` / `.promisor` | `index-pack --stdin` |
-| `rgit_ingest::unpack_objects(reader, &UnpackParams, cancel)` | `unpack-objects`: stores the objects of a pack as loose objects (large blobs streamed); `strict` checks every object and its links first | `unpack-objects` |
-| `rgit_ingest::Checks` + `FsckSettings` | fsck of every object (`--strict`, `--fsck-objects`), the `.gitmodules` blobs trees name, the links of every object; severities and skip lists from `receive.fsck.*` | `index-pack --strict` |
-| `rgit_ingest::check_connected(odb, tips, known, shallow)` | everything reachable from the new tips except what `known` (the references) reach is present: `rev-list --objects --stdin --not --all` without a child | the connectivity check of `receive-pack` |
-| `rgit_ingest::Quarantine` | the temporary object directory `objects/tmp_objdir-incoming-*`; `open()` gives an object database that writes into it and reads the repository too; `migrate()` moves the objects in (`.idx` last), dropping it removes them | the quarantine of `receive-pack` |
+| `ferabido_ingest::store_pack(reader, &StoreParams, progress, cancel)` | `index-pack --stdin`: reads a pack, completes a thin pack from the object database, runs the checks, writes `pack-<id>.pack`, `.idx`, `.rev`, optionally `.keep` / `.promisor` | `index-pack --stdin` |
+| `ferabido_ingest::unpack_objects(reader, &UnpackParams, cancel)` | `unpack-objects`: stores the objects of a pack as loose objects (large blobs streamed); `strict` checks every object and its links first | `unpack-objects` |
+| `ferabido_ingest::Checks` + `FsckSettings` | fsck of every object (`--strict`, `--fsck-objects`), the `.gitmodules` blobs trees name, the links of every object; severities and skip lists from `receive.fsck.*` | `index-pack --strict` |
+| `ferabido_ingest::check_connected(odb, tips, known, shallow)` | everything reachable from the new tips except what `known` (the references) reach is present: `rev-list --objects --stdin --not --all` without a child | the connectivity check of `receive-pack` |
+| `ferabido_ingest::Quarantine` | the temporary object directory `objects/tmp_objdir-incoming-*`; `open()` gives an object database that writes into it and reads the repository too; `migrate()` moves the objects in (`.idx` last), dropping it removes them | the quarantine of `receive-pack` |
 
 Diagnostics of the checks go to a `Report` the caller gives (the sideband of
 the push, standard error for the command line). Operations take a `Cancel`
 token and an optional progress callback.
 
-### The receive-pack backend (`rgit-server`)
+### The receive-pack backend (`ferabido-server`)
 
-`rgit_server::receive_pack::serve` is the protocol: advertisement, commands,
+`ferabido_server::receive_pack::serve` is the protocol: advertisement, commands,
 push options, pack, checks, hooks, reference updates, report-status v1 and v2,
 atomic and non-atomic pushes. It reaches the repository through the `Backend`
 trait. Two backends exist:
@@ -135,28 +135,28 @@ checked-out branch as `receive.denyCurrentBranch` says.
 
 ### Tests
 
-`crates/rgit-server/tests/library_receive_pack.rs` pushes with the `git`
+`crates/ferabido-server/tests/library_receive_pack.rs` pushes with the `git`
 binary into a library-served receive-pack (over a loopback connection, the
 server in the test process) with `PATH` emptied and hook scripts in the
 repository that must not run: accepting and refusing hooks, quarantine
 cleanup on refusal, atomic pushes, push options, thin packs, a pack without
-its tree. `crates/rgit-ingest/tests/ingest.rs` covers the ingestion calls.
+its tree. `crates/ferabido-ingest/tests/ingest.rs` covers the ingestion calls.
 
-## The facade: `rgit::serve`
+## The facade: `ferabido::serve`
 
 A server does not assemble the pieces above itself: the facade crate
-(`rgit-lib`, imported as `rgit`) has two calls that serve on an already
+(`ferabido-lib`, imported as `ferabido`) has two calls that serve on an already
 open `Repository` handle. They build the object database, reference store
 and settings from the handle.
 
 ```rust,ignore
 pub fn upload_pack<R: Read, W: Write>(
     repo: &Repository, options: &UploadPackOptions,
-    input: R, output: W, cancel: &Cancel) -> rgit::Result<()>;
+    input: R, output: W, cancel: &Cancel) -> ferabido::Result<()>;
 
 pub fn receive_pack<R: Read, W: Write + Send>(
     repo: &Repository, options: &ReceivePackOptions, hooks: &dyn ReceiveHooks,
-    input: R, output: W, cancel: &Cancel) -> rgit::Result<()>;
+    input: R, output: W, cancel: &Cancel) -> ferabido::Result<()>;
 ```
 
 * Protocol version: `options.protocol` (`Protocol::V0`/`V1`/`V2`), made
@@ -175,7 +175,7 @@ pub fn receive_pack<R: Read, W: Write + Send>(
 * The namespace is the one the handle was opened with
   (`OpenOptions::namespace`).
 * The calls block. From async code run them on `spawn_blocking`.
-* Errors are `rgit::Error`: `Refused` (protocol violation, refused
+* Errors are `ferabido::Error`: `Refused` (protocol violation, refused
   request), `Io`, `Config`, `Cancelled`. A push the server rejects
   (`ng`, `unpack failed`) is reported to the client and is `Ok` for the
   call.
@@ -183,7 +183,7 @@ pub fn receive_pack<R: Read, W: Write + Send>(
 ### The objects of a push in quarantine
 
 A callback that judges the new commits before they are stored builds a
-`rgit::serve::QuarantineView::new(&repo, ctx)` from the `HookContext` it
+`ferabido::serve::QuarantineView::new(&repo, ctx)` from the `HookContext` it
 gets (in `pre_receive` and `update`; the repository is the one the push
 goes to). The view reads through the quarantine: `commit` and `tag`
 (parsed, with author, committer or tagger), `commit_signature` and
@@ -216,13 +216,13 @@ cancelled after a push was complete also makes the call return
 `scripts/check-lib-purity.py` covers the serving path: besides the
 environment, current directory, printing and exit rules that hold for all
 library crates, a `spawn` rule forbids `std::process::Command`/`Child`
-and `rgit_fs::spawn`/`rgit_hook` in `rgit-ingest`, `rgit_server::pack_gen`,
-the library receive-pack backend and `rgit::serve`, and it cannot be
+and `ferabido_fs::spawn`/`ferabido_hook` in `ferabido-ingest`, `ferabido_server::pack_gen`,
+the library receive-pack backend and `ferabido::serve`, and it cannot be
 allowed in the allowlist.
 
 ### Tests
 
-`crates/rgit-lib/tests/serve.rs` (the `git` binary over a loopback
+`crates/ferabido-lib/tests/serve.rs` (the `git` binary over a loopback
 `git://` connection, server in the test process): clones with protocol
 0, 1 and 2; a push with `git fsck --strict` afterwards; advertisement-only
 output; 12 threads at once (4 clones, 4 pushes to different references, 4

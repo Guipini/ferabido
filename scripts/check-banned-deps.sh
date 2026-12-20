@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# ADR 0002 guard (issue #83): rgit depends neither on libgit2 nor on gitoxide.
+# ADR 0002 guard (issue #83): ferabido depends neither on libgit2 nor on gitoxide.
 # cargo-deny's [bans] list in deny.toml names the crates one by one; this check
 # also catches gix-* crates that appear after that list was written.
 #

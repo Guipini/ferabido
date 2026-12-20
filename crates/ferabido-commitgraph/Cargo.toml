@@ -1,0 +1,23 @@
+[package]
+name = "ferabido-commitgraph"
+description = "ferabido: commit-graph files (reading, writing, verifying, split chains, changed-path Bloom filters)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-trace = { path = "../ferabido-trace" }
+memmap2 = "0.9.10"
+
+[dev-dependencies]
+tempfile = "3"

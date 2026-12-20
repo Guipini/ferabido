@@ -1,0 +1,16 @@
+[package]
+name = "ferabido-bundle"
+description = "ferabido: bundle files (git bundle) and bundle lists (bundle URIs)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-config = { path = "../ferabido-config" }

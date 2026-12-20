@@ -1,0 +1,20 @@
+[package]
+name = "ferabido-object"
+description = "Lossless parsing and serialisation of git objects (blob, tree, commit, tag) for ferabido"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-hash = { path = "../ferabido-hash" }
+memchr = "2.8"
+thiserror = "2.0.18"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

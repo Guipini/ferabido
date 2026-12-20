@@ -1,8 +1,8 @@
 # Branches, tags, switching and worktrees
 
-How to work with branches, tags, `HEAD` and worktrees through the `rgit`
+How to work with branches, tags, `HEAD` and worktrees through the `ferabido`
 library (ADR 0005, step 8, #730). Every snippet on this page is compiled
-with the doc tests of `crates/rgit-lib`.
+with the doc tests of `crates/ferabido-lib`.
 
 The operations write to the repository the way `git` does: through the
 same reference transactions (locks, then checks, then all values at
@@ -17,9 +17,9 @@ all branches, sorted by name; each `Branch` knows its commit, whether
 `HEAD` is on it and (for local branches) its upstream.
 
 ```rust,no_run
-use rgit::{BranchFilter, Repository};
+use ferabido::{BranchFilter, Repository};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = Repository::open("/path/to/checkout")?;
     for branch in repo.branches(BranchFilter::All)? {
         let mark = if branch.is_head { '*' } else { ' ' };
@@ -36,10 +36,10 @@ references are made one by one as the loop asks for them, so a loop that
 stops early pays for nothing more.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let first_note = repo.references("refs/notes/")?.next();
-let all: Vec<rgit::Reference> = repo.references("refs/")?.collect();
+let all: Vec<ferabido::Reference> = repo.references("refs/")?.collect();
 # let _ = (first_note, all);
 # Ok(())
 # }
@@ -52,8 +52,8 @@ store as they go: loose references directory by directory, merged with
 ## Create, rename and delete branches
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 
 // `git branch topic HEAD~2`: any revision expression as start point.
 repo.create_branch("topic", "HEAD~2", false)?;
@@ -85,10 +85,10 @@ chooses the tracking (`--track`, `--track=inherit`, `--no-track`), forces,
 creates the reflog and runs hooks, and tells what upstream was set up:
 
 ```rust,no_run
-use rgit::{BranchOptions, Tracking};
+use ferabido::{BranchOptions, Tracking};
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 
 // `git branch --track fix main`
 let made = repo.create_branch_with(
@@ -113,10 +113,10 @@ by `delete_branch` by itself; what it points to stays.
 ## Tags
 
 ```rust,no_run
-use rgit::TagOptions;
+use ferabido::TagOptions;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 
 // Lightweight (`git tag last-good HEAD~3`) and annotated
 // (`git tag -a -m "Release 1.0" v1.0`); the tagger is the committer of
@@ -145,17 +145,17 @@ An annotated tag is signed like `git tag -s`: `sign_with_key(None)` uses
 the configured program and key (`gpg.format`, `gpg.program`,
 `user.signingKey`, for SSH `gpg.ssh.defaultKeyCommand`), and
 `sign_with_key(Some(key))` is `git tag -u <key>`. The signing code is the
-command line's (`rgit_porcelain::signing`); the programs run in the top of
+command line's (`ferabido_porcelain::signing`); the programs run in the top of
 the work tree. `config_signing(true)` reads `tag.gpgSign` and
 `tag.forceSignAnnotated` as `git tag -a` does; a library call runs no
 programs unless asked to. `sign(callback)` signs with code of your own:
 it gets the tag object and returns the signature to append.
 
 ```rust,no_run
-use rgit::TagOptions;
+use ferabido::TagOptions;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // `git tag -s -m "Release 1.1" v1.1`
 repo.create_tag("v1.1", "HEAD", TagOptions::new().message("Release 1.1").sign_with_key(None))?;
 // Signed only when `tag.gpgSign` says so.
@@ -177,10 +177,10 @@ keeps local changes to files that are the same in both commits and
 refuses to overwrite the others; then `HEAD` and its reflog.
 
 ```rust,no_run
-use rgit::{Error, SwitchOptions};
+use ferabido::{Error, SwitchOptions};
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 
 match repo.switch(SwitchOptions::branch("main")) {
     Ok(outcome) => println!("from {:?} to {:?}", outcome.previous, outcome.head),
@@ -227,10 +227,10 @@ switch is done). What the hooks write goes to the diagnostics as
 `Level::HookOutput` lines:
 
 ```rust,no_run
-use rgit::{Level, SwitchOptions};
+use ferabido::{Level, SwitchOptions};
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.switch(SwitchOptions::branch("main").run_hooks(true))?;
 for d in repo.take_diagnostics() {
     if d.level == Level::HookOutput {
@@ -254,10 +254,10 @@ branch and the new worktree's `HEAD`, `ORIG_HEAD` and `AUTO_MERGE`, and
 goes to the diagnostics of the repository that called `add_worktree`.
 
 ```rust,no_run
-use rgit::{DeleteBranchOptions, DeleteTagOptions, RenameBranchOptions, WorktreeAddOptions};
+use ferabido::{DeleteBranchOptions, DeleteTagOptions, RenameBranchOptions, WorktreeAddOptions};
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // `git branch -D old-topic`, `git branch -m master main`, `git tag -d v0.9`
 repo.delete_branch_with("old-topic", DeleteBranchOptions::new().force(true).run_hooks(true))?;
 repo.rename_branch_with("master", "main", RenameBranchOptions::new().run_hooks(true))?;
@@ -279,10 +279,10 @@ Several updates that happen together or not at all, each with the value
 the reference must have (`git update-ref --stdin`):
 
 ```rust,no_run
-use rgit::Expected;
+use ferabido::Expected;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let old = repo.rev_parse("refs/heads/main")?;
 let new = repo.rev_parse("refs/heads/next")?;
 
@@ -304,10 +304,10 @@ but expected ..."); a lock another writer holds is `Error::Locked`.
 ## Worktrees
 
 ```rust,no_run
-use rgit::WorktreeAddOptions;
+use ferabido::WorktreeAddOptions;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/src/project")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/src/project")?;
 
 // `git worktree add -b hotfix ../project-hotfix v1.0`; a relative path
 // counts from the top of the work tree.
@@ -346,10 +346,10 @@ Like git, the checkout leaves `ORIG_HEAD` and a `reset: moving to HEAD`
 entry in the new worktree's `HEAD` reflog.
 
 ```rust,no_run
-use rgit::WorktreeAddOptions;
+use ferabido::WorktreeAddOptions;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/src/project")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/src/project")?;
 // A worktree that can move along with the repository.
 repo.add_worktree("../project-review", WorktreeAddOptions::new().relative_paths(true))?;
 # Ok(())
@@ -389,10 +389,10 @@ reference name goes in or comes out (#214, #736):
 ```rust,no_run
 use bstr::ByteSlice;
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     repo.create_branch(b"caf\xe9", "HEAD", false)?;
-    for branch in repo.branches(rgit::BranchFilter::Local)? {
+    for branch in repo.branches(ferabido::BranchFilter::Local)? {
         match branch.shorthand().to_str() {
             Ok(name) => println!("{name}"),
             Err(_) => println!("{:?} (not UTF-8)", branch.shorthand()),
@@ -405,7 +405,7 @@ fn main() -> rgit::Result<()> {
 ```
 
 Internally the reference backend carries such names in a `str` with the
-bytes that are not UTF-8 escaped (`rgit-bstr`); the library converts at
+bytes that are not UTF-8 escaped (`ferabido-bstr`); the library converts at
 its edge, and for UTF-8 names the conversion borrows and costs nothing.
 
 ## Errors at a glance

@@ -1,0 +1,106 @@
+[package]
+name = "ferabido"
+description = "Ferabido: a Git-compatible version control system written in Rust (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "ferabido"
+path = "src/main.rs"
+# The library `ferabido` (package `ferabido-lib`) owns `target/doc/ferabido` (ADR 0005);
+# the internals of the binary are not part of the documentation.
+doc = false
+
+[features]
+default = ["mimalloc"]
+# mimalloc (MIT) as the global allocator (#596): measurably faster for the
+# allocation-heavy commands (rev-list --objects, cat-file, log -p). Build with
+# `--no-default-features` to fall back to the system allocator.
+mimalloc = ["dep:mimalloc", "dep:libmimalloc-sys"]
+# A counting allocator and `memstat::mark` output, for measuring only.
+alloc-stats = []
+
+[dependencies]
+mimalloc = { version = "0.1.52", optional = true, default-features = false }
+libmimalloc-sys = { version = "0.1", optional = true, default-features = false, features = ["extended"] }
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+# The library API (ADR 0005); commands move onto it step by step.
+ferabido-lib = { path = "../ferabido-lib" }
+ferabido-archive = { path = "../ferabido-archive" }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-attr = { path = "../ferabido-attr" }
+ferabido-apply = { path = "../ferabido-apply" }
+ferabido-commit = { path = "../ferabido-commit" }
+ferabido-bundle = { path = "../ferabido-bundle" }
+ferabido-commitgraph = { path = "../ferabido-commitgraph" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-convert = { path = "../ferabido-convert" }
+ferabido-ident = { path = "../ferabido-ident" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-diff = { path = "../ferabido-diff" }
+ferabido-fetch = { path = "../ferabido-fetch" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-ingest = { path = "../ferabido-ingest" }
+ferabido-hook = { path = "../ferabido-hook" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-mail = { path = "../ferabido-mail" }
+ferabido-mailnet = { path = "../ferabido-mailnet" }
+ferabido-notes = { path = "../ferabido-notes" }
+ferabido-mailinfo = { path = "../ferabido-mailinfo" }
+ferabido-merge = { path = "../ferabido-merge" }
+ferabido-messages = { path = "../ferabido-messages" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-options = { path = "../ferabido-options" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-pathspec = { path = "../ferabido-pathspec" }
+ferabido-porcelain = { path = "../ferabido-porcelain" }
+ferabido-protocol = { path = "../ferabido-protocol" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-remote = { path = "../ferabido-remote" }
+ferabido-rerere = { path = "../ferabido-rerere" }
+ferabido-repo = { path = "../ferabido-repo" }
+ferabido-revwalk = { path = "../ferabido-revwalk" }
+ferabido-server = { path = "../ferabido-server" }
+ferabido-submodule = { path = "../ferabido-submodule" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-trace = { path = "../ferabido-trace" }
+ferabido-trailer = { path = "../ferabido-trailer" }
+ferabido-unpack = { path = "../ferabido-unpack" }
+ferabido-transport = { path = "../ferabido-transport" }
+ferabido-http = { path = "../ferabido-http" }
+ferabido-version = { path = "../ferabido-version" }
+ferabido-worktree = { path = "../ferabido-worktree" }
+regex = { version = "1.13", default-features = false, features = ["std", "perf", "unicode"] }
+# Backtracking engine (MIT) for `git grep -P` look-around and for
+# backreferences; everything else stays on the automata of `regex`.
+fancy-regex = { version = "0.20", default-features = false, features = ["std", "perf", "unicode", "variable-lookbehinds", "leftmost_longest"] }
+regex-automata = { version = "0.4", default-features = false, features = ["std", "syntax", "hybrid", "unicode"] }
+unicode-width = { version = "0.2", default-features = false }
+crc32fast = "1.5.0"
+flate2 = { version = "1.1.9", default-features = false, features = ["zlib-rs"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.186"
+# Listening sockets of `ferabido daemon` (SO_REUSEADDR only on request,
+# IPV6_V6ONLY) and the peer of an inherited socket (`--inetd`).
+socket2 = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+# Listening sockets of `ferabido daemon`.
+socket2 = "0.6"
+
+[dev-dependencies]
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }

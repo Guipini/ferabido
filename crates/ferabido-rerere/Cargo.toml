@@ -1,0 +1,20 @@
+[package]
+name = "ferabido-rerere"
+description = "Reuse recorded conflict resolutions (git rerere) for ferabido: conflict normalisation, conflict ids, the rr-cache and MERGE_RR"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-diff = { path = "../ferabido-diff" }
+ferabido-hash = { path = "../ferabido-hash" }
+
+[dev-dependencies]
+tempfile = "3"

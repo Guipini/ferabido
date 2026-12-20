@@ -1,0 +1,28 @@
+[package]
+name = "ferabido-ident"
+description = "Author/committer identity, editor and pager selection for ferabido (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+jiff = "0.2.35"
+ferabido-config = { path = "../ferabido-config" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-messages = { path = "../ferabido-messages" }
+
+[target.'cfg(unix)'.dependencies]
+# Safe getuid(2) and uname(2) for the guessed identity.
+rustix = { version = "1", default-features = false, features = ["std", "process", "system"] }
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"

@@ -4,7 +4,7 @@
 # M2 acceptance scenario (issue #163), client side.
 #
 # Runs under `env -i` with PATH set to the sandbox directory built by
-# m2-gitea.sh: `git` there is rgit (or, with --reference-client, the git under
+# m2-gitea.sh: `git` there is ferabido (or, with --reference-client, the git under
 # comparison) and the only other programs are a handful of shell utilities and
 # ssh. There is no other git on PATH, so nothing can fall back to it.
 #
@@ -63,7 +63,7 @@ phase_clone() {
     command -v git >/dev/null || fail "no git on PATH"
     git --version
     if [ "${ACCEPT_REFERENCE:-0}" != 1 ]; then
-        git --version | grep -q rgit || fail "git on PATH is not rgit"
+        git --version | grep -q ferabido || fail "git on PATH is not ferabido"
     fi
 
     step clone

@@ -1,0 +1,17 @@
+[package]
+name = "ferabido-pathspec"
+description = "Pathspec parsing and matching, and git's wildmatch glob engine, for ferabido"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-fs = { path = "../ferabido-fs" }
+thiserror = "2.0.18"

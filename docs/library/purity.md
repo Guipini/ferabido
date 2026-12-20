@@ -1,6 +1,6 @@
 # Library purity
 
-A program that embeds rgit runs it in its own process, often on many
+A program that embeds ferabido runs it in its own process, often on many
 repositories from many threads. Library code therefore must not touch state
 of that process that the caller did not hand over (ADR 0005, sections 4 and
 5). `scripts/check-lib-purity.py` checks this in CI (job `lib-purity` in
@@ -8,9 +8,9 @@ of that process that the caller did not hand over (ADR 0005, sections 4 and
 
 ## What is checked
 
-Every crate below `crates/` except the programs and test tools (`rgit-cli`,
-`rgit-difftest`, `rgit-simcheck`, `rgit-test-tool`). New crates, such as
-`rgit-porcelain`, are checked as soon as they exist.
+Every crate below `crates/` except the programs and test tools (`ferabido-cli`,
+`ferabido-difftest`, `ferabido-simcheck`, `ferabido-test-tool`). New crates, such as
+`ferabido-porcelain`, are checked as soon as they exist.
 
 Only code that ends up in the library is scanned: `src/**/*.rs` without
 `src/main.rs` and `src/bin/`, and without test code (items under
@@ -37,14 +37,14 @@ such as `Command::current_dir` or `Environment::var` is not a finding.
 
 A child process inherits the environment of the process unless told
 otherwise, which the check cannot see. Library code therefore starts
-programs through one helper: `rgit_fs::spawn::ChildEnv` describes the
+programs through one helper: `ferabido_fs::spawn::ChildEnv` describes the
 environment a child gets (inherit, or empty; then variables set and
 removed), `Environment::child_env` makes one from the environment a
-repository was opened with, and `rgit_fs::spawn::command_with` (or
+repository was opened with, and `ferabido_fs::spawn::command_with` (or
 `ChildEnv::apply` right after a `Command` is made,
-`rgit_transport::command::Command::child_env` for transport commands)
+`ferabido_transport::command::Command::child_env` for transport commands)
 applies it before the caller's own variables. The handle keeps it as
-`rgit_porcelain::Repo::child_env`; hooks (`Hooks::with_child_env`),
+`ferabido_porcelain::Repo::child_env`; hooks (`Hooks::with_child_env`),
 filter drivers (`Converter::child_env`), merge drivers
 (`drivers::Host::child_env`), textconv (`run_textconv_with`), signature
 programs (`Settings::child_env`, `run_with`), credential helpers, `ssh`,
@@ -55,8 +55,8 @@ remote helpers and local service programs take it from there or from the
 as well.
 
 ```rust
-use rgit_config::{Environment, MapEnv};
-use rgit_fs::spawn::command_with;
+use ferabido_config::{Environment, MapEnv};
+use ferabido_fs::spawn::command_with;
 
 let env = MapEnv::new([("PATH", "/usr/bin:/bin")]);
 // An empty environment with PATH only, then what this call adds.
@@ -72,8 +72,8 @@ command line sets, a facility of the process or a cache without settings
 listed in `ci/lib-purity-allow.txt`, one line per occurrence:
 
 ```
-crates/rgit-version/src/lib.rs:static AGENT  #724 GIT_USER_AGENT set once by the host (rgit_version::set_user_agent)
-crates/rgit-lib/src/repository.rs:std::path::absolute  #734 resolves the path argument once when opening (ADR 0005 section 5)
+crates/ferabido-version/src/lib.rs:static AGENT  #724 GIT_USER_AGENT set once by the host (ferabido_version::set_user_agent)
+crates/ferabido-lib/src/repository.rs:std::path::absolute  #734 resolves the path argument once when opening (ADR 0005 section 5)
 ```
 
 - `<path>` is relative to the repository root, `<pattern>` is the pattern
@@ -103,8 +103,8 @@ The check catches the usual forms; review still has to look at the rest.
 
 ## The serving path
 
-`rgit::serve` and what it calls (`rgit-ingest`, `rgit_server::pack_gen`, the
+`ferabido::serve` and what it calls (`ferabido-ingest`, `ferabido_server::pack_gen`, the
 library receive-pack backend) start no child process. The `spawn` rule of
 the script reports `std::process::Command`, `std::process::Child`,
-`rgit_fs::spawn::*` and `rgit_hook::*` in these files; it has no allowlist
+`ferabido_fs::spawn::*` and `ferabido_hook::*` in these files; it has no allowlist
 (see `SPAWN_FREE` in the script and `docs/serving.md`).

@@ -6,7 +6,7 @@ reference git as the server git (baseline run) by the logging wrapper of
 `scripts/acceptance/m5-install-server-git.sh`. Regenerate with
 
 ```sh
-scripts/acceptance/m5-gitea-server.sh --server reference --rgit <musl rgit> --inventory calls.txt
+scripts/acceptance/m5-gitea-server.sh --server reference --ferabido <musl ferabido> --inventory calls.txt
 ```
 
 The scenario covers repository creation with auto-init, push, clone and
@@ -34,7 +34,7 @@ signing (`gpg`).
   `AcceptEnv GIT_PROTOCOL`) and for its built-in SSH server (observed:
   `version=2`). A client that asks for v0/v1 (`-c protocol.version=0`)
   reaches `upload-pack` without `GIT_PROTOCOL`.
-- **`git version`.** `git version 2.56.1.rgit.0.1.0` passes Gitea's version
+- **`git version`.** `git version 2.56.1.ferabido.0.1.0` passes Gitea's version
   check (minimum 2.0; features gated on 2.29+ such as AGit and SHA-256
   are enabled).
 - **stdin.** `hash-object --stdin`, `update-index --index-info`,
@@ -50,14 +50,14 @@ signing (`gpg`).
 
 ## Calls
 
-"With rgit" is the result of the run with rgit as Gitea's only git
-(`--server rgit`): "works" means every call of that command succeeded and
+"With ferabido" is the result of the run with ferabido as Gitea's only git
+(`--server ferabido`): "works" means every call of that command succeeded and
 the scenario steps that use it pass.
 
-| Command | Covered by | With rgit | Calls | Forms (options; ids, paths, refs and text masked) |
+| Command | Covered by | With ferabido | Calls | Forms (options; ids, paths, refs and text masked) |
 |---|---|---|---:|---|
 | `add` | #341 | works | 2 | `--all` ×2 |
-| `archive` | #139 | works | 6 | `--prefix=repo-git/ --format=tar.gz <id>` ×2<br>`--prefix=repo-rgit/ --format=tar.gz <id>` ×2<br>`--prefix=repo-git/ --format=zip <id>`<br>`--prefix=repo-rgit/ --format=zip <id>` |
+| `archive` | #139 | works | 6 | `--prefix=repo-git/ --format=tar.gz <id>` ×2<br>`--prefix=repo-ferabido/ --format=tar.gz <id>` ×2<br>`--prefix=repo-git/ --format=zip <id>`<br>`--prefix=repo-ferabido/ --format=zip <id>` |
 | `blame` | #133 | works | 4 | `--porcelain <id> -- <arg>...` ×4 |
 | `branch` | #48 | works | 16 | `-D -- <arg>...` ×12<br>`-m <arg>...` ×4 |
 | `bundle` | #172 | works | 2 | `<arg>... <path> <arg>...` ×2 |

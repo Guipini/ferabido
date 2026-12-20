@@ -1,7 +1,7 @@
 # Counting commits and ahead/behind
 
 `count_commits`, `ahead_behind` and `ahead_behind_many` answer "how many
-commits" without handing out the commits (rgit-cove issue #69). They give
+commits" without handing out the commits (ferabido-cove issue #69). They give
 the numbers of `git rev-list --count` and `git rev-list --left-right
 --count a...b`, start no process, read no environment and take `&self`, so
 one `Repository` serves many threads (and `spawn_blocking`). The last
@@ -10,14 +10,14 @@ argument of each is an optional `Cancel` token (`Error::Cancelled`).
 ## Counting a range
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let no_paths: &[&str] = &[];
     // git rev-list --count v1.0..main
-    let range = rgit::CommitRange::new().rev("v1.0..main");
+    let range = ferabido::CommitRange::new().rev("v1.0..main");
     let since = repo.count_commits(&range, no_paths, None)?;
     // git rev-list --count main -- src docs
-    let touching = repo.count_commits(&rgit::CommitRange::new().rev("main"), &["src", "docs"], None)?;
+    let touching = repo.count_commits(&ferabido::CommitRange::new().rev("main"), &["src", "docs"], None)?;
     println!("{since} since v1.0, {touching} touch src or docs");
     Ok(())
 }
@@ -44,15 +44,15 @@ How the count is found, cheapest first:
 3. **The history walk of `log`**: with paths, and for `count_commits`
    without a commit-graph. This is git's own date-ordered walk.
 
-`rgit commit-graph write` and `repack --write-bitmap-index` (or
+`ferabido commit-graph write` and `repack --write-bitmap-index` (or
 `Repository::commit_graph_write` and `Repository::repack`) make the first
 two available.
 
 ## One pair
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let d = repo.ahead_behind("feature", "origin/main", None)?;
     println!("{} ahead, {} behind", d.ahead, d.behind);
     Ok(())
@@ -66,8 +66,8 @@ Revisions are expressions as in `rev_parse`; tags are peeled to commits.
 ## One base against many tips
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let names = ["feature-a", "feature-b", "origin/topic"];
     let counts = repo.ahead_behind_many("origin/main", &names, None)?;
     for (name, d) in names.iter().zip(&counts) {
@@ -114,7 +114,7 @@ computed first (write a commit-graph for big repositories).
 ## What does not change the answer
 
 The result equals git's with or without commit-graph and bitmaps (the
-differential tests in `crates/rgit-lib/tests/count.rs` run generated
+differential tests in `crates/ferabido-lib/tests/count.rs` run generated
 histories with merges, criss-cross merges and disjoint roots through six
 setups: plain, graph, graph older than the history, bitmap, bitmap older
 than the history, both). Grafts and shallow boundaries are honoured; with

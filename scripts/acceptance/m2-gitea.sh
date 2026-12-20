@@ -7,15 +7,15 @@
 #
 # The server runs in a throwaway Gitea container (pinned image, real git
 # inside). The client commands in scenario.sh run under `env -i` with a PATH
-# that holds only rgit (as `git`), a few shell utilities and ssh: there is no
+# that holds only ferabido (as `git`), a few shell utilities and ssh: there is no
 # other git to fall back to. The server side is checked with the reference git
 # inside the container: `git fsck --strict`, the expected refs and the expected
 # commit ids (the scenario commits with fixed identities and dates, so the ids
 # are the same for every transport and for every conforming client).
 #
 # Usage: scripts/acceptance/m2-gitea.sh [options]
-#   --rgit <path>              client under test (default: target/release/rgit)
-#   --reference-client <path>  run the scenario with this git instead of rgit,
+#   --ferabido <path>              client under test (default: target/release/ferabido)
+#   --reference-client <path>  run the scenario with this git instead of ferabido,
 #                              to check the scenario itself against git
 #   --modes "<list>"           subset of: https-helper https-askpass ssh
 #   --keep                     keep the container and the work directory
@@ -26,7 +26,7 @@
 set -euo pipefail
 
 GITEA_IMAGE=${GITEA_IMAGE:-gitea/gitea:1.24.6}
-USER_NAME=rgit-ci
+USER_NAME=ferabido-ci
 USER_PASS="accept-$RANDOM-$RANDOM-pw"
 
 # Expected commit ids. They depend only on the scenario's content, identities
@@ -40,13 +40,13 @@ EXPECT_C4=851da3792073eed13580b91ffaf31f37e6a073ba
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../.." && pwd)
-client=$root/target/release/rgit
+client=$root/target/release/ferabido
 reference=0
 modes="https-helper https-askpass ssh"
 keep=0
 while [ $# -gt 0 ]; do
     case "$1" in
-    --rgit) client=$2; shift 2 ;;
+    --ferabido) client=$2; shift 2 ;;
     --reference-client) client=$2; reference=1; shift 2 ;;
     --modes) modes=$2; shift 2 ;;
     --keep) keep=1; shift ;;
@@ -54,10 +54,10 @@ while [ $# -gt 0 ]; do
     esac
 done
 client=$(cd "$(dirname "$client")" && pwd)/$(basename "$client")
-[ -x "$client" ] || { echo "client not found: $client (cargo build --release -p rgit-cli)" >&2; exit 2; }
+[ -x "$client" ] || { echo "client not found: $client (cargo build --release -p ferabido)" >&2; exit 2; }
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/rgit-accept.XXXXXX")
-container=rgit-accept-$(date +%s)-$$-$RANDOM
+work=$(mktemp -d "${TMPDIR:-/tmp}/ferabido-accept.XXXXXX")
+container=ferabido-accept-$(date +%s)-$$-$RANDOM
 cleanup() {
     local status=$?
     if [ "$keep" = 1 ]; then
@@ -79,7 +79,7 @@ mkdir -p "$work/certs"
 (
     cd "$work/certs"
     openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout ca.key -out ca.pem \
-        -subj "/CN=rgit acceptance CA" \
+        -subj "/CN=ferabido acceptance CA" \
         -addext "basicConstraints=critical,CA:TRUE" \
         -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
     openssl req -newkey rsa:2048 -nodes -keyout key.pem -out server.csr \
@@ -126,12 +126,12 @@ json_field() { sed -n "s/.*\"$1\":\"\\([^\"]*\\)\".*/\\1/p"; }
 
 log "user, token, ssh key"
 gitea_exec gitea admin user create --username "$USER_NAME" --password "$USER_PASS" \
-    --email rgit-ci@example.com --admin --must-change-password=false >/dev/null
+    --email ferabido-ci@example.com --admin --must-change-password=false >/dev/null
 token=$(curl_api -u "$USER_NAME:$USER_PASS" -X POST "$api/users/$USER_NAME/tokens" \
     -d '{"name":"acceptance","scopes":["write:repository","write:user"]}' | json_field sha1)
 [ -n "$token" ] || die "no access token"
 printf '%s\n' "$token" >"$work/token"
-ssh-keygen -q -t ed25519 -N '' -C rgit-acceptance -f "$work/id_ed25519"
+ssh-keygen -q -t ed25519 -N '' -C ferabido-acceptance -f "$work/id_ed25519"
 curl_api -H "Authorization: token $token" -X POST "$api/user/keys" \
     -d "{\"title\":\"acceptance\",\"key\":\"$(cat "$work/id_ed25519.pub")\"}" >/dev/null
 host_key=$(docker exec "$container" cat /data/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f1,2)

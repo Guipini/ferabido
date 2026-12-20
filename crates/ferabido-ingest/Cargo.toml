@@ -1,0 +1,29 @@
+[package]
+name = "ferabido-ingest"
+description = "Receiving a pack into a repository for ferabido: index-pack and unpack-objects as library calls, fsck and connectivity checks, quarantine directories (clean-room, not affiliated with the Git project)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-config = { path = "../ferabido-config" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-revwalk = { path = "../ferabido-revwalk" }
+ferabido-submodule = { path = "../ferabido-submodule" }
+thiserror = "2"
+
+[dev-dependencies]
+ferabido-object = { path = "../ferabido-object" }
+ferabido-progress = { path = "../ferabido-progress" }
+tempfile = "3"

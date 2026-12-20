@@ -4,7 +4,7 @@ Status: accepted (2026-11-12) · Issue #3
 
 ## Decision
 
-rgit implements every subsystem itself. It does **not** depend on the
+ferabido implements every subsystem itself. It does **not** depend on the
 `gix-*` crates of gitoxide, and it does not use libgit2.
 
 gitoxide (MIT OR Apache-2.0) may still be read as a reference and individual

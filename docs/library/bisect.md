@@ -8,16 +8,16 @@ the property.
 The state is git's own: `BISECT_START`, `BISECT_LOG`, `BISECT_TERMS`,
 `BISECT_HEAD` and the refs below `refs/bisect/`. A bisection started by
 the library can be continued, logged and reset with `git bisect`, and the
-other way round. The state machine is shared with the `rgit bisect`
-command (`rgit_porcelain::bisect`).
+other way round. The state machine is shared with the `ferabido bisect`
+command (`ferabido_porcelain::bisect`).
 
 ## Without a checkout (default)
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{BisectMark, BisectOptions, BisectStep};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{BisectMark, BisectOptions, BisectStep};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let mut step = repo.bisect_start(&BisectOptions::new().bad("HEAD").good("v1.0"))?;
 loop {
     match step {
@@ -85,9 +85,9 @@ that are not ancestors of the new one, a new merge base) are
 started with paths goes on the same way.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::BisectOptions;
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::BisectOptions;
+let repo = ferabido::Repository::open(".")?;
 let step = repo.bisect_start(
     &BisectOptions::new().bad("HEAD").good("v1.0").paths(["src/parser"]),
 )?;
@@ -107,9 +107,9 @@ is checked out with `checkout(true)`), marks the commit by the
 given first.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{BisectOptions, BisectStep, BisectVerdict, ResetWhenFound};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{BisectOptions, BisectStep, BisectVerdict, ResetWhenFound};
+let repo = ferabido::Repository::open(".")?;
 repo.bisect_start(
     &BisectOptions::new()
         .bad("HEAD")
@@ -142,8 +142,8 @@ resets the bisection in progress and carries out the `start` line and the
 marks of the log, as `git bisect replay` does:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let log = std::fs::read("bisect.log").unwrap();
 let step = repo.bisect_replay(&log)?;
 println!("{step:?}");
@@ -162,9 +162,9 @@ limit it. Before both a new and an old commit are marked there is nothing
 to show (git exits with 1): `Error::Refused` with git's status line.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let left = repo.bisect_visualize(&rgit::LogOptions::new().max_count(20))?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let left = repo.bisect_visualize(&ferabido::LogOptions::new().max_count(20))?;
 for commit in left {
     let commit = commit?;
     println!("{:.7} {}", commit.id, commit.summary());

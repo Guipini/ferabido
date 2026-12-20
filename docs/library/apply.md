@@ -6,10 +6,10 @@ binary patches, renames, copies and mode changes) to the work tree, the
 index, or both.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{ApplyOptions, ApplyTarget, FileResult};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{ApplyOptions, ApplyTarget, FileResult};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let patch = std::fs::read("fix.patch").unwrap();
 let outcome = repo.apply(&patch, &ApplyOptions::new().target(ApplyTarget::Both))?;
 for file in &outcome.files {
@@ -26,10 +26,10 @@ written. When one does not apply, the call returns `Error::Conflict` with
 the failing paths and git's messages (`patch failed: a.txt:3`,
 `a.txt: patch does not apply`), and nothing changes.
 
-Parsing and hunk matching are `rgit-apply`; the loop over the input
+Parsing and hunk matching are `ferabido-apply`; the loop over the input
 (filtering, whitespace checks, checking every file before writing, the
 writing itself, `.rej` files and the descriptions) is
-`rgit_porcelain::apply::session`, which the `rgit apply` command runs
+`ferabido_porcelain::apply::session`, which the `ferabido apply` command runs
 too: the command prints what the session reports, the library turns it
 into diagnostics.
 
@@ -72,9 +72,9 @@ into diagnostics.
 their side (the patch), or both one after the other.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{ApplyFavor, ApplyOptions};
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::{ApplyFavor, ApplyOptions};
+let repo = ferabido::Repository::open(".")?;
 let patch = std::fs::read("fix.patch").unwrap();
 let options = ApplyOptions::new().three_way(true).favor(ApplyFavor::Theirs);
 let outcome = repo.apply(&patch, &options)?;
@@ -91,11 +91,11 @@ println!("{} files", outcome.files.len());
 not applied, and every blob it names must be in the object database.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let patch = std::fs::read("fix.patch").unwrap();
 let tmp = std::env::temp_dir().join("fake-ancestor.index");
-repo.apply(&patch, &rgit::ApplyOptions::new().build_fake_ancestor(&tmp))?;
+repo.apply(&patch, &ferabido::ApplyOptions::new().build_fake_ancestor(&tmp))?;
 # Ok(())
 # }
 ```
@@ -110,9 +110,9 @@ in `take_diagnostics`; `numstat(true).nul_terminated(true)` gives the
 `-z` form of `--numstat` in `ApplyOutcome::report`.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::ApplyOptions;
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+use ferabido::ApplyOptions;
+let repo = ferabido::Repository::open(".")?;
 let patch = std::fs::read("fix.patch").unwrap();
 let numstat = repo.apply(&patch, &ApplyOptions::new().numstat(true).nul_terminated(true))?;
 for record in numstat.report.split(|&b| b == 0) {
@@ -145,10 +145,10 @@ mails and makes one commit of each, with the author, date and message of
 the mail and its patch applied to the index and the work tree.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{AmOptions, AmOutcome};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{AmOptions, AmOutcome};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let mbox = std::fs::read("series.mbox").unwrap();
 let options = AmOptions::new().three_way(true).signoff(true);
 match repo.am(&mbox, &options)? {
@@ -170,10 +170,10 @@ round. A stop leaves it in progress (`Repository::operation` says
 `Operation::Am`); then:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{AmOptions, AmOutcome};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{AmOptions, AmOutcome};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 // After the conflicts are resolved and the files added to the index:
 match repo.am_continue(&AmOptions::new())? {
     AmOutcome::Applied { .. } => {}
@@ -183,7 +183,7 @@ match repo.am_continue(&AmOptions::new())? {
     }
 }
 // ... or go back to where the session started:
-if repo.operation() == Some(rgit::Operation::Am) {
+if repo.operation() == Some(ferabido::Operation::Am) {
     repo.am_abort()?;
 }
 # Ok(())
@@ -210,7 +210,7 @@ them, as with git. `Repository::continue_operation` and `skip_operation`
 go on with a session too ([merge](merge.md#going-on)). The library prints nothing;
 what `git am` reports goes to `Repository::take_diagnostics`.
 
-The session itself is `rgit_porcelain::am`, shared with the `rgit am`
+The session itself is `ferabido_porcelain::am`, shared with the `ferabido am`
 command and with the `apply` back end of rebase
 ([merge](merge.md#the-apply-back-end)): the mailbox formats, the state
 files, the loop over the mails, the three-way fallback and `--continue`,

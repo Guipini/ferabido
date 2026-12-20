@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# M5 end-to-end test (issue #71): Gitea with rgit as its server-side git.
+# M5 end-to-end test (issue #71): Gitea with ferabido as its server-side git.
 #
-# A pinned Gitea container gets rgit installed as the only `git`
+# A pinned Gitea container gets ferabido installed as the only `git`
 # (m5-install-server-git.sh: /usr/bin/git, the dashed programs and the exec
-# path). Gitea then shells out to rgit for everything: `git version` at
+# path). Gitea then shells out to ferabido for everything: `git version` at
 # start-up, init and the auto-init commit, upload-pack and receive-pack over
 # HTTPS and SSH, its hooks, the web views (log, diff, blame, compare),
 # archives, file edits through the API, pull request checks and merges,
 # tags and releases, wiki, forks, mirrors and maintenance.
 #
-# The scenario runs once per client (the reference git and rgit on the host,
+# The scenario runs once per client (the reference git and ferabido on the host,
 # each alone on PATH). Each step is reported PASS or FAIL; a FAIL listed in
 # m5-gitea-server.known (with its issue) is expected and does not fail the
 # run, any other FAIL does. Every git call Gitea makes is logged inside the
@@ -19,13 +19,13 @@
 # exits are normal Gitea probing; `--server reference` shows the baseline).
 #
 # Usage: scripts/acceptance/m5-gitea-server.sh [options]
-#   --rgit <path>        rgit binary; static (musl) when --server rgit, since
+#   --ferabido <path>        ferabido binary; static (musl) when --server ferabido, since
 #                        it runs inside the Alpine image (default:
-#                        target/x86_64-unknown-linux-musl/release/rgit)
-#   --server rgit|reference
-#                        server-side git (default rgit); `reference` keeps the
+#                        target/x86_64-unknown-linux-musl/release/ferabido)
+#   --server ferabido|reference
+#                        server-side git (default ferabido); `reference` keeps the
 #                        image's git, to check the scenario itself
-#   --clients "<list>"   subset of: git rgit (default both)
+#   --clients "<list>"   subset of: git ferabido (default both)
 #   --keep               keep the container and the work directory
 #   --inventory <file>   write the distinct forms of Gitea's git calls
 #                        (command and options; arguments masked) to <file>
@@ -38,19 +38,19 @@ set -euo pipefail
 shopt -s inherit_errexit
 
 GITEA_IMAGE=${GITEA_IMAGE:-gitea/gitea:1.24.6}
-USER_NAME=rgit-ci
+USER_NAME=ferabido-ci
 USER_PASS="accept-$RANDOM-$RANDOM-pw"
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../.." && pwd)
-rgit=$root/target/x86_64-unknown-linux-musl/release/rgit
-server=rgit
-clients="git rgit"
+ferabido=$root/target/x86_64-unknown-linux-musl/release/ferabido
+server=ferabido
+clients="git ferabido"
 keep=0
 inventory=""
 while [ $# -gt 0 ]; do
     case "$1" in
-    --rgit) rgit=$2; shift 2 ;;
+    --ferabido) ferabido=$2; shift 2 ;;
     --inventory) inventory=$(cd "$(dirname "$2")" && pwd)/$(basename "$2"); shift 2 ;;
     --server) server=$2; shift 2 ;;
     --clients) clients=$2; shift 2 ;;
@@ -58,13 +58,13 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
-case "$server" in rgit | reference) ;; *) echo "--server: rgit or reference" >&2; exit 2 ;; esac
-rgit=$(cd "$(dirname "$rgit")" && pwd)/$(basename "$rgit")
-[ -x "$rgit" ] || { echo "rgit not found: $rgit" >&2; exit 2; }
+case "$server" in ferabido | reference) ;; *) echo "--server: ferabido or reference" >&2; exit 2 ;; esac
+ferabido=$(cd "$(dirname "$ferabido")" && pwd)/$(basename "$ferabido")
+[ -x "$ferabido" ] || { echo "ferabido not found: $ferabido" >&2; exit 2; }
 refgit=$(command -v git) || { echo "no reference git on the host" >&2; exit 2; }
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/rgit-m5.XXXXXX")
-container=rgit-m5-$(date +%s)-$$-$RANDOM
+work=$(mktemp -d "${TMPDIR:-/tmp}/ferabido-m5.XXXXXX")
+container=ferabido-m5-$(date +%s)-$$-$RANDOM
 cleanup() {
     local status=$?
     if [ "$keep" = 1 ]; then
@@ -85,7 +85,7 @@ mkdir -p "$work/certs"
 (
     cd "$work/certs"
     openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout ca.key -out ca.pem \
-        -subj "/CN=rgit acceptance CA" \
+        -subj "/CN=ferabido acceptance CA" \
         -addext "basicConstraints=critical,CA:TRUE" \
         -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null
     openssl req -newkey rsa:2048 -nodes -keyout key.pem -out server.csr \
@@ -121,10 +121,10 @@ docker create --name "$container" \
     "$GITEA_IMAGE" /install-server-git.sh "$server" /usr/bin/s6-svscan /etc/s6 >/dev/null
 docker cp "$work/certs/." "$container:/certs"
 docker cp "$here/m5-install-server-git.sh" "$container:/install-server-git.sh"
-if [ "$server" = rgit ]; then
-    mkdir -p "$work/rgit-bin"
-    cp "$rgit" "$work/rgit-bin/rgit"
-    docker cp "$work/rgit-bin/." "$container:/rgit"
+if [ "$server" = ferabido ]; then
+    mkdir -p "$work/ferabido-bin"
+    cp "$ferabido" "$work/ferabido-bin/ferabido"
+    docker cp "$work/ferabido-bin/." "$container:/ferabido"
 fi
 docker start "$container" >/dev/null
 http_port=$(docker port "$container" 3000/tcp | head -n 1 | sed 's/.*://')
@@ -159,12 +159,12 @@ http_get() {
 }
 
 gitea_exec gitea admin user create --username "$USER_NAME" --password "$USER_PASS" \
-    --email rgit-ci@example.com --admin --must-change-password=false >/dev/null
+    --email ferabido-ci@example.com --admin --must-change-password=false >/dev/null
 token=$(curl -fsS --cacert "$work/certs/ca.pem" -H 'Content-Type: application/json' \
     -u "$USER_NAME:$USER_PASS" -X POST "$api/users/$USER_NAME/tokens" \
     -d '{"name":"acceptance","scopes":["all"]}' | jq -r .sha1)
 [ -n "$token" ] && [ "$token" != null ] || die "no access token"
-ssh-keygen -q -t ed25519 -N '' -C rgit-acceptance -f "$work/id_ed25519"
+ssh-keygen -q -t ed25519 -N '' -C ferabido-acceptance -f "$work/id_ed25519"
 key_id=$(curl_api -X POST "$api/user/keys" \
     -d "$(jq -n --arg k "$(cat "$work/id_ed25519.pub")" '{title:"acceptance",key:$k}')" | jq -r .id)
 # With its built-in SSH server running, Gitea does not write the OpenSSH
@@ -186,7 +186,7 @@ for c in $clients; do
     mkdir -p "$sb" "$work/home-$c"
     case "$c" in
     git) ln -s "$refgit" "$sb/git" ;;
-    rgit) ln -s "$rgit" "$sb/git" ;;
+    ferabido) ln -s "$ferabido" "$sb/git" ;;
     *) die "unknown client $c" ;;
     esac
     for tool in sh bash cat cut sed grep mv rm mkdir chmod ssh printf head tail tr wc; do
@@ -223,9 +223,9 @@ repo_dir() { echo "/data/git/repositories/$USER_NAME/$1.git"; }
 known_file=$here/m5-gitea-server.known
 mkdir -p "$work/steps"
 passed=() failed=() expected=() fixed=()
-# is_known <step>: listed in the known-failures file (rgit server only).
+# is_known <step>: listed in the known-failures file (ferabido server only).
 is_known() {
-    [ "$server" = rgit ] || return 1
+    [ "$server" = ferabido ] || return 1
     grep -v '^#' "$known_file" 2>/dev/null | awk '{print $1}' | grep -qxF "$1"
 }
 # step <name> <function> [args...]: run one scenario step and record it.

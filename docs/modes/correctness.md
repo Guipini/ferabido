@@ -1,32 +1,32 @@
-# `rgit.correctness`: more correct than git
+# `ferabido.correctness`: more correct than git
 
-Issue: [#704](https://github.com/BaamStudios/rgit/issues/704). Overview and
+Issue: [#704](https://github.com/ferabido/ferabido/issues/704). Overview and
 precedence rules: [README.md](README.md).
 
 git's own test suite marks behaviour that git gets wrong with
-`test_expect_failure` ("known breakage"). rgit reproduces git by default,
-including these breakages. With `rgit.correctness=strict` (or
-`RGIT_CORRECTNESS=strict`) rgit behaves as the test says git *should*,
+`test_expect_failure` ("known breakage"). ferabido reproduces git by default,
+including these breakages. With `ferabido.correctness=strict` (or
+`FERABIDO_CORRECTNESS=strict`) ferabido behaves as the test says git *should*,
 for the cases marked `fixed` below.
 
 ## Rules
 
-- **Default stays git.** A known breakage that rgit happens to get right
+- **Default stays git.** A known breakage that ferabido happens to get right
   belongs behind `strict`; the default reproduces git's behaviour (output,
   exit code). The conformance runner reports such a case as `deviation from
   git` (strict pass, `--check`).
 - **Exceptions** (`fixed (also default)`): where reproducing git's
   behaviour would be absurd (data loss, internal trace regions, copying a
-  long help text of a Perl script), rgit keeps the correct behaviour in both
+  long help text of a Perl script), ferabido keeps the correct behaviour in both
   modes. They are listed below with the reason and wait for an owner
   decision.
 - **Upstream fixes.** When git fixes a breakage in a new release, the test
   turns into `test_expect_success`; after bumping the reference version the
   case passes in the reference pass and the behaviour moves from `strict`
-  into the default (rgit-conformance `--update-baseline` drops it from the
+  into the default (ferabido-conformance `--update-baseline` drops it from the
   `correct` lines).
-- **Tracking.** rgit-conformance runs a third pass, `--mode correct` (the
-  strict pass with `RGIT_CORRECTNESS=strict`). Its baseline lines
+- **Tracking.** ferabido-conformance runs a third pass, `--mode correct` (the
+  strict pass with `FERABIDO_CORRECTNESS=strict`). Its baseline lines
   (`correct <script> <cases>`) are the cases expected to report `fixed`.
 
 ## What `strict` changes
@@ -42,16 +42,16 @@ for the cases marked `fixed` below.
 | `submodule --help-all` | outside a repository `fatal: not a git repository ...`; inside the usage on standard error, exit 1 | the usage, exit 0 | t1517 351, 355 |
 
 Commands that answer before they look for a repository (the `--help-all`
-cases) read `rgit.correctness` from the configuration outside a repository
+cases) read `ferabido.correctness` from the configuration outside a repository
 (system, global, `-c`) and the environment.
 
 ## Open owner questions (`fixed (also default)`)
 
-| Case | git | rgit (both modes) | Why not reproduced |
+| Case | git | ferabido (both modes) | Why not reproduced |
 |---|---|---|---|
 | t1517 320, 322 `send-email -h` | the Perl script's own help text (no `usage:` prefix, about 90 lines), exit 1 | parse-options usage, exit 0 | would mean copying a long help text of git's Perl script |
 | t1517 321, 323 `send-email --help-all` | outside: `Cannot run git format-patch from outside a repository`, exit 2; inside: format-patch's usage and `unable to open usage: ...` | usage, exit 0 | reproduces a crash-like path of the script |
-| t3011 17 `ls-files -o 'untracked_*/'` | a wildcard pathspec ending in `/` does not match the files below a matching directory (only a literal prefix does) | lists them | pathspec bug; reproducible in rgit-pathspec if wanted |
+| t3011 17 `ls-files -o 'untracked_*/'` | a wildcard pathspec ending in `/` does not match the files below a matching directory (only a literal prefix does) | lists them | pathspec bug; reproducible in ferabido-pathspec if wanted |
 | t4058 14, 16 trees with duplicate entries | checkout leaves `status` dirty; the fast-forward fails | clean status; fast-forward works | needs corrupt trees; reproducing it means emulating git's index merge with duplicates |
 | t6415 14 `merge -s resolve` | deletes an untracked file in the way | keeps it | reproducing data loss is not sensible |
 | t1092 89 `grep --cached --recurse-submodules` in a sparse index | expands the index (trace2 region `ensure_full_index`) | never expands | an implementation detail, not behaviour |
@@ -59,13 +59,13 @@ cases) read `rgit.correctness` from the configuration outside a repository
 
 ## All known breakages of the reference git (v2.56.1)
 
-Generated from a run of rgit-conformance (strict pass and `--mode correct`)
+Generated from a run of ferabido-conformance (strict pass and `--mode correct`)
 of the 69 scripts with `test_expect_failure` on 2026-12-08; the foreign-system
 scripts (`t91xx` svn, `t94xx` cvsserver, `t96xx` cvsimport, `t98xx` p4) were
 not run and are listed from the script text. Case numbers of t0450 and t1517
-follow rgit's and git's command lists and shift when commands are added.
+follow ferabido's and git's command lists and shift when commands are added.
 States: `fixed` (strict only), `fixed (also default)` (see above), `open`
-(rgit behaves like git in both modes), `not run`.
+(ferabido behaves like git in both modes), `not run`.
 
 | State | Cases |
 |---|---:|
@@ -128,8 +128,8 @@ States: `fixed` (strict only), `fixed (also default)` (see above), `open`
 | t1006-cat-file.sh | 108 | --batch-check with %(rest) | open |  |
 | t1060-object-corruption.sh | 14 | clone --local detects misnamed objects | open |  |
 | t1091-sparse-checkout-builtin.sh | 33 | sparse-checkout reapply | open |  |
-| t1092-sparse-checkout-compatibility.sh | 89 | grep within submodules is not expanded | fixed (also default) | owner question: trace2 region ensure_full_index (an implementation detail of git); rgit never expands, in both modes |
-| t1092-sparse-checkout-compatibility.sh | 102 | diff --check with pathspec outside sparse definition | fixed (also default) | owner question: git ignores .gitattributes outside the sparse cone for diff --check; rgit reads them from the index in both modes |
+| t1092-sparse-checkout-compatibility.sh | 89 | grep within submodules is not expanded | fixed (also default) | owner question: trace2 region ensure_full_index (an implementation detail of git); ferabido never expands, in both modes |
+| t1092-sparse-checkout-compatibility.sh | 102 | diff --check with pathspec outside sparse definition | fixed (also default) | owner question: git ignores .gitattributes outside the sparse cone for diff --check; ferabido reads them from the index in both modes |
 | t1309-early-config.sh | 7 | ignore .git/ with invalid repository version | open |  |
 | t1309-early-config.sh | 8 | ignore .git/ with invalid config | open |  |
 | t1410-reflog.sh | 23 | reflog with non-commit entries displays all entries | open |  |
@@ -202,8 +202,8 @@ States: `fixed` (strict only), `fixed (also default)` (see above), `open`
 | t1517-outside-repo.sh | 293 | 'git remote-https --help-all' outside a repository | open |  |
 | t1517-outside-repo.sh | 298 | 'git replay -h' outside a repository | open |  |
 | t1517-outside-repo.sh | 299 | 'git replay --help-all' outside a repository | open |  |
-| t1517-outside-repo.sh | 320 | 'git send-email -h' outside a repository | fixed (also default) | owner question: git's Perl help text (other format, exit 1); rgit prints parse-options usage in both modes |
-| t1517-outside-repo.sh | 321 | 'git send-email --help-all' outside a repository | fixed (also default) | owner question: git fails ("Cannot run git format-patch from outside a repository", exit 2); rgit prints usage in both modes |
+| t1517-outside-repo.sh | 320 | 'git send-email -h' outside a repository | fixed (also default) | owner question: git's Perl help text (other format, exit 1); ferabido prints parse-options usage in both modes |
+| t1517-outside-repo.sh | 321 | 'git send-email --help-all' outside a repository | fixed (also default) | owner question: git fails ("Cannot run git format-patch from outside a repository", exit 2); ferabido prints usage in both modes |
 | t1517-outside-repo.sh | 322 | 'git send-email -h' outside a repository | fixed (also default) | owner question: as case 320 |
 | t1517-outside-repo.sh | 323 | 'git send-email --help-all' outside a repository | fixed (also default) | owner question: as case 321 |
 | t1517-outside-repo.sh | 326 | 'git sh-i18n--envsubst -h' outside a repository | open |  |
@@ -227,7 +227,7 @@ States: `fixed` (strict only), `fixed (also default)` (see above), `open`
 | t2405-worktree-submodule.sh | 4 | submodule is checked out just after worktree add | open |  |
 | t2500-untracked-overwriting.sh | 7 | git rebase --autostash and untracked files | open |  |
 | t2500-untracked-overwriting.sh | 8 | git stash and untracked files | open |  |
-| t3011-common-prefixes-and-directory-traversal.sh | 17 | git ls-files -o untracked_*/ recurses appropriately | fixed (also default) | owner question: git's pathspec bug (wildcard with trailing slash does not recurse); rgit lists the files in both modes |
+| t3011-common-prefixes-and-directory-traversal.sh | 17 | git ls-files -o untracked_*/ recurses appropriately | fixed (also default) | owner question: git's pathspec bug (wildcard with trailing slash does not recurse); ferabido lists the files in both modes |
 | t3070-wildmatch.sh | 24 | wildmatch (via ls-files): match skip '' '' | open |  |
 | t3070-wildmatch.sh | 26 | iwildmatch (via ls-files): match skip '' '' | open |  |
 | t3070-wildmatch.sh | 28 | pathmatch (via ls-files): match skip '' '' | open |  |
@@ -293,8 +293,8 @@ States: `fixed` (strict only), `fixed (also default)` (see above), `open`
 | t4038-diff-combined.sh | 17 | combine diff coalesce three parents | open |  |
 | t4045-diff-relative.sh | 39 | diff --relative with change in subdir | open |  |
 | t4058-diff-duplicates.sh | 11 | can switch to another branch when status is empty | open |  |
-| t4058-diff-duplicates.sh | 14 | clean status, switch branches, status still clean | fixed (also default) | owner question: trees with duplicate entries; rgit's checkout keeps status clean in both modes |
-| t4058-diff-duplicates.sh | 16 | fast-forward from duplicate entries to non-duplicate | fixed (also default) | owner question: trees with duplicate entries; rgit fast-forwards in both modes |
+| t4058-diff-duplicates.sh | 14 | clean status, switch branches, status still clean | fixed (also default) | owner question: trees with duplicate entries; ferabido's checkout keeps status clean in both modes |
+| t4058-diff-duplicates.sh | 16 | fast-forward from duplicate entries to non-duplicate | fixed (also default) | owner question: trees with duplicate entries; ferabido fast-forwards in both modes |
 | t4072-diff-max-depth.sh | 48 | diff-index --cached HEAD, path=, depth=0 | fixed |  |
 | t4072-diff-max-depth.sh | 49 | diff-index --cached HEAD, path=, depth=1 | fixed |  |
 | t4072-diff-max-depth.sh | 50 | diff-index --cached HEAD, path=, depth=2 | fixed |  |
@@ -337,7 +337,7 @@ States: `fixed` (strict only), `fixed (also default)` (see above), `open`
 | t6120-describe.sh | 105 | describe --candidates=2 HEAD | open |  |
 | t6403-merge-file.sh | 9 | merge without conflict (missing LF at EOF) | open |  |
 | t6403-merge-file.sh | 10 | merge result added missing LF | open |  |
-| t6415-merge-dir-to-symlink.sh | 14 | do not lose untracked in merge (resolve) | fixed (also default) | owner question: git's resolve strategy deletes an untracked file; rgit keeps it in both modes (reproducing data loss is not sensible) |
+| t6415-merge-dir-to-symlink.sh | 14 | do not lose untracked in merge (resolve) | fixed (also default) | owner question: git's resolve strategy deletes an untracked file; ferabido keeps it in both modes (reproducing data loss is not sensible) |
 | t6416-recursive-corner-cases.sh | 18 | merge of D2 & E4 merges a2s & reports conflict for a/file | open |  |
 | t6416-recursive-corner-cases.sh | 22 | detect rename/rename/add-source for virtual merge-base | open |  |
 | t6416-recursive-corner-cases.sh | 36 | check conflicting modes for regular file | open |  |

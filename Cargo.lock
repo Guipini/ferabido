@@ -283,6 +283,781 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "ferabido"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "crc32fast",
+ "fancy-regex",
+ "ferabido-apply",
+ "ferabido-archive",
+ "ferabido-attr",
+ "ferabido-bstr",
+ "ferabido-bundle",
+ "ferabido-commit",
+ "ferabido-commitgraph",
+ "ferabido-config",
+ "ferabido-convert",
+ "ferabido-date",
+ "ferabido-diff",
+ "ferabido-difftest",
+ "ferabido-fetch",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-hook",
+ "ferabido-http",
+ "ferabido-ident",
+ "ferabido-index",
+ "ferabido-ingest",
+ "ferabido-lib",
+ "ferabido-mail",
+ "ferabido-mailinfo",
+ "ferabido-mailnet",
+ "ferabido-merge",
+ "ferabido-messages",
+ "ferabido-notes",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-options",
+ "ferabido-pack",
+ "ferabido-pathspec",
+ "ferabido-porcelain",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-remote",
+ "ferabido-repo",
+ "ferabido-rerere",
+ "ferabido-revwalk",
+ "ferabido-server",
+ "ferabido-submodule",
+ "ferabido-trace",
+ "ferabido-trailer",
+ "ferabido-transport",
+ "ferabido-unpack",
+ "ferabido-version",
+ "ferabido-worktree",
+ "flate2",
+ "libc",
+ "libmimalloc-sys",
+ "mimalloc",
+ "regex",
+ "regex-automata",
+ "rustls",
+ "socket2",
+ "tempfile",
+ "unicode-width",
+]
+
+[[package]]
+name = "ferabido-apply"
+version = "0.1.0"
+dependencies = [
+ "ferabido-diff",
+]
+
+[[package]]
+name = "ferabido-archive"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "ferabido-attr",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pathspec",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "flate2",
+]
+
+[[package]]
+name = "ferabido-attr"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pathspec",
+ "libc",
+]
+
+[[package]]
+name = "ferabido-bstr"
+version = "0.1.0"
+
+[[package]]
+name = "ferabido-bundle"
+version = "0.1.0"
+dependencies = [
+ "ferabido-config",
+ "ferabido-hash",
+]
+
+[[package]]
+name = "ferabido-commit"
+version = "0.1.0"
+dependencies = [
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-object",
+ "ferabido-odb",
+]
+
+[[package]]
+name = "ferabido-commitgraph"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-progress",
+ "ferabido-trace",
+ "memmap2",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-config"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bstr",
+ "ferabido-fs",
+ "regex",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-convert"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+ "ferabido-attr",
+ "ferabido-protocol",
+ "ferabido-trace",
+ "ferabido-transport",
+ "libc",
+]
+
+[[package]]
+name = "ferabido-date"
+version = "0.1.0"
+dependencies = [
+ "jiff",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-diff"
+version = "0.1.0"
+dependencies = [
+ "ferabido-hash",
+ "flate2",
+ "memchr",
+ "regex",
+ "regex-automata",
+]
+
+[[package]]
+name = "ferabido-difftest"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "libc",
+ "regex",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-fetch"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bstr",
+ "ferabido-bundle",
+ "ferabido-commitgraph",
+ "ferabido-config",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-http",
+ "ferabido-ident",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pack",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-remote",
+ "ferabido-repo",
+ "ferabido-submodule",
+ "ferabido-trace",
+ "ferabido-transport",
+ "flate2",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-fs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-hash"
+version = "0.1.0"
+dependencies = [
+ "sha1",
+ "sha1-checked",
+ "sha2",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-hook"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bstr",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-ident",
+ "ferabido-messages",
+ "ferabido-trace",
+ "libc",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-http"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "bytes",
+ "ferabido-config",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-remote",
+ "ferabido-trace",
+ "ferabido-transport",
+ "flate2",
+ "h2",
+ "http",
+ "libc",
+ "rustls",
+ "rustls-native-certs",
+ "rustls-pki-types",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tokio-rustls",
+]
+
+[[package]]
+name = "ferabido-ident"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-config",
+ "ferabido-date",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-messages",
+ "jiff",
+ "rustix",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-index"
+version = "0.1.0"
+dependencies = [
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-trace",
+ "memmap2",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-ingest"
+version = "0.1.0"
+dependencies = [
+ "ferabido-config",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pack",
+ "ferabido-progress",
+ "ferabido-revwalk",
+ "ferabido-submodule",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-lib"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-apply",
+ "ferabido-archive",
+ "ferabido-attr",
+ "ferabido-bstr",
+ "ferabido-commit",
+ "ferabido-commitgraph",
+ "ferabido-config",
+ "ferabido-convert",
+ "ferabido-date",
+ "ferabido-diff",
+ "ferabido-difftest",
+ "ferabido-fetch",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-hook",
+ "ferabido-ident",
+ "ferabido-index",
+ "ferabido-ingest",
+ "ferabido-merge",
+ "ferabido-messages",
+ "ferabido-notes",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pack",
+ "ferabido-pathspec",
+ "ferabido-porcelain",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-remote",
+ "ferabido-repo",
+ "ferabido-rerere",
+ "ferabido-revwalk",
+ "ferabido-server",
+ "ferabido-submodule",
+ "ferabido-trailer",
+ "ferabido-transport",
+ "ferabido-unpack",
+ "ferabido-worktree",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-mail"
+version = "0.1.0"
+dependencies = [
+ "unicode-width",
+]
+
+[[package]]
+name = "ferabido-mailinfo"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+]
+
+[[package]]
+name = "ferabido-mailnet"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "rustls",
+ "rustls-native-certs",
+ "rustls-pki-types",
+]
+
+[[package]]
+name = "ferabido-merge"
+version = "0.1.0"
+dependencies = [
+ "ferabido-diff",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-trace",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-messages"
+version = "0.1.0"
+dependencies = [
+ "ferabido-config",
+ "ferabido-fs",
+ "libc",
+ "unicode-width",
+]
+
+[[package]]
+name = "ferabido-notes"
+version = "0.1.0"
+dependencies = [
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-odb",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-object"
+version = "0.1.0"
+dependencies = [
+ "ferabido-difftest",
+ "ferabido-hash",
+ "memchr",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-odb"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-pack",
+ "ferabido-repo",
+ "flate2",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-options"
+version = "0.1.0"
+dependencies = [
+ "ferabido-bstr",
+ "ferabido-fs",
+]
+
+[[package]]
+name = "ferabido-pack"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-progress",
+ "flate2",
+ "memmap2",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-pathspec"
+version = "0.1.0"
+dependencies = [
+ "ferabido-bstr",
+ "ferabido-fs",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-pcre2"
+version = "0.1.0"
+dependencies = [
+ "pcre2-sys",
+]
+
+[[package]]
+name = "ferabido-porcelain"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "fancy-regex",
+ "ferabido-apply",
+ "ferabido-attr",
+ "ferabido-bstr",
+ "ferabido-bundle",
+ "ferabido-commit",
+ "ferabido-commitgraph",
+ "ferabido-config",
+ "ferabido-convert",
+ "ferabido-date",
+ "ferabido-diff",
+ "ferabido-fetch",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-http",
+ "ferabido-ident",
+ "ferabido-index",
+ "ferabido-mail",
+ "ferabido-mailinfo",
+ "ferabido-merge",
+ "ferabido-messages",
+ "ferabido-notes",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pack",
+ "ferabido-pathspec",
+ "ferabido-pcre2",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-remote",
+ "ferabido-repo",
+ "ferabido-rerere",
+ "ferabido-revwalk",
+ "ferabido-server",
+ "ferabido-submodule",
+ "ferabido-trace",
+ "ferabido-trailer",
+ "ferabido-transport",
+ "ferabido-unpack",
+ "ferabido-worktree",
+ "memchr",
+ "regex",
+ "regex-automata",
+ "unicode-width",
+]
+
+[[package]]
+name = "ferabido-progress"
+version = "0.1.0"
+dependencies = [
+ "ferabido-trace",
+]
+
+[[package]]
+name = "ferabido-protocol"
+version = "0.1.0"
+dependencies = [
+ "ferabido-bstr",
+ "ferabido-hash",
+ "ferabido-progress",
+ "ferabido-trace",
+ "ferabido-version",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-refs"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "ferabido-bstr",
+ "ferabido-date",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "flate2",
+ "memchr",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-remote"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-hash",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-repo"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bstr",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-refs",
+ "ferabido-trace",
+ "rustix",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-rerere"
+version = "0.1.0"
+dependencies = [
+ "ferabido-diff",
+ "ferabido-fs",
+ "ferabido-hash",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-revwalk"
+version = "0.1.0"
+dependencies = [
+ "ferabido-bstr",
+ "ferabido-date",
+ "ferabido-difftest",
+ "ferabido-hash",
+ "ferabido-object",
+ "ferabido-pack",
+ "ferabido-refs",
+ "memchr",
+ "regex",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-server"
+version = "0.1.0"
+dependencies = [
+ "ferabido-attr",
+ "ferabido-bstr",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-ingest",
+ "ferabido-messages",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-pack",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-trace",
+ "flate2",
+ "regex",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-simcheck"
+version = "0.1.0"
+
+[[package]]
+name = "ferabido-submodule"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-config",
+ "ferabido-fs",
+ "ferabido-object",
+ "ferabido-pathspec",
+]
+
+[[package]]
+name = "ferabido-test-tool"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bundle",
+ "ferabido-commitgraph",
+ "ferabido-config",
+ "ferabido-date",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-ident",
+ "ferabido-messages",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-options",
+ "ferabido-pathspec",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-refs",
+ "ferabido-repo",
+ "ferabido-submodule",
+ "ferabido-trace",
+ "ferabido-version",
+ "tempfile",
+]
+
+[[package]]
+name = "ferabido-trace"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "jiff",
+ "libc",
+]
+
+[[package]]
+name = "ferabido-trailer"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-config",
+ "ferabido-fs",
+]
+
+[[package]]
+name = "ferabido-transport"
+version = "0.1.0"
+dependencies = [
+ "bstr",
+ "ferabido-bstr",
+ "ferabido-config",
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-progress",
+ "ferabido-protocol",
+ "ferabido-trace",
+ "libc",
+ "rustix",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-unpack"
+version = "0.1.0"
+dependencies = [
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-object",
+ "ferabido-odb",
+ "ferabido-progress",
+ "ferabido-trace",
+ "ferabido-worktree",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "ferabido-version"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+]
+
+[[package]]
+name = "ferabido-worktree"
+version = "0.1.0"
+dependencies = [
+ "ferabido-difftest",
+ "ferabido-fs",
+ "ferabido-hash",
+ "ferabido-index",
+ "ferabido-pathspec",
+ "libc",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -654,781 +1429,6 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
-
-[[package]]
-name = "rgit-apply"
-version = "0.1.0"
-dependencies = [
- "rgit-diff",
-]
-
-[[package]]
-name = "rgit-archive"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "flate2",
- "rgit-attr",
- "rgit-hash",
- "rgit-index",
- "rgit-object",
- "rgit-odb",
- "rgit-pathspec",
- "rgit-progress",
- "rgit-protocol",
-]
-
-[[package]]
-name = "rgit-attr"
-version = "0.1.0"
-dependencies = [
- "libc",
- "rgit-fs",
- "rgit-hash",
- "rgit-index",
- "rgit-object",
- "rgit-odb",
- "rgit-pathspec",
-]
-
-[[package]]
-name = "rgit-bstr"
-version = "0.1.0"
-
-[[package]]
-name = "rgit-bundle"
-version = "0.1.0"
-dependencies = [
- "rgit-config",
- "rgit-hash",
-]
-
-[[package]]
-name = "rgit-cli"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "crc32fast",
- "fancy-regex",
- "flate2",
- "libc",
- "libmimalloc-sys",
- "mimalloc",
- "regex",
- "regex-automata",
- "rgit-apply",
- "rgit-archive",
- "rgit-attr",
- "rgit-bstr",
- "rgit-bundle",
- "rgit-commit",
- "rgit-commitgraph",
- "rgit-config",
- "rgit-convert",
- "rgit-date",
- "rgit-diff",
- "rgit-difftest",
- "rgit-fetch",
- "rgit-fs",
- "rgit-hash",
- "rgit-hook",
- "rgit-http",
- "rgit-ident",
- "rgit-index",
- "rgit-ingest",
- "rgit-lib",
- "rgit-mail",
- "rgit-mailinfo",
- "rgit-mailnet",
- "rgit-merge",
- "rgit-messages",
- "rgit-notes",
- "rgit-object",
- "rgit-odb",
- "rgit-options",
- "rgit-pack",
- "rgit-pathspec",
- "rgit-porcelain",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-remote",
- "rgit-repo",
- "rgit-rerere",
- "rgit-revwalk",
- "rgit-server",
- "rgit-submodule",
- "rgit-trace",
- "rgit-trailer",
- "rgit-transport",
- "rgit-unpack",
- "rgit-version",
- "rgit-worktree",
- "rustls",
- "socket2",
- "tempfile",
- "unicode-width",
-]
-
-[[package]]
-name = "rgit-commit"
-version = "0.1.0"
-dependencies = [
- "rgit-hash",
- "rgit-index",
- "rgit-object",
- "rgit-odb",
-]
-
-[[package]]
-name = "rgit-commitgraph"
-version = "0.1.0"
-dependencies = [
- "memmap2",
- "rgit-fs",
- "rgit-hash",
- "rgit-object",
- "rgit-progress",
- "rgit-trace",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-config"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "regex",
- "rgit-bstr",
- "rgit-fs",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-convert"
-version = "0.1.0"
-dependencies = [
- "encoding_rs",
- "libc",
- "rgit-attr",
- "rgit-protocol",
- "rgit-trace",
- "rgit-transport",
-]
-
-[[package]]
-name = "rgit-date"
-version = "0.1.0"
-dependencies = [
- "jiff",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-diff"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "memchr",
- "regex",
- "regex-automata",
- "rgit-hash",
-]
-
-[[package]]
-name = "rgit-difftest"
-version = "0.1.0"
-dependencies = [
- "libc",
- "regex",
- "rgit-fs",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-fetch"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "flate2",
- "rgit-bstr",
- "rgit-bundle",
- "rgit-commitgraph",
- "rgit-config",
- "rgit-fs",
- "rgit-hash",
- "rgit-http",
- "rgit-ident",
- "rgit-object",
- "rgit-odb",
- "rgit-pack",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-remote",
- "rgit-repo",
- "rgit-submodule",
- "rgit-trace",
- "rgit-transport",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-fs"
-version = "0.1.0"
-dependencies = [
- "libc",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-hash"
-version = "0.1.0"
-dependencies = [
- "sha1",
- "sha1-checked",
- "sha2",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-hook"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "libc",
- "rgit-bstr",
- "rgit-config",
- "rgit-difftest",
- "rgit-fs",
- "rgit-ident",
- "rgit-messages",
- "rgit-trace",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-http"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "bytes",
- "flate2",
- "h2",
- "http",
- "libc",
- "rgit-config",
- "rgit-progress",
- "rgit-protocol",
- "rgit-remote",
- "rgit-trace",
- "rgit-transport",
- "rustls",
- "rustls-native-certs",
- "rustls-pki-types",
- "sha2",
- "tempfile",
- "thiserror",
- "tokio",
- "tokio-rustls",
-]
-
-[[package]]
-name = "rgit-ident"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "jiff",
- "rgit-config",
- "rgit-date",
- "rgit-difftest",
- "rgit-fs",
- "rgit-messages",
- "rustix",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-index"
-version = "0.1.0"
-dependencies = [
- "memmap2",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-trace",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-ingest"
-version = "0.1.0"
-dependencies = [
- "rgit-config",
- "rgit-fs",
- "rgit-hash",
- "rgit-object",
- "rgit-odb",
- "rgit-pack",
- "rgit-progress",
- "rgit-revwalk",
- "rgit-submodule",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-lib"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-apply",
- "rgit-archive",
- "rgit-attr",
- "rgit-bstr",
- "rgit-commit",
- "rgit-commitgraph",
- "rgit-config",
- "rgit-convert",
- "rgit-date",
- "rgit-diff",
- "rgit-difftest",
- "rgit-fetch",
- "rgit-fs",
- "rgit-hash",
- "rgit-hook",
- "rgit-ident",
- "rgit-index",
- "rgit-ingest",
- "rgit-merge",
- "rgit-messages",
- "rgit-notes",
- "rgit-object",
- "rgit-odb",
- "rgit-pack",
- "rgit-pathspec",
- "rgit-porcelain",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-remote",
- "rgit-repo",
- "rgit-rerere",
- "rgit-revwalk",
- "rgit-server",
- "rgit-submodule",
- "rgit-trailer",
- "rgit-transport",
- "rgit-unpack",
- "rgit-worktree",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-mail"
-version = "0.1.0"
-dependencies = [
- "unicode-width",
-]
-
-[[package]]
-name = "rgit-mailinfo"
-version = "0.1.0"
-dependencies = [
- "encoding_rs",
-]
-
-[[package]]
-name = "rgit-mailnet"
-version = "0.1.0"
-dependencies = [
- "rgit-fs",
- "rustls",
- "rustls-native-certs",
- "rustls-pki-types",
-]
-
-[[package]]
-name = "rgit-merge"
-version = "0.1.0"
-dependencies = [
- "rgit-diff",
- "rgit-hash",
- "rgit-index",
- "rgit-object",
- "rgit-odb",
- "rgit-trace",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-messages"
-version = "0.1.0"
-dependencies = [
- "libc",
- "rgit-config",
- "rgit-fs",
- "unicode-width",
-]
-
-[[package]]
-name = "rgit-notes"
-version = "0.1.0"
-dependencies = [
- "rgit-hash",
- "rgit-object",
- "rgit-odb",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-object"
-version = "0.1.0"
-dependencies = [
- "memchr",
- "rgit-difftest",
- "rgit-hash",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-odb"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "flate2",
- "rgit-config",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-object",
- "rgit-pack",
- "rgit-repo",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-options"
-version = "0.1.0"
-dependencies = [
- "rgit-bstr",
- "rgit-fs",
-]
-
-[[package]]
-name = "rgit-pack"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "flate2",
- "memmap2",
- "rgit-fs",
- "rgit-hash",
- "rgit-object",
- "rgit-progress",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-pathspec"
-version = "0.1.0"
-dependencies = [
- "rgit-bstr",
- "rgit-fs",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-pcre2"
-version = "0.1.0"
-dependencies = [
- "pcre2-sys",
-]
-
-[[package]]
-name = "rgit-porcelain"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "fancy-regex",
- "memchr",
- "regex",
- "regex-automata",
- "rgit-apply",
- "rgit-attr",
- "rgit-bstr",
- "rgit-bundle",
- "rgit-commit",
- "rgit-commitgraph",
- "rgit-config",
- "rgit-convert",
- "rgit-date",
- "rgit-diff",
- "rgit-fetch",
- "rgit-fs",
- "rgit-hash",
- "rgit-http",
- "rgit-ident",
- "rgit-index",
- "rgit-mail",
- "rgit-mailinfo",
- "rgit-merge",
- "rgit-messages",
- "rgit-notes",
- "rgit-object",
- "rgit-odb",
- "rgit-pack",
- "rgit-pathspec",
- "rgit-pcre2",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-remote",
- "rgit-repo",
- "rgit-rerere",
- "rgit-revwalk",
- "rgit-server",
- "rgit-submodule",
- "rgit-trace",
- "rgit-trailer",
- "rgit-transport",
- "rgit-unpack",
- "rgit-worktree",
- "unicode-width",
-]
-
-[[package]]
-name = "rgit-progress"
-version = "0.1.0"
-dependencies = [
- "rgit-trace",
-]
-
-[[package]]
-name = "rgit-protocol"
-version = "0.1.0"
-dependencies = [
- "rgit-bstr",
- "rgit-hash",
- "rgit-progress",
- "rgit-trace",
- "rgit-version",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-refs"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "flate2",
- "memchr",
- "rgit-bstr",
- "rgit-date",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-remote"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-config",
- "rgit-difftest",
- "rgit-hash",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-repo"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-bstr",
- "rgit-config",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-refs",
- "rgit-trace",
- "rustix",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-rerere"
-version = "0.1.0"
-dependencies = [
- "rgit-diff",
- "rgit-fs",
- "rgit-hash",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-revwalk"
-version = "0.1.0"
-dependencies = [
- "memchr",
- "regex",
- "rgit-bstr",
- "rgit-date",
- "rgit-difftest",
- "rgit-hash",
- "rgit-object",
- "rgit-pack",
- "rgit-refs",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-server"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "regex",
- "rgit-attr",
- "rgit-bstr",
- "rgit-config",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-index",
- "rgit-ingest",
- "rgit-messages",
- "rgit-object",
- "rgit-odb",
- "rgit-pack",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-trace",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-simcheck"
-version = "0.1.0"
-
-[[package]]
-name = "rgit-submodule"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-config",
- "rgit-fs",
- "rgit-object",
- "rgit-pathspec",
-]
-
-[[package]]
-name = "rgit-test-tool"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-bundle",
- "rgit-commitgraph",
- "rgit-config",
- "rgit-date",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-ident",
- "rgit-messages",
- "rgit-object",
- "rgit-odb",
- "rgit-options",
- "rgit-pathspec",
- "rgit-progress",
- "rgit-protocol",
- "rgit-refs",
- "rgit-repo",
- "rgit-submodule",
- "rgit-trace",
- "rgit-version",
- "tempfile",
-]
-
-[[package]]
-name = "rgit-trace"
-version = "0.1.0"
-dependencies = [
- "jiff",
- "libc",
- "rgit-fs",
-]
-
-[[package]]
-name = "rgit-trailer"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "rgit-config",
- "rgit-fs",
-]
-
-[[package]]
-name = "rgit-transport"
-version = "0.1.0"
-dependencies = [
- "bstr",
- "libc",
- "rgit-bstr",
- "rgit-config",
- "rgit-difftest",
- "rgit-fs",
- "rgit-progress",
- "rgit-protocol",
- "rgit-trace",
- "rustix",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-unpack"
-version = "0.1.0"
-dependencies = [
- "rgit-fs",
- "rgit-hash",
- "rgit-index",
- "rgit-object",
- "rgit-odb",
- "rgit-progress",
- "rgit-trace",
- "rgit-worktree",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "rgit-version"
-version = "0.1.0"
-dependencies = [
- "rustix",
-]
-
-[[package]]
-name = "rgit-worktree"
-version = "0.1.0"
-dependencies = [
- "libc",
- "rgit-difftest",
- "rgit-fs",
- "rgit-hash",
- "rgit-index",
- "rgit-pathspec",
- "unicode-normalization",
-]
 
 [[package]]
 name = "ring"

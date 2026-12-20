@@ -1,12 +1,12 @@
-# `rgit.performance`: performance profiles
+# `ferabido.performance`: performance profiles
 
-Issue: [#590](https://github.com/BaamStudios/rgit/issues/590). Overview and
+Issue: [#590](https://github.com/ferabido/ferabido/issues/590). Overview and
 precedence rules: [README.md](README.md).
 
-A profile changes only *how* rgit works: more threads, more memory, less
+A profile changes only *how* ferabido works: more threads, more memory, less
 re-checking of what it reads, fewer flushes to disk. For an intact
 repository it never changes output, exit codes or what is written (the
-conformance suite and `crates/rgit-cli/tests/modes.rs` check that the
+conformance suite and `crates/ferabido-cli/tests/modes.rs` check that the
 output is the same in every profile). There are two exceptions, both
 described below: `fast` and `max` do not notice some damage in a commit
 object that `default` (and git) report, and `max` gives up durability.
@@ -17,13 +17,13 @@ object that `default` (and git) report, and `max` gives up durability.
 | `fast` | More threads where that measurably helps, and commits decoded only as far as a command needs them (`partialCommits`). Same durability as git. |
 | `max` | `fast` plus no `fsync`: **unsafe**. A crash or power loss shortly after a command can lose or damage what it wrote (objects, packs, the index, references), as with `GIT_TEST_FSYNC=0`. Meant for scratch clones, CI checkouts and benchmarks. |
 
-Select it with `rgit config rgit.performance fast`, `rgit -c
-rgit.performance=max ...`, `RGIT_PERFORMANCE=fast` in the environment, or
-`rgit::OpenOptions::performance` in the library.
+Select it with `ferabido config ferabido.performance fast`, `ferabido -c
+ferabido.performance=max ...`, `FERABIDO_PERFORMANCE=fast` in the environment, or
+`ferabido::OpenOptions::performance` in the library.
 
 ## Knobs
 
-Each knob is `rgit.performance.<knob>` and overrides the profile's value. A
+Each knob is `ferabido.performance.<knob>` and overrides the profile's value. A
 git setting for the same thing always wins over the knob.
 
 | Knob | Type | `default` | `fast` | `max` | git setting that wins |
@@ -51,7 +51,7 @@ git stop with an error. Nothing else is skipped: damage in the bytes that
 are decoded is still reported, every command that uses more of the commit
 (`log` with the full message, `-p`, `--grep`, `show`, `cat-file`) reads
 and checks all of it, and `fsck` finds the damage in every profile
-(`crates/rgit-cli/tests/modes.rs` has both cases). The knob is honoured by
+(`crates/ferabido-cli/tests/modes.rs` has both cases). The knob is honoured by
 the command line; the library's walks read whole commits.
 
 `fsync = false` is honoured by the command line (the process skips all

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 #
-# cargo-deny configuration for rgit (issue #83).
+# cargo-deny configuration for ferabido (issue #83).
 # Run locally with: cargo deny check
 #
-# rgit is MIT-licensed and must stay free of copyleft code. The allowlist below
+# ferabido is MIT-licensed and must stay free of copyleft code. The allowlist below
 # may only be extended through a reviewed pull request. The ported git test suite
-# (GPL-2.0) lives in the separate repository rgit-conformance and is not part of
+# (GPL-2.0) lives in the separate repository ferabido-conformance and is not part of
 # this dependency graph.
 
 [graph]
@@ -35,7 +35,7 @@ multiple-versions = "warn"
 # Path dependencies between workspace members carry no version; that is fine.
 wildcards = "warn"
 allow-wildcard-paths = true
-# ADR 0002: rgit implements every subsystem itself. No libgit2, no gitoxide.
+# ADR 0002: ferabido implements every subsystem itself. No libgit2, no gitoxide.
 # cargo-deny has no name globs, so the gix-* crates are listed one by one;
 # scripts/check-banned-deps.sh additionally rejects any `gix-*` name in Cargo.lock.
 deny = [

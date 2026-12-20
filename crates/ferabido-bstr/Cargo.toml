@@ -1,0 +1,12 @@
+[package]
+name = "ferabido-bstr"
+description = "ferabido: byte strings that are not UTF-8 (ref names, arguments), carried losslessly in String"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

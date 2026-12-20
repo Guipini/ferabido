@@ -1,0 +1,25 @@
+[package]
+name = "ferabido-worktree"
+description = "Work tree support for ferabido: ignore rules and stat/racy-git comparison of index entries"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-pathspec = { path = "../ferabido-pathspec" }
+unicode-normalization = "0.1.26"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.186"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

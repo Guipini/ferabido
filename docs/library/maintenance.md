@@ -1,6 +1,6 @@
 # Maintenance: counting, packing, pruning, gc and fsck
 
-This page shows how to keep a repository in shape with the `rgit-lib` facade
+This page shows how to keep a repository in shape with the `ferabido-lib` facade
 (ADR 0005, step 11, #733): count its objects, pack its references and
 objects, drop unreachable objects, write the commit-graph and the
 multi-pack index, run `gc` and the tasks of `git maintenance`, and check
@@ -18,8 +18,8 @@ belong in the object directory are counted as garbage and come back as
 warnings.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let counts = repo.count_objects()?;
     println!(
         "{} loose objects ({} KiB), {} objects in {} packs ({} KiB)",
@@ -49,22 +49,22 @@ older ones, and writes the commit-graph (`gc.writeCommitGraph`). With
 `gc.cruftPacks=false` the unreachable objects stay loose instead. A
 `gc.pid` file keeps two runs apart, also with a `git gc` of another
 process. The steps run in this process; the selections are shared with
-`rgit gc` and its sub-commands (`rgit_porcelain::maintenance::gc`,
-`cruft`, `store::write_cruft_pack`, `rgit_porcelain::worktrees::prune`).
+`ferabido gc` and its sub-commands (`ferabido_porcelain::maintenance::gc`,
+`cruft`, `store::write_cruft_pack`, `ferabido_porcelain::worktrees::prune`).
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
 
     // `git gc --auto`: only when there are many loose objects or packs.
-    let report = repo.gc(&rgit::GcOptions::new().auto(true))?;
+    let report = repo.gc(&ferabido::GcOptions::new().auto(true))?;
     if !report.ran {
         println!("nothing to do");
     }
 
     // `git gc --aggressive --prune=now`.
     let now = std::time::SystemTime::now();
-    let report = repo.gc(&rgit::GcOptions::new().aggressive(true).prune_before(now))?;
+    let report = repo.gc(&ferabido::GcOptions::new().aggressive(true).prune_before(now))?;
     println!(
         "{} packs written, {} objects pruned, commit-graph of {} commits",
         report.repack.packs.len(),
@@ -77,7 +77,7 @@ fn main() -> rgit::Result<()> {
     );
 
     // An automatic run that asks the `pre-auto-gc` hook first.
-    repo.gc(&rgit::GcOptions::new().auto(true).run_hooks(true))?;
+    repo.gc(&ferabido::GcOptions::new().auto(true).run_hooks(true))?;
     Ok(())
 }
 ```
@@ -104,18 +104,18 @@ on a thread of its own, with a handle opened there, and can stop it
 with `GcOptions::cancel`:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let cancel = rgit::Cancel::new();
+fn main() -> ferabido::Result<()> {
+    let cancel = ferabido::Cancel::new();
     let stop = cancel.clone();
-    let worker = std::thread::spawn(move || -> rgit::Result<rgit::GcReport> {
-        let repo = rgit::Repository::open(".")?;
-        repo.gc(&rgit::GcOptions::new().auto(true).cancel(stop))
+    let worker = std::thread::spawn(move || -> ferabido::Result<ferabido::GcReport> {
+        let repo = ferabido::Repository::open(".")?;
+        repo.gc(&ferabido::GcOptions::new().auto(true).cancel(stop))
     });
     // ... the program carries on; on shutdown:
     cancel.cancel();
     match worker.join().expect("gc thread panicked") {
         Ok(report) => println!("gc ran: {}", report.ran),
-        Err(rgit::Error::Cancelled) => println!("gc stopped"),
+        Err(ferabido::Error::Cancelled) => println!("gc stopped"),
         Err(e) => return Err(e),
     }
     Ok(())
@@ -133,9 +133,9 @@ them and the unreachable loose objects into one cruft pack (`--cruft`,
 with a `.mtimes` file), dropping those older than `cruft_expiration`.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    let options = rgit::RepackOptions::new()
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    let options = ferabido::RepackOptions::new()
         .all(true)
         .delete(true)
         .local(true)
@@ -147,11 +147,11 @@ fn main() -> rgit::Result<()> {
 ```
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     // `git repack -d -l --cruft --cruft-expiration=2.weeks.ago`.
     let two_weeks = std::time::Duration::from_secs(14 * 24 * 3600);
-    let options = rgit::RepackOptions::new()
+    let options = ferabido::RepackOptions::new()
         .cruft(true)
         .cruft_expiration(std::time::SystemTime::now() - two_weeks)
         .delete(true)
@@ -182,13 +182,13 @@ More of `git repack`:
 - `run_hooks` runs `gc.recentObjectsHook` for an expiring cruft repack.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     // `git repack --geometric=2 -d --write-midx`.
-    repo.repack(&rgit::RepackOptions::new().geometric(2).delete(true).write_midx(true))?;
+    repo.repack(&ferabido::RepackOptions::new().geometric(2).delete(true).write_midx(true))?;
     // `git repack -a -d --filter=blob:limit=1m --filter-to=/srv/blobs/pack`.
     repo.repack(
-        &rgit::RepackOptions::new()
+        &ferabido::RepackOptions::new()
             .all(true)
             .delete(true)
             .filter("blob:limit=1m")
@@ -198,7 +198,7 @@ fn main() -> rgit::Result<()> {
 }
 ```
 
-Reachability bitmaps are left to the `rgit` command.
+Reachability bitmaps are left to the `ferabido` command.
 
 ## Dropping unreachable objects: prune
 
@@ -208,14 +208,14 @@ indexes and `HEAD` of every work tree count as reaching. `prune_each`
 hands over what goes, before it goes; with `dry_run` nothing is deleted.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let week = std::time::Duration::from_secs(7 * 24 * 3600);
-    let options = rgit::PruneOptions::new()
+    let options = ferabido::PruneOptions::new()
         .expire(std::time::SystemTime::now() - week)
         .dry_run(true);
     repo.prune_each(&options, |pruned| {
-        if let rgit::Pruned::Object(id) = pruned {
+        if let ferabido::Pruned::Object(id) = pruned {
             println!("would remove {id}");
         }
     })?;
@@ -229,15 +229,15 @@ deleting `repack`.
 ## References, commit-graph and multi-pack index
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     // `git pack-refs --all`.
-    repo.pack_refs(&rgit::PackRefsOptions::new().all(true))?;
+    repo.pack_refs(&ferabido::PackRefsOptions::new().all(true))?;
     // `git commit-graph write --reachable --split`.
-    let graph = repo.commit_graph_write(&rgit::CommitGraphOptions::new().split(true))?;
+    let graph = repo.commit_graph_write(&ferabido::CommitGraphOptions::new().split(true))?;
     println!("commit-graph of {} commits", graph.commits);
     // `git multi-pack-index write`.
-    if let Some(checksum) = repo.multi_pack_index_write(&rgit::MultiPackIndexOptions::new())? {
+    if let Some(checksum) = repo.multi_pack_index_write(&ferabido::MultiPackIndexOptions::new())? {
         println!("multi-pack index {checksum}");
     }
     Ok(())
@@ -257,7 +257,7 @@ a strategy, as in git 2.56: `pack-refs`, `reflog-expire`,
 `gc` with the `gc` and `incremental` strategies) and runs those whose
 `maintenance.<task>.auto` threshold is reached (`gc.auto` and
 `gc.autoPackLimit` for `gc`). The selection and the thresholds are the
-code of `rgit maintenance run` (`rgit_porcelain::maintenance::auto`).
+code of `ferabido maintenance run` (`ferabido_porcelain::maintenance::auto`).
 
 With `run_hooks(true)` the `pre-auto-gc` hook is asked first and
 `gc.recentObjectsHook` runs for `gc` and `geometric-repack`; without it,
@@ -267,9 +267,9 @@ is a warning. There is no detached run; run it on a thread of its own
 as shown for `gc`.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    let options = rgit::MaintenanceAutoOptions::new().run_hooks(true);
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    let options = ferabido::MaintenanceAutoOptions::new().run_hooks(true);
     let report = repo.maintenance_run_auto(&options)?;
     for task in &report.ran {
         println!("ran {}", task.name());
@@ -309,13 +309,13 @@ given, in this process:
   `gc.pruneExpire` (two weeks) instead.
 
 The command line and the library share these steps
-(`rgit_porcelain::maintenance::{midx, geometric}`). Scheduling
+(`ferabido_porcelain::maintenance::{midx, geometric}`). Scheduling
 (`maintenance start`, `register`) is the command's business.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    use rgit::MaintenanceTask;
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    use ferabido::MaintenanceTask;
+    let repo = ferabido::Repository::open(".")?;
     repo.maintenance_run(&[
         MaintenanceTask::Prefetch,
         MaintenanceTask::LooseObjects,
@@ -328,7 +328,7 @@ fn main() -> rgit::Result<()> {
 
 ## Checking: fsck
 
-`fsck_each` runs the checker of `rgit fsck` (`rgit_porcelain::fsck`):
+`fsck_each` runs the checker of `ferabido fsck` (`ferabido_porcelain::fsck`):
 it checks the reference files, reads every object once, checks its hash
 and its content (the checks of fsck-msgids, with `fsck.<msg-id>`,
 `fsck.skipList` and `strict`; `.gitmodules` and `.gitattributes` blobs
@@ -340,10 +340,10 @@ repository are findings, not errors; `FsckReport::exit_code` is the exit
 code `git fsck` would end with.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    use rgit::FsckFinding;
-    let repo = rgit::Repository::open(".")?;
-    let report = repo.fsck_each(&rgit::FsckOptions::new().strict(true), |finding| match finding {
+fn main() -> ferabido::Result<()> {
+    use ferabido::FsckFinding;
+    let repo = ferabido::Repository::open(".")?;
+    let report = repo.fsck_each(&ferabido::FsckOptions::new().strict(true), |finding| match finding {
         FsckFinding::Object { id, message_id, detail, .. } => {
             println!("object {id}: {message_id}: {detail}")
         }
@@ -366,29 +366,29 @@ fn main() -> rgit::Result<()> {
 objects to `lost-found` in the git directory), as `git fsck` does.
 
 Not checked by the library: a reftable stack (the command line checks it
-with `rgit refs verify`'s code); `HEAD` of every worktree is checked in
+with `ferabido refs verify`'s code); `HEAD` of every worktree is checked in
 both backends.
 
 ## Progress and cancelling
 
 Options of `repack`, `gc`, `commit_graph_write`, `multi_pack_index_write`
 and `fsck` take `Meters`; hidden meters are the default. Drawing them
-needs a receiver of their text, `rgit::Sink`:
+needs a receiver of their text, `ferabido::Sink`:
 
 ```rust,no_run
 use std::sync::Arc;
 
 struct Stderr;
-impl rgit::Messages for Stderr {
-    fn message(&self, _level: rgit::MessageLevel, text: &str) {
+impl ferabido::Messages for Stderr {
+    fn message(&self, _level: ferabido::MessageLevel, text: &str) {
         eprint!("{text}");
     }
 }
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/git/project.git")?;
-let meters = rgit::Meters::new(rgit::Sink::new(Arc::new(Stderr)), 80);
-repo.gc(&rgit::GcOptions::new().meters(meters))?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/git/project.git")?;
+let meters = ferabido::Meters::new(ferabido::Sink::new(Arc::new(Stderr)), 80);
+repo.gc(&ferabido::GcOptions::new().meters(meters))?;
 # Ok(())
 # }
 ```
@@ -400,16 +400,16 @@ checks it before it starts, `maintenance_run_with` and
 deletes anything before its new pack is complete.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    let cancel = rgit::Cancel::new();
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    let cancel = ferabido::Cancel::new();
     let stopper = cancel.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(60));
         stopper.cancel();
     });
-    match repo.gc(&rgit::GcOptions::new().cancel(cancel)) {
-        Err(rgit::Error::Cancelled) => println!("stopped after a minute"),
+    match repo.gc(&ferabido::GcOptions::new().cancel(cancel)) {
+        Err(ferabido::Error::Cancelled) => println!("stopped after a minute"),
         other => {
             other?;
         }
@@ -418,4 +418,4 @@ fn main() -> rgit::Result<()> {
 }
 ```
 
-[`Cancel`]: https://docs.rs/rgit/latest/rgit/struct.Cancel.html
+[`Cancel`]: https://docs.rs/ferabido/latest/ferabido/struct.Cancel.html

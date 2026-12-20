@@ -1,9 +1,9 @@
 # Commits as text, notes, reflogs, signatures, shortlog
 
-This page shows the parts of the `rgit-lib` facade that turn history into
+This page shows the parts of the `ferabido-lib` facade that turn history into
 text and the data that hangs off commits (ADR 0005, step 6, #728): pretty
 formats, notes, reflogs, signature verification, shortlog groups and
-name-rev names. The command line runs the same code (`rgit_porcelain::
+name-rev names. The command line runs the same code (`ferabido_porcelain::
 {pretty, notes, reflog, signature, shortlog, name_rev}`); only printing,
 paging and colour decisions are its own.
 
@@ -18,14 +18,14 @@ paging and colour decisions are its own.
 for many commits and takes the options of `log`:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let format = repo
         .commit_format("%h %ad %aN%n%(trailers:key=Signed-off-by,valueonly)")?
         .date_format("short")?
         .mailmap(true);
     let mut out = Vec::new();
-    for commit in repo.log(rgit::LogOptions::new().max_count(10))? {
+    for commit in repo.log(ferabido::LogOptions::new().max_count(10))? {
         format.write(&commit?.id, &mut out)?;
     }
     print!("{}", String::from_utf8_lossy(&out));

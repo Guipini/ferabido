@@ -3,18 +3,18 @@
 """Generate the "Compatibility with git" table of README.md.
 
 For every command of git's command list (upstream/git/command-list.txt, the
-reference version) the table shows whether rgit implements it, and how many
-cases of git's own test suite (ported in rgit-conformance) cover it and pass
-in strict mode (everything runs through rgit).
+reference version) the table shows whether ferabido implements it, and how many
+cases of git's own test suite (ported in ferabido-conformance) cover it and pass
+in strict mode (everything runs through ferabido).
 
 Inputs
   * the command list of the reference git (a data file, read as data only);
-  * the rgit binary: its command dispatch is asked, never guessed
-    (`rgit --list-cmds=main`, then `rgit <cmd> -h` for every other command);
+  * the ferabido binary: its command dispatch is asked, never guessed
+    (`ferabido --list-cmds=main`, then `ferabido <cmd> -h` for every other command);
   * the conformance results: by default the results artifact of the newest
     successful Conformance run on main (downloaded with `gh run download`),
     an artifact downloaded beforehand, or a local `results/` directory of
-    rgit-conformance's `./run`.
+    ferabido-conformance's `./run`.
 
 Attribution of test cases to commands (each valid case counts exactly once,
 so the column sums equal the run's totals):
@@ -30,7 +30,7 @@ so the column sums equal the run's totals):
 
 Usage
   scripts/compat-table.py [--update-readme] [--json docs/compat/compat.json]
-                          [--rgit target/debug/rgit] [--run <id>] [results-dir]
+                          [--ferabido target/debug/ferabido] [--run <id>] [results-dir]
 
 The table is refreshed by hand, inside each integration batch (see
 CONTRIBUTING.md, "Compatibility table in the README"); no workflow opens pull
@@ -38,7 +38,7 @@ requests for it. Python 3 standard library only.
 """
 
 EXAMPLES = """\
-examples (run from anywhere; needs a built rgit and upstream/git, see
+examples (run from anywhere; needs a built ferabido and upstream/git, see
 scripts/fetch-upstream.sh; --upstream points to another checkout):
 
   # newest successful Conformance run on main, downloaded with gh
@@ -51,8 +51,8 @@ scripts/fetch-upstream.sh; --upstream points to another checkout):
   gh run download <run-id> -n conformance-results -D /tmp/res
   scripts/compat-table.py --update-readme --run <run-id> /tmp/res
 
-  # local results of rgit-conformance's ./run (commit defaults to HEAD)
-  scripts/compat-table.py --update-readme ../rgit-conformance/results
+  # local results of ferabido-conformance's ./run (commit defaults to HEAD)
+  scripts/compat-table.py --update-readme ../ferabido-conformance/results
 
 --update-readme rewrites the table between the compat-table markers in
 README.md and docs/compat/compat.json in place; commit both.
@@ -70,7 +70,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-REPO = "BaamStudios/rgit"
+REPO = "ferabido/ferabido"
 ISSUES_URL = f"https://github.com/{REPO}/issues"
 START = "<!-- compat-table:start -->"
 END = "<!-- compat-table:end -->"
@@ -92,7 +92,7 @@ CATEGORIES = [
 ]
 DOC_ONLY = {"guide", "userinterfaces", "developerinterfaces"}
 
-# The issue that tracks a command rgit does not have. Everything not listed
+# The issue that tracks a command ferabido does not have. Everything not listed
 # here falls under the scope decision for non-core commands (#186).
 ISSUES = {
     "backfill": 640,
@@ -196,20 +196,20 @@ def isolated_env(tmp):
     return env
 
 
-def probe_rgit(rgit, names):
+def probe_ferabido(ferabido, names):
     """{name: 'native' | 'handoff' | 'missing'} from running the binary."""
     status = {}
     with tempfile.TemporaryDirectory(prefix="compat-table-") as d:
         tmp = Path(d)
         env = isolated_env(tmp)
-        out = subprocess.run([rgit, "--list-cmds=main"], env=env, cwd=tmp,
+        out = subprocess.run([ferabido, "--list-cmds=main"], env=env, cwd=tmp,
                              capture_output=True, text=True, check=True).stdout
         main = set(out.split())
-        # Shell libraries sourced from the exec path, not commands: rgit has
+        # Shell libraries sourced from the exec path, not commands: ferabido has
         # them when it can install them.
         libs = tmp / "shell-libs"
         libs.mkdir()
-        subprocess.run([rgit, f"--install-shell-libs={libs}"], env=env, cwd=tmp,
+        subprocess.run([ferabido, f"--install-shell-libs={libs}"], env=env, cwd=tmp,
                        capture_output=True, check=False)
         for name in names:
             if name in main:
@@ -219,10 +219,10 @@ def probe_rgit(rgit, names):
                 status[name] = "native" if (libs / f"git-{name}").is_file() else "missing"
                 continue
             if name == "scalar":
-                # A program of its own: rgit runs it under the name `scalar`.
+                # A program of its own: ferabido runs it under the name `scalar`.
                 link = tmp / "scalar"
                 if not link.exists():
-                    link.symlink_to(Path(rgit).resolve())
+                    link.symlink_to(Path(ferabido).resolve())
                 p = subprocess.run([str(link), "-h"], env=env, cwd=tmp,
                                    stdin=subprocess.DEVNULL, capture_output=True,
                                    text=True, timeout=60)
@@ -232,18 +232,18 @@ def probe_rgit(rgit, names):
                 continue
             if name in ("gitk", "gitweb"):
                 # Tcl/Tk and Perl programs of the installed git; they run on
-                # top of rgit, which they call as `git`.
+                # top of ferabido, which they call as `git`.
                 status[name] = "handoff"
                 continue
             if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
                 status[name] = "missing"
                 continue
-            p = subprocess.run([rgit, name, "-h"], env=env, cwd=tmp, stdin=subprocess.DEVNULL,
+            p = subprocess.run([ferabido, name, "-h"], env=env, cwd=tmp, stdin=subprocess.DEVNULL,
                                capture_output=True, text=True, timeout=60)
             err = p.stderr
             if "is not a git command" in err:
                 status[name] = "missing"
-            elif "not built into rgit" in err or re.search(r"\binstall\b", err):
+            elif "not built into ferabido" in err or re.search(r"\binstall\b", err):
                 status[name] = "handoff"
             else:
                 status[name] = "native"
@@ -332,7 +332,7 @@ def read_results(root):
     """Per valid case: (script, num, strict_pass, exercised commands).
 
     A case is valid when it passes against the reference git in a script that
-    completed there (the definition of rgit-conformance's STATUS.md).
+    completed there (the definition of ferabido-conformance's STATUS.md).
     """
     cases = []
     scripts = sorted(p.name[:-4] for p in (root / "reference").glob("t[0-9]*.sh.tsv"))
@@ -434,7 +434,7 @@ def build(args):
     upstream = Path(args.upstream)
     cmdlist = read_command_list(upstream / "command-list.txt")
     listed = [n for n, _ in cmdlist]
-    status, main = probe_rgit(args.rgit, listed)
+    status, main = probe_ferabido(args.ferabido, listed)
     extra = sorted(main - set(listed))
     for n in extra:
         status[n] = "native"
@@ -466,7 +466,7 @@ def build(args):
 
     per, exercising, by_script = attribute(cases, names)
 
-    # Upstream scripts per command that rgit-conformance has not imported.
+    # Upstream scripts per command that ferabido-conformance has not imported.
     imported = set(scripts)
     upstream_scripts = sorted(p.name for p in (upstream / "t").glob("t[0-9][0-9][0-9][0-9]-*.sh"))
     not_imported = defaultdict(list)
@@ -482,7 +482,7 @@ def build(args):
         commands.append({
             "name": name,
             "category": cat,
-            "rgit": status[name],
+            "ferabido": status[name],
             "issue": (ISSUES.get(name, SCOPE_ISSUE) if status[name] != "native" else None),
             "valid": e["valid"],
             "strict": e["strict"],
@@ -508,7 +508,7 @@ def build(args):
             "handoff": sum(1 for n, _ in cmdlist if status[n] == "handoff"),
             "missing": sum(1 for n, _ in cmdlist if status[n] == "missing"),
             "full": sum(1 for c in commands if c["category"] != "extra"
-                        and symbol(c["rgit"], c["valid"], c["strict"]) == "✅"),
+                        and symbol(c["ferabido"], c["valid"], c["strict"]) == "✅"),
             "scripts": len(scripts),
             "valid": total_valid,
             "strict": total_strict,
@@ -552,9 +552,9 @@ def render(data, prev=None):
     commit = (src.get("commit") or "unknown")[:12]
     if src["kind"] == "ci":
         based = (f"[Conformance run {src['run']}]({src['url']}) of {date}, "
-                 f"rgit [`{commit}`](https://github.com/{REPO}/commit/{src['commit']})")
+                 f"ferabido [`{commit}`](https://github.com/{REPO}/commit/{src['commit']})")
     else:
-        based = f"local results of {date}, rgit `{commit}`"
+        based = f"local results of {date}, ferabido `{commit}`"
     pct = 100.0 * t["strict"] / t["valid"] if t["valid"] else 0
     missing = f", {t['missing']} are missing" if t["missing"] else ""
     out = []
@@ -570,7 +570,7 @@ def render(data, prev=None):
     if prev:
         pt = prev["totals"]
         out.append("")
-        out.append(f"Since the previous table (rgit `{(prev['source'].get('commit') or '?')[:12]}`): "
+        out.append(f"Since the previous table (ferabido `{(prev['source'].get('commit') or '?')[:12]}`): "
                    f"strict pass {t['strict'] - pt['strict']:+,}, valid cases "
                    f"{t['valid'] - pt['valid']:+,}, native commands {t['native'] - pt['native']:+}.")
     out.append("")
@@ -582,9 +582,9 @@ def render(data, prev=None):
                "*git tests (valid)*: cases of git's test suite that pass against the "
                "reference git and are attributed to the command (by the script name, "
                "otherwise by the most specific command the case calls); each case counts once. "
-               "*strict pass*: cases that pass with every git call running rgit.")
+               "*strict pass*: cases that pass with every git call running ferabido.")
     out.append("")
-    out.append("| git command | rgit | git tests (valid) | strict pass | % |")
+    out.append("| git command | ferabido | git tests (valid) | strict pass | % |")
     out.append("|---|:-:|--:|--:|--:|")
     out.append(f"| **All commands** | {t['native']}/{t['commands']} native | **{t['valid']:,}** "
                f"| **{t['strict']:,}** | **{pct:.1f} %** |")
@@ -597,9 +597,9 @@ def render(data, prev=None):
             continue
         out.append(f"| ***{title}*** | | | | |")
         for c in sorted(rows, key=lambda c: c["name"]):
-            sym = symbol(c["rgit"], c["valid"], c["strict"])
+            sym = symbol(c["ferabido"], c["valid"], c["strict"])
             label = sym
-            if c["rgit"] != "native":
+            if c["ferabido"] != "native":
                 label += f" [#{c['issue']}]({ISSUES_URL}/{c['issue']})"
             prefix = "" if c["name"] in ("gitk", "gitweb", "scalar") else "git "
             valid = c["valid"]
@@ -618,7 +618,7 @@ def render(data, prev=None):
         changes = []
         for c in data["commands"]:
             o = old.get(c["name"])
-            if o and (o["strict"], o["valid"], o["rgit"]) != (c["strict"], c["valid"], c["rgit"]):
+            if o and (o["strict"], o["valid"], o["ferabido"]) != (c["strict"], c["valid"], c["ferabido"]):
                 changes.append(f"`{c['name']}` {o['strict']:,}/{o['valid']:,} → "
                                f"{c['strict']:,}/{c['valid']:,}")
         if changes:
@@ -638,7 +638,7 @@ def signature(data):
         data.get("reference"),
         data.get("totals"),
         data.get("no_command"),
-        [[c["name"], c["category"], c["rgit"], c.get("issue"), c["valid"], c["strict"],
+        [[c["name"], c["category"], c["ferabido"], c.get("issue"), c["valid"], c["strict"],
           len(c.get("scripts_not_imported", []))] for c in data.get("commands", [])],
     ], sort_keys=True)
 
@@ -657,14 +657,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], epilog=EXAMPLES,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", nargs="?", help="results directory: local results/ of "
-                    "rgit-conformance's ./run, or a downloaded conformance-results artifact "
+                    "ferabido-conformance's ./run, or a downloaded conformance-results artifact "
                     "(with --run) (default: download the newest successful main CI run)")
     ap.add_argument("--run", type=int, help="CI run id: downloaded instead of the newest, or, "
                     "with a results directory, the run that directory was downloaded from")
-    ap.add_argument("--rgit", help="rgit binary (default: target/release/rgit, else target/debug/rgit)")
+    ap.add_argument("--ferabido", help="ferabido binary (default: target/release/ferabido, else target/debug/ferabido)")
     ap.add_argument("--upstream", default=str(top / "upstream/git"),
                     help="reference git checkout (for command-list.txt and t/)")
-    ap.add_argument("--commit", help="rgit commit of local results (default: HEAD)")
+    ap.add_argument("--commit", help="ferabido commit of local results (default: HEAD)")
     ap.add_argument("--date", help="date of local results (YYYY-MM-DD)")
     ap.add_argument("--json", default=str(top / "docs/compat/compat.json"),
                     help="raw data: previous version read for deltas, then rewritten")
@@ -675,13 +675,13 @@ def main():
     ap.add_argument("--force", action="store_true",
                     help="with --update-readme: rewrite even when the numbers are unchanged")
     args = ap.parse_args()
-    if not args.rgit:
-        for cand in ("target/release/rgit", "target/debug/rgit"):
+    if not args.ferabido:
+        for cand in ("target/release/ferabido", "target/debug/ferabido"):
             if (top / cand).exists():
-                args.rgit = str(top / cand)
+                args.ferabido = str(top / cand)
                 break
         else:
-            sys.exit("no rgit binary found; build it or pass --rgit")
+            sys.exit("no ferabido binary found; build it or pass --ferabido")
     if args.results and args.run is None:
         if not args.date:
             args.date = datetime.date.today().isoformat()
@@ -709,14 +709,14 @@ def main():
     if not args.no_json:
         if prev:
             data["previous"] = {"source": prev["source"], "totals": prev["totals"],
-                                "commands": [{k: c[k] for k in ("name", "rgit", "valid", "strict")}
+                                "commands": [{k: c[k] for k in ("name", "ferabido", "valid", "strict")}
                                              for c in prev["commands"]]}
         jp.parent.mkdir(parents=True, exist_ok=True)
         jp.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     if args.update_readme:
         update_readme(top / "README.md", table)
     t = data["totals"]
-    print(f"based on {data['source'].get('date')} rgit {data['source'].get('commit')}: "
+    print(f"based on {data['source'].get('date')} ferabido {data['source'].get('commit')}: "
           f"{t['native']}/{t['commands']} native, strict {t['strict']}/{t['valid']}",
           file=sys.stderr)
     if not args.update_readme:

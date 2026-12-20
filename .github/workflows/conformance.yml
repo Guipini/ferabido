@@ -1,5 +1,5 @@
-# Conformance: run the ported git test suite (BaamStudios/rgit-conformance, the
-# commit pinned in conformance.lock) against the reference git and against rgit.
+# Conformance: run the ported git test suite (ferabido/conformance, the
+# commit pinned in conformance.lock) against the reference git and against ferabido.
 # See docs/adr/0001-*.md. Issue #9.
 name: Conformance
 on:
@@ -49,24 +49,24 @@ jobs:
           echo "commit=$commit" >>"$GITHUB_OUTPUT"
           # cached per version and runner image (ImageOS/ImageVersion are runner env vars)
           echo "cache-key=reference-git-$version-norust-$ImageOS-$ImageVersion" >>"$GITHUB_OUTPUT"
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.commit }}
           path: conformance
-      - name: Suite and rgit agree on the reference version
+      - name: Suite and ferabido agree on the reference version
         run: |
           suite=$(tr -d ' \n' <conformance/REFERENCE_VERSION)
           if test "$suite" != "${{ steps.pin.outputs.version }}"; then
-            echo "::error::rgit-conformance is ported from $suite, scripts/fetch-upstream.sh pins ${{ steps.pin.outputs.version }}"
+            echo "::error::ferabido-conformance is ported from $suite, scripts/fetch-upstream.sh pins ${{ steps.pin.outputs.version }}"
             exit 1
           fi
       - name: Restore reference build
         id: cache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-conformance/git-${{ steps.pin.outputs.version }}-norust
+          path: ~/.cache/ferabido-conformance/git-${{ steps.pin.outputs.version }}-norust
           key: ${{ steps.pin.outputs.cache-key }}
       - name: Install build dependencies
         if: steps.cache.outputs.cache-hit != 'true'
@@ -78,11 +78,11 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           GIT_REF=${{ steps.pin.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - name: Reference build is usable
         run: |
-          ~/.cache/rgit-conformance/git-${{ steps.pin.outputs.version }}-norust/git version
-          test -x ~/.cache/rgit-conformance/git-${{ steps.pin.outputs.version }}-norust/t/helper/test-tool
+          ~/.cache/ferabido-conformance/git-${{ steps.pin.outputs.version }}-norust/git version
+          test -x ~/.cache/ferabido-conformance/git-${{ steps.pin.outputs.version }}-norust/t/helper/test-tool
 
   conformance:
     if: (github.event_name != 'workflow_dispatch' || inputs.jobs == '' || contains(format(',{0},', inputs.jobs), ',conformance,'))
@@ -91,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ needs.reference.outputs.repo }}
@@ -104,7 +104,7 @@ jobs:
         id: cache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-conformance/git-${{ needs.reference.outputs.version }}-norust
+          path: ~/.cache/ferabido-conformance/git-${{ needs.reference.outputs.version }}-norust
           key: ${{ steps.key.outputs.cache-key }}
       - name: Build reference git (only if this runner image missed the cache)
         if: steps.cache.outputs.cache-hit != 'true'
@@ -113,11 +113,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gettext libcurl4-openssl-dev libexpat1-dev libpcre2-dev libssl-dev zlib1g-dev
           GIT_REF=${{ needs.reference.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build rgit
-        run: cargo build --locked --bin rgit --bin rgit-test-tool
+      - name: Build ferabido
+        run: cargo build --locked --bin ferabido --bin ferabido-test-tool
       - name: Install Apache for lib-httpd.sh (#87)
         run: |
           sudo apt-get update
@@ -125,12 +125,12 @@ jobs:
           sudo systemctl stop apache2 || :
       # svn, cvs, cvsps, Perforce, perl modules, is_IS locales, ... so that the
       # legacy-command scripts (t91xx-t99xx) run instead of skipping. The
-      # script comes from the pinned rgit-conformance; older pins lack it.
+      # script comes from the pinned ferabido-conformance; older pins lack it.
       - name: Restore legacy tool downloads (Perforce, git-lfs)
         if: hashFiles('conformance/ci/install-legacy-tools.sh') != ''
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-legacy-tools
+          path: ~/.cache/ferabido-legacy-tools
           key: legacy-tools-${{ hashFiles('conformance/ci/install-legacy-tools.sh') }}
       - name: Install legacy-command tools
         if: hashFiles('conformance/ci/install-legacy-tools.sh') != ''
@@ -145,8 +145,8 @@ jobs:
           GIT_TEST_SVNSERVE: "1"
         run: |
           # Lead decision 2026-11-12: only regressions (pass -> fail) fail the build.
-          # STATUS.md/baseline are refreshed in rgit-conformance, not per rgit PR.
-          conformance/run --mode both --rgit target/debug/rgit --check
+          # STATUS.md/baseline are refreshed in ferabido-conformance, not per ferabido PR.
+          conformance/run --mode both --ferabido target/debug/ferabido --check
       - name: Self-test of the regression gate
         run: conformance/selftest/gate.sh
       - name: Summary
@@ -176,7 +176,7 @@ jobs:
   # The whole suite once more with GIT_TEST_DEFAULT_HASH=sha256 (#12): every
   # repository the scripts create is a SHA-256 repository. The regression
   # gate compares with the suite's baseline.sha256.txt; as long as
-  # rgit-conformance has none, `--check` reports that and the job only shows
+  # ferabido-conformance has none, `--check` reports that and the job only shows
   # the results.
   conformance-sha256:
     if: (github.event_name != 'workflow_dispatch' || inputs.jobs == '' || contains(format(',{0},', inputs.jobs), ',conformance-sha256,'))
@@ -185,7 +185,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ needs.reference.outputs.repo }}
@@ -198,7 +198,7 @@ jobs:
         id: cache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-conformance/git-${{ needs.reference.outputs.version }}-norust
+          path: ~/.cache/ferabido-conformance/git-${{ needs.reference.outputs.version }}-norust
           key: ${{ steps.key.outputs.cache-key }}
       - name: Build reference git (only if this runner image missed the cache)
         if: steps.cache.outputs.cache-hit != 'true'
@@ -207,11 +207,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gettext libcurl4-openssl-dev libexpat1-dev libpcre2-dev libssl-dev zlib1g-dev
           GIT_REF=${{ needs.reference.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build rgit
-        run: cargo build --locked --bin rgit --bin rgit-test-tool
+      - name: Build ferabido
+        run: cargo build --locked --bin ferabido --bin ferabido-test-tool
       - name: Install Apache for lib-httpd.sh (#87)
         run: |
           sudo apt-get update
@@ -219,12 +219,12 @@ jobs:
           sudo systemctl stop apache2 || :
       # svn, cvs, cvsps, Perforce, perl modules, is_IS locales, ... so that the
       # legacy-command scripts (t91xx-t99xx) run instead of skipping. The
-      # script comes from the pinned rgit-conformance; older pins lack it.
+      # script comes from the pinned ferabido-conformance; older pins lack it.
       - name: Restore legacy tool downloads (Perforce, git-lfs)
         if: hashFiles('conformance/ci/install-legacy-tools.sh') != ''
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-legacy-tools
+          path: ~/.cache/ferabido-legacy-tools
           key: legacy-tools-${{ hashFiles('conformance/ci/install-legacy-tools.sh') }}
       - name: Install legacy-command tools
         if: hashFiles('conformance/ci/install-legacy-tools.sh') != ''
@@ -235,7 +235,7 @@ jobs:
           GIT_TEST_GIT_DAEMON: "true"
           GIT_TEST_SVNSERVE: "1"
         run: |
-          conformance/run --hash sha256 --mode both --rgit target/debug/rgit --check \
+          conformance/run --hash sha256 --mode both --ferabido target/debug/ferabido --check \
             --status "$RUNNER_TEMP/STATUS.sha256.md"
       - name: Summary
         if: always()
@@ -258,12 +258,12 @@ jobs:
           if-no-files-found: warn
 
   # The suite on macOS and Windows (#684, #183). Per platform a baseline lives
-  # in rgit-conformance: baseline-macos.txt / baseline-windows.txt. As long as
+  # in ferabido-conformance: baseline-macos.txt / baseline-windows.txt. As long as
   # the file does not exist the job only records one (artifact
   # conformance-results-<platform>: baseline-<platform>.txt and
-  # STATUS-<platform>.md, commit them to rgit-conformance); once it exists,
+  # STATUS-<platform>.md, commit them to ferabido-conformance); once it exists,
   # only regressions (pass -> fail) fail the job, as on Linux. See
-  # rgit-conformance README, "Platform baselines".
+  # ferabido-conformance README, "Platform baselines".
   conformance-macos:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(format(',{0},', inputs.jobs), ',conformance-macos,')))
     name: Conformance (macOS, fallback + strict)
@@ -274,12 +274,12 @@ jobs:
     # out of processes on the runner (fork fails after ~1600 scripts).
     continue-on-error: true
     env:
-      RGIT_CONFORMANCE_CACHE: ${{ github.workspace }}/.ref-cache
+      FERABIDO_CONFORMANCE_CACHE: ${{ github.workspace }}/.ref-cache
     steps:
       # Test data is compared byte for byte: no CRLF conversion on checkout.
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ needs.reference.outputs.repo }}
@@ -299,11 +299,11 @@ jobs:
         run: |
           export PATH="$(brew --prefix coreutils)/libexec/gnubin:$PATH"
           GIT_REF=${{ needs.reference.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build rgit
-        run: cargo build --locked --bin rgit --bin rgit-test-tool
+      - name: Build ferabido
+        run: cargo build --locked --bin ferabido --bin ferabido-test-tool
       - name: Run conformance suite (record or gate)
         run: |
           export PATH="$(brew --prefix)/bin:$(brew --prefix coreutils)/libexec/gnubin:$PATH"
@@ -321,11 +321,11 @@ jobs:
           if test -f conformance/baseline-macos.txt; then
             gate="--baseline conformance/baseline-macos.txt --check"
           else
-            echo "::notice::no baseline-macos.txt in rgit-conformance: recording one (artifact), not gating"
+            echo "::notice::no baseline-macos.txt in ferabido-conformance: recording one (artifact), not gating"
             gate="--baseline $RUNNER_TEMP/out/baseline-macos.txt --update-baseline"
           fi
           status=0
-          conformance/run --mode both --rgit target/debug/rgit \
+          conformance/run --mode both --ferabido target/debug/ferabido \
             --status "$RUNNER_TEMP/out/STATUS-macos.md" $gate || status=$?
           # Processes left behind (a leak shows up here).
           ps -axo user=,comm= | awk '$1 == ENVIRON["USER"]' | sort | uniq -c | sort -rn | head -15
@@ -360,7 +360,7 @@ jobs:
   # Windows: the reference is built from the pinned version in the MINGW64
   # environment of MSYS2 (uname -s is MINGW64_NT-*, so the MINGW prerequisite
   # holds and git's Makefile builds the native Windows port, like Git for
-  # Windows); rgit.exe is the MSVC build. The scripts run in that MSYS2 bash.
+  # Windows); ferabido.exe is the MSVC build. The scripts run in that MSYS2 bash.
   conformance-windows:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(format(',{0},', inputs.jobs), ',conformance-windows,')))
     name: Conformance (Windows, fallback + strict)
@@ -371,7 +371,7 @@ jobs:
       - run: git config --global core.autocrlf false
         shell: bash
       - uses: actions/checkout@v4
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ needs.reference.outputs.repo }}
@@ -379,9 +379,9 @@ jobs:
           path: conformance
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build rgit
+      - name: Build ferabido
         shell: bash
-        run: cargo build --locked --bin rgit --bin rgit-test-tool
+        run: cargo build --locked --bin ferabido --bin ferabido-test-tool
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
@@ -395,7 +395,7 @@ jobs:
       - name: Cache location
         shell: msys2 {0}
         run: |
-          echo "RGIT_CONFORMANCE_CACHE=$(cygpath -m "$RUNNER_TEMP")/ref-cache" >>"$GITHUB_ENV"
+          echo "FERABIDO_CONFORMANCE_CACHE=$(cygpath -m "$RUNNER_TEMP")/ref-cache" >>"$GITHUB_ENV"
       - name: Restore reference build
         id: cache
         uses: actions/cache@v4
@@ -407,7 +407,7 @@ jobs:
         shell: msys2 {0}
         run: |
           GIT_REF=${{ needs.reference.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - name: Run conformance suite (record or gate)
         shell: msys2 {0}
         run: |
@@ -415,10 +415,10 @@ jobs:
           if test -f conformance/baseline-windows.txt; then
             gate="--baseline conformance/baseline-windows.txt --check"
           else
-            echo "::notice::no baseline-windows.txt in rgit-conformance: recording one (artifact), not gating"
+            echo "::notice::no baseline-windows.txt in ferabido-conformance: recording one (artifact), not gating"
             gate="--baseline $RUNNER_TEMP/out/baseline-windows.txt --update-baseline"
           fi
-          conformance/run --mode both --rgit "$PWD/target/debug/rgit.exe" \
+          conformance/run --mode both --ferabido "$PWD/target/debug/ferabido.exe" \
             --status "$RUNNER_TEMP/out/STATUS-windows.md" $gate
       - name: Summary
         if: always()
@@ -447,8 +447,8 @@ jobs:
             ${{ runner.temp }}/out/results/**/*.stderr
           if-no-files-found: warn
 
-  # Differential tests (rgit-difftest, #7) against the pinned reference git
-  # (#237). RGIT_REQUIRE_REFERENCE=1 turns a missing reference into a failure
+  # Differential tests (ferabido-difftest, #7) against the pinned reference git
+  # (#237). FERABIDO_REQUIRE_REFERENCE=1 turns a missing reference into a failure
   # instead of a silent skip or a fallback to the runner's git.
   difftest:
     if: (github.event_name != 'workflow_dispatch' || inputs.jobs == '' || contains(format(',{0},', inputs.jobs), ',difftest,'))
@@ -457,7 +457,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check out rgit-conformance
+      - name: Check out ferabido-conformance
         uses: actions/checkout@v4
         with:
           repository: ${{ needs.reference.outputs.repo }}
@@ -470,7 +470,7 @@ jobs:
         id: cache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/rgit-conformance/git-${{ needs.reference.outputs.version }}-norust
+          path: ~/.cache/ferabido-conformance/git-${{ needs.reference.outputs.version }}-norust
           key: ${{ steps.key.outputs.cache-key }}
       - name: Build reference git (only if this runner image missed the cache)
         if: steps.cache.outputs.cache-hit != 'true'
@@ -479,16 +479,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gettext libcurl4-openssl-dev libexpat1-dev libpcre2-dev libssl-dev zlib1g-dev
           GIT_REF=${{ needs.reference.outputs.version }} scripts/fetch-upstream.sh
-          NO_RUST=YesPlease RGIT_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
+          NO_RUST=YesPlease FERABIDO_REFERENCE_SOURCE="$PWD/upstream/git" conformance/run --build-only
       - name: Install the reference exec path and templates
         run: |
           # The build tree's git looks for its programs and templates at its
           # compile-time prefix (<prefix>/libexec/git-core, <prefix>/share/
           # git-core/templates). Without them every init/clone warns, and a
           # reference receive-pack runs `git unpack-objects` through PATH,
-          # where the tests put rgit. bin-wrappers/git is no substitute: it
+          # where the tests put ferabido. bin-wrappers/git is no substitute: it
           # forces GIT_TEMPLATE_DIR and GIT_EXEC_PATH, which tests set.
-          ref=~/.cache/rgit-conformance/git-${{ needs.reference.outputs.version }}-norust
+          ref=~/.cache/ferabido-conformance/git-${{ needs.reference.outputs.version }}-norust
           exec_path=$("$ref/git" --exec-path)
           prefix=$(dirname "$(dirname "$exec_path")")
           mkdir -p "$exec_path" "$prefix/share/git-core/templates"
@@ -502,14 +502,14 @@ jobs:
           cp -R "$ref/templates/blt/." "$prefix/share/git-core/templates/"
           "$ref/git" init -q "$RUNNER_TEMP/probe" 2>"$RUNNER_TEMP/init.err"
           if test -s "$RUNNER_TEMP/init.err"; then cat "$RUNNER_TEMP/init.err"; exit 1; fi
-          echo "RGIT_REFERENCE_GIT=$ref/git" >>"$GITHUB_ENV"
-          echo "RGIT_REFERENCE_TEST_TOOL=$ref/t/helper/test-tool" >>"$GITHUB_ENV"
-          echo "RGIT_REQUIRE_REFERENCE=1" >>"$GITHUB_ENV"
+          echo "FERABIDO_REFERENCE_GIT=$ref/git" >>"$GITHUB_ENV"
+          echo "FERABIDO_REFERENCE_TEST_TOOL=$ref/t/helper/test-tool" >>"$GITHUB_ENV"
+          echo "FERABIDO_REQUIRE_REFERENCE=1" >>"$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Differential tests
         run: |
-          "$RGIT_REFERENCE_GIT" version
-          echo "RGIT_REFERENCE_GIT=$RGIT_REFERENCE_GIT RGIT_REQUIRE_REFERENCE=$RGIT_REQUIRE_REFERENCE"
-          echo "RGIT_REFERENCE_TEST_TOOL=$RGIT_REFERENCE_TEST_TOOL"
+          "$FERABIDO_REFERENCE_GIT" version
+          echo "FERABIDO_REFERENCE_GIT=$FERABIDO_REFERENCE_GIT FERABIDO_REQUIRE_REFERENCE=$FERABIDO_REQUIRE_REFERENCE"
+          echo "FERABIDO_REFERENCE_TEST_TOOL=$FERABIDO_REFERENCE_TEST_TOOL"
           cargo test --all --locked

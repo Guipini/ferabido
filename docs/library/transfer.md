@@ -1,9 +1,9 @@
 # Remotes, fetch, push and clone
 
-The transfer API of the `rgit-lib` facade (ADR 0005, step 10, #732). It runs
-the same code as `rgit fetch`, `rgit push`, `rgit clone` and `rgit remote`
-(`rgit_fetch::fetch`, `rgit_porcelain::push`, `rgit_porcelain::remote`,
-`rgit_porcelain::clone`) and returns what the command line prints as data.
+The transfer API of the `ferabido-lib` facade (ADR 0005, step 10, #732). It runs
+the same code as `ferabido fetch`, `ferabido push`, `ferabido clone` and `ferabido remote`
+(`ferabido_fetch::fetch`, `ferabido_porcelain::push`, `ferabido_porcelain::remote`,
+`ferabido_porcelain::clone`) and returns what the command line prints as data.
 
 Operations of this part of the API read the configuration files again on
 every call, so a remote added through one handle is seen by the next
@@ -12,8 +12,8 @@ every call, so a remote added through one handle is seen by the next
 ## Managing remotes
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 repo.add_remote("upstream", "https://example.com/project.git")?;
 for remote in repo.remotes()? {
     println!("{} {:?} {:?}", remote.name, remote.urls, remote.fetch_refspecs);
@@ -42,8 +42,8 @@ to migrate); another name is `Error::Refused`, and `remove_remote` refuses
 it too, like git.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 if repo.remote("old")?.legacy_file.is_some() {
     repo.rename_remote("old", "old")?;
 }
@@ -55,9 +55,9 @@ assert_eq!(repo.remote("old")?.legacy_file, None);
 ## Fetch
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-let outcome = repo.fetch("origin", rgit::FetchOptions::new().prune(true))?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let outcome = repo.fetch("origin", ferabido::FetchOptions::new().prune(true))?;
 for u in &outcome.updates {
     if u.status.is_error() {
         eprintln!("{:?} was not updated: {:?}", u.local, u.status);
@@ -79,11 +79,11 @@ comes back as a `FetchUpdate` with old and new value and a `FetchStatus`
 ## Push
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 let outcome = repo.push(
     "origin",
-    rgit::PushOptions::new()
+    ferabido::PushOptions::new()
         .refspec("refs/heads/main")
         .force_with_lease("refs/heads/main", None),
 )?;
@@ -109,29 +109,29 @@ that point into the pushed history; `run_hooks(true)` runs the
 `pre-push` hook before anything is sent (a refusal is
 `Error::HookFailed` with the hook's output; its output otherwise goes
 to `take_diagnostics` as `Level::HookOutput`). Both use the code of
-`rgit push` (`rgit_porcelain::push::follow_tags`, `pre_push_input`).
+`ferabido push` (`ferabido_porcelain::push::follow_tags`, `pre_push_input`).
 
 ### Signed pushes, submodules, negotiation
 
 ```rust,no_run
 use std::sync::Arc;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 // The signer gets the push certificate and returns the signature; the
 // library runs no `gpg` itself.
-let signer: rgit::PushSigner = Arc::new(|certificate: &[u8]| {
+let signer: ferabido::PushSigner = Arc::new(|certificate: &[u8]| {
     Ok(format!("-----BEGIN PGP SIGNATURE-----\n{} bytes\n", certificate.len()).into_bytes())
 });
 let outcome = repo.push(
     "origin",
-    rgit::PushOptions::new()
+    ferabido::PushOptions::new()
         .refspec("refs/heads/main")
         .force_with_lease("refs/heads/main", None)
         .force_if_includes(true)
         .sign_if_asked(signer)
         .negotiate(true)
-        .recurse_submodules(rgit::SubmodulePush::Check),
+        .recurse_submodules(ferabido::SubmodulePush::Check),
 )?;
 println!("{} refs", outcome.updates.len());
 # Ok(())
@@ -156,16 +156,16 @@ println!("{} refs", outcome.updates.len());
   submodule's default remote); `Only` pushes the submodules alone.
 
 A remote helper without `connect` (`git-remote-<transport>` speaking
-`push` or `export`) is used like git does it (`rgit_porcelain::push::
-helper`, shared with `rgit push`); `atomic` and `push_option` need the
+`push` or `export`) is used like git does it (`ferabido_porcelain::push::
+helper`, shared with `ferabido push`); `atomic` and `push_option` need the
 helper's support.
 
 ## Listing a remote
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-let options = rgit::LsRemoteOptions::new().branches(true).pattern("main");
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let options = ferabido::LsRemoteOptions::new().branches(true).pattern("main");
 for r in repo.ls_remote("origin", options)? {
     println!("{} {} {:?}", r.id, r.name, r.symref_target);
 }
@@ -176,17 +176,17 @@ for r in repo.ls_remote("origin", options)? {
 `ls_remote` is `git ls-remote --symref`: the references in the server's
 order, the peeled value of an annotated tag in `peeled` (git's
 `<name>^{}` line), unborn references left out. It runs
-`rgit_porcelain::ls_remote::list` like the command (bundles, remote
+`ferabido_porcelain::ls_remote::list` like the command (bundles, remote
 helpers, protocol v0/v1/v2, dumb HTTP).
 
 ## Pull
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-match repo.pull("origin", rgit::PullOptions::new())? {
-    rgit::PullOutcome::Merged(outcome) => println!("merged: {outcome:?}"),
-    rgit::PullOutcome::Rebased(outcome) => println!("rebased: {outcome:?}"),
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+match repo.pull("origin", ferabido::PullOptions::new())? {
+    ferabido::PullOutcome::Merged(outcome) => println!("merged: {outcome:?}"),
+    ferabido::PullOutcome::Rebased(outcome) => println!("rebased: {outcome:?}"),
     _ => {}
 }
 # Ok(())
@@ -204,19 +204,19 @@ marked for merging is `Error::Refused`.
 ```rust,no_run
 use std::sync::Arc;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 // `pull.rebase=interactive`: the caller edits the todo list (here kept
 // as it is) and answers the message requests; no editor is started.
-let options = rgit::PullOptions::new()
-    .rebase_mode(rgit::PullRebase::Interactive)
+let options = ferabido::PullOptions::new()
+    .rebase_mode(ferabido::PullRebase::Interactive)
     .interactive(
-        Arc::new(|todo: rgit::RebaseTodo| Ok(todo)),
-        rgit::RebaseCallbacks::new(),
+        Arc::new(|todo: ferabido::RebaseTodo| Ok(todo)),
+        ferabido::RebaseCallbacks::new(),
     )
     .autostash(true);
 match repo.pull("origin", options)? {
-    rgit::PullOutcome::Started(commit) => println!("new branch at {commit}"),
+    ferabido::PullOutcome::Started(commit) => println!("new branch at {commit}"),
     other => println!("{other:?}"),
 }
 # Ok(())
@@ -241,11 +241,11 @@ match repo.pull("origin", options)? {
 ## Clone
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::clone(
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::clone(
     "https://example.com/project.git",
     "/tmp/project",
-    rgit::CloneOptions::new().branch("main").depth(1),
+    ferabido::CloneOptions::new().branch("main").depth(1),
 )?;
 println!("checked out {:?}", repo.head()?.id());
 # Ok(())
@@ -260,31 +260,31 @@ given, else the one the remote's `HEAD` names, as in git),
 objects afterwards and drop the alternates), `filter(spec)` (a partial
 clone: `blob:none`, `tree:0`, ...; the remote becomes a promisor remote).
 
-The clone runs the steps of `rgit clone` from `rgit_porcelain::clone`:
+The clone runs the steps of `ferabido clone` from `ferabido_porcelain::clone`:
 `ref_prefixes`, `clean_advertised`, `head_target`, `choose_head`,
 `map_initial_refs`, `wants`, `follow_tags`, `packed_refs`,
 `write_alternates`, `dissociate`, then the initial checkout through the
 unpack machinery with the attribute conversions of the cloned tree. The
 refs are written as one `packed-refs` file; the remote's object format
 is taken over. A clone that fails before the checkout removes what it
-created (`rgit_porcelain::clone::Cleanup`, shared with `rgit clone`; an
+created (`ferabido_porcelain::clone::Cleanup`, shared with `ferabido clone`; an
 empty directory that existed stays); a local source is copied with
 hard-linked object files (`LocalCopy`, `no_hardlinks(true)` copies).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
+# fn main() -> ferabido::Result<()> {
 // `git clone --mirror`: a bare repository with every ref of the remote.
-rgit::Repository::clone(
+ferabido::Repository::clone(
     "https://example.com/project.git",
     "/srv/mirror.git",
-    rgit::CloneOptions::new().mirror(true),
+    ferabido::CloneOptions::new().mirror(true),
 )?;
 // One revision, detached; the work tree apart from the repository; a
 // sparse checkout of the top level; submodules too.
-let repo = rgit::Repository::clone(
+let repo = ferabido::Repository::clone(
     "https://example.com/project.git",
     "/tmp/release",
-    rgit::CloneOptions::new()
+    ferabido::CloneOptions::new()
         .revision("refs/tags/v1.0")
         .separate_git_dir("/var/lib/release.git")
         .sparse(true)
@@ -312,12 +312,12 @@ println!("{:?}", repo.head()?.id());
 ## Submodules
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 for s in repo.submodules()? {
     println!("{:?} {} {:?} {:?}", s.state, s.path, s.recorded, s.checked_out);
 }
-repo.submodule_update(rgit::SubmoduleUpdateOptions::new().init(true).depth(1))?;
+repo.submodule_update(ferabido::SubmoduleUpdateOptions::new().init(true).depth(1))?;
 # Ok(())
 # }
 ```
@@ -332,25 +332,25 @@ repository below `.git/modules/<name>`, or with
 `extensions.submodulePathConfig` where `submodule.<name>.gitdir` says,
 assigned like git when missing; connected with a `.git` file and
 `core.worktree`), fetches a missing commit and brings the submodule to
-it by its update mode. The steps are those of `rgit submodule` in
-`rgit_porcelain::submodule` (`gitlinks`, `Gitmodules`, `state`,
+it by its update mode. The steps are those of `ferabido submodule` in
+`ferabido_porcelain::submodule` (`gitlinks`, `Gitmodules`, `state`,
 `init_plan`, `url_base`, `connect`, `relocate_git_dir`).
 
 ```rust,no_run
 use std::sync::Arc;
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
 repo.submodule_update(
-    rgit::SubmoduleUpdateOptions::new()
+    ferabido::SubmoduleUpdateOptions::new()
         .init(true)
         .recursive(true)
         .remote(true)
-        .mode(rgit::SubmoduleUpdateMode::Rebase),
+        .mode(ferabido::SubmoduleUpdateMode::Rebase),
 )?;
 // `submodule.<name>.update=!<command>` runs only through a callback.
-repo.submodule_update(rgit::SubmoduleUpdateOptions::new().command(Arc::new(
-    |dir: &std::path::Path, command: &str, commit: rgit::ObjectId| {
+repo.submodule_update(ferabido::SubmoduleUpdateOptions::new().command(Arc::new(
+    |dir: &std::path::Path, command: &str, commit: ferabido::ObjectId| {
         println!("would run {command} {commit} in {}", dir.display());
         Ok(())
     },
@@ -391,17 +391,17 @@ Every option type has the same transfer settings:
 use std::sync::Arc;
 
 struct Lines;
-impl rgit::Messages for Lines {
-    fn message(&self, _level: rgit::MessageLevel, text: &str) {
+impl ferabido::Messages for Lines {
+    fn message(&self, _level: ferabido::MessageLevel, text: &str) {
         println!("remote: {text}");
     }
 }
 
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/srv/checkout")?;
-let cancel = rgit::Cancel::new();
-let options = rgit::FetchOptions::new()
-    .credentials(rgit::shared_credentials(repo.credential_helpers()))
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/srv/checkout")?;
+let cancel = ferabido::Cancel::new();
+let options = ferabido::FetchOptions::new()
+    .credentials(ferabido::shared_credentials(repo.credential_helpers()))
     .remote_messages(Arc::new(Lines))
     .cancel(cancel.clone());
 repo.fetch("origin", options)?;

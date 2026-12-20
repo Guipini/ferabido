@@ -1,8 +1,8 @@
 # Searching file contents (grep)
 
-This page shows how to search the files of a repository with the `rgit`
+This page shows how to search the files of a repository with the `ferabido`
 facade, like `git grep` (ADR 0005, step 6, #728). The command line runs
-the same search code (`rgit_porcelain::grep`); only the printing is its
+the same search code (`ferabido_porcelain::grep`); only the printing is its
 own.
 
 ## Search the work tree
@@ -14,9 +14,9 @@ their numbers. Files are read and searched one at a time as the iterator
 is advanced; nothing is collected up front.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    for file in repo.grep(rgit::GrepOptions::new().pattern("TODO"))? {
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    for file in repo.grep(ferabido::GrepOptions::new().pattern("TODO"))? {
         let file = file?;
         for line in file.lines() {
             println!("{}:{}:{}", file.path(), line.number(), line.text());
@@ -39,10 +39,10 @@ symbolic links are not searched.
 limits the search to pathspecs, with git's magic:
 
 ```rust,no_run
-use rgit::{GrepOptions, GrepSource};
+use ferabido::{GrepOptions, GrepSource};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let options = GrepOptions::new()
         .pattern("unsafe")
         .source(GrepSource::Tree("v1.0".into()))
@@ -51,7 +51,7 @@ fn main() -> rgit::Result<()> {
     let files: Vec<_> = repo
         .grep(options.files_with_matches(true))?
         .map(|f| f.map(|f| f.path().to_owned()))
-        .collect::<rgit::Result<_>>()?;
+        .collect::<ferabido::Result<_>>()?;
     println!("{files:?}");
     Ok(())
 }
@@ -68,10 +68,10 @@ expressions, and `all_match` asks that every alternative matches
 somewhere in the file:
 
 ```rust,no_run
-use rgit::{GrepOptions, PatternSyntax};
+use ferabido::{GrepOptions, PatternSyntax};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     // git grep -E -e 'fn [a-z_]+' --and --not -e '^\s*//'
     let options = GrepOptions::new()
         .syntax(PatternSyntax::Extended)
@@ -82,7 +82,7 @@ fn main() -> rgit::Result<()> {
     let count: usize = repo
         .grep(options)?
         .map(|f| f.map(|f| f.match_count()))
-        .sum::<rgit::Result<usize>>()?;
+        .sum::<ferabido::Result<usize>>()?;
     println!("{count} lines");
     Ok(())
 }
@@ -109,7 +109,7 @@ says) is handed out with `is_binary()` and no lines, where git prints
 
 ## Cancelling
 
-`cancel` takes a `rgit::Cancel`; the iterator then returns
+`cancel` takes a `ferabido::Cancel`; the iterator then returns
 `Error::Cancelled` before the next file and ends.
 
 ## Caps, a time budget and paging
@@ -124,10 +124,10 @@ the same options. The caps are checked between files: the file at hand is
 searched whole.
 
 ```rust,no_run
-use rgit::{GrepOptions, GrepSource};
+use ferabido::{GrepOptions, GrepSource};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let mut cursor: Option<String> = None;
     loop {
         let mut options = GrepOptions::new()
@@ -161,10 +161,10 @@ an index, as `git grep --no-index` run there; attributes do not apply, and
 `.gitignore` files only with `exclude_standard(true)`:
 
 ```rust,no_run
-use rgit::{GrepOptions, GrepSource};
+use ferabido::{GrepOptions, GrepSource};
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     for file in repo.grep(GrepOptions::new().pattern("TODO").untracked(true))? {
         println!("{}", file?.path());
     }
@@ -186,10 +186,10 @@ Their paths are below the submodule's path. `max_depth(n)` is
 `diff.<driver>.textconv` (`--textconv`):
 
 ```rust,no_run
-use rgit::GrepOptions;
+use ferabido::GrepOptions;
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     // git grep --recurse-submodules --max-depth 1 --textconv -e version -- docs
     let options = GrepOptions::new()
         .pattern("version")
@@ -213,10 +213,10 @@ are recognised by the `funcname`/`xfuncname` of the file's diff driver,
 else by git's default rule:
 
 ```rust,no_run
-use rgit::GrepOptions;
+use ferabido::GrepOptions;
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     for file in repo.grep(GrepOptions::new().pattern("unwrap()").show_function(true))? {
         let file = file?;
         for line in file.lines() {
@@ -235,14 +235,14 @@ for the files found: the given pager or the configured one, with a jump to
 the pattern for `less` and `vi`. The caller runs it:
 
 ```rust,no_run
-use rgit::GrepOptions;
+use ferabido::GrepOptions;
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let files = repo
         .grep(GrepOptions::new().pattern("FIXME").files_with_matches(true))?
         .map(|f| f.map(|f| f.path().to_owned()))
-        .collect::<rgit::Result<Vec<_>>>()?;
+        .collect::<ferabido::Result<Vec<_>>>()?;
     if let Some(mut pager) = repo.grep_open_files(Some("less"), &files, Some("FIXME")) {
         pager.status().expect("less runs");
     }

@@ -1,4 +1,4 @@
-# Version of the conformance suite this rgit revision is tested against.
-# Repository: https://github.com/BaamStudios/rgit-conformance (GPL-2.0, separate work)
-repo = "https://github.com/BaamStudios/rgit-conformance.git"
+# Version of the conformance suite this ferabido revision is tested against.
+# Repository: https://github.com/ferabido/conformance (GPL-2.0, separate work)
+repo = "https://github.com/ferabido/conformance.git"
 commit = "ae1e1d7ce884c1cf1dbbb2787772aa1be83d2508"

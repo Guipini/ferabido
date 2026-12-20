@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ferabido/ferabido/security/advisories/new
+    about: Please report security problems privately (see SECURITY.md), not as an issue.
+  - name: A bug in Git itself
+    url: https://git-scm.com/community
+    about: Ferabido is not Git. Bugs in the official Git belong to the Git project.

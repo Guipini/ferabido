@@ -1,0 +1,28 @@
+[package]
+name = "ferabido-refs"
+description = "ferabido: references (loose refs, packed-refs, symbolic refs, transactions)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crc32fast = "1.5.0"
+# zlib-rs: pure Rust zlib (Zlib license), as in ferabido-odb and ferabido-pack.
+memchr = "2.8"
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-date = { path = "../ferabido-date" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+thiserror = "2"
+
+[dev-dependencies]
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-difftest = { path = "../ferabido-difftest" }
+tempfile = "3"

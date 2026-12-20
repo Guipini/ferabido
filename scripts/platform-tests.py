@@ -13,10 +13,10 @@ the targets that fail with `ci/platform/<platform>.txt`:
 
 Baseline format, one entry per line:
 
-    -p rgit-cli --test add    #679 reason
-    -p rgit-cli               #679 every target of the crate
-    -p rgit-cli --test diff*  #679 every target the pattern matches
-    skip -p rgit-cli --test fetch   #680 hangs
+    -p ferabido --test add    #679 reason
+    -p ferabido               #679 every target of the crate
+    -p ferabido --test diff*  #679 every target the pattern matches
+    skip -p ferabido --test fetch   #680 hangs
 
 A target is named as cargo names it (`-p <crate> --lib`, `--bin <name>`,
 `--test <name>`, `--doc`). `skip` entries are not run at all (for targets

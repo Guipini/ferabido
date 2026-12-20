@@ -1,0 +1,21 @@
+[package]
+name = "ferabido-merge"
+description = "Three-way tree merge for ferabido, with the results of git's ort strategy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-diff = { path = "../ferabido-diff" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-trace = { path = "../ferabido-trace" }
+thiserror = "2.0.18"

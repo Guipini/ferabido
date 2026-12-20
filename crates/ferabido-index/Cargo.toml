@@ -1,0 +1,22 @@
+[package]
+name = "ferabido-index"
+description = "Index (staging area) file format for ferabido"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+memmap2 = "0.9.10"
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-trace = { path = "../ferabido-trace" }
+thiserror = "2.0.18"
+
+[dev-dependencies]
+ferabido-difftest = { path = "../ferabido-difftest" }

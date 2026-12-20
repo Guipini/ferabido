@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Interoperability check with the real git-lfs binary (rgit #112): rgit is
+# Interoperability check with the real git-lfs binary (ferabido #112): ferabido is
 # installed as `git`; a repository with LFS objects is pushed to a local
 # LFS test server, cloned, modified and pushed again, and the file contents,
 # the pointer files in the object database and the server store are checked.
 #
-# Usage: scripts/lfs-interop/run.sh RGIT_BINARY GIT_LFS_BINARY
+# Usage: scripts/lfs-interop/run.sh FERABIDO_BINARY GIT_LFS_BINARY
 set -euo pipefail
 
-rgit=$(readlink -f "$1")
+ferabido=$(readlink -f "$1")
 lfs=$(readlink -f "$2")
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -21,9 +21,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# rgit is `git` for everything below, including the git-lfs binary.
+# ferabido is `git` for everything below, including the git-lfs binary.
 mkdir "$work/bin"
-ln -s "$rgit" "$work/bin/git"
+ln -s "$ferabido" "$work/bin/git"
 ln -s "$lfs" "$work/bin/git-lfs"
 export PATH="$work/bin:$PATH"
 export HOME="$work/home"

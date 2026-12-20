@@ -1,0 +1,39 @@
+[package]
+name = "ferabido-fetch"
+description = "Fetching objects and refs from another repository (git fetch) for ferabido"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+ferabido-bstr = { path = "../ferabido-bstr" }
+ferabido-bundle = { path = "../ferabido-bundle" }
+ferabido-commitgraph = { path = "../ferabido-commitgraph" }
+ferabido-config = { path = "../ferabido-config" }
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-http = { path = "../ferabido-http" }
+ferabido-ident = { path = "../ferabido-ident" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pack = { path = "../ferabido-pack" }
+ferabido-progress = { path = "../ferabido-progress" }
+ferabido-protocol = { path = "../ferabido-protocol" }
+ferabido-refs = { path = "../ferabido-refs" }
+ferabido-remote = { path = "../ferabido-remote" }
+ferabido-repo = { path = "../ferabido-repo" }
+ferabido-submodule = { path = "../ferabido-submodule" }
+ferabido-trace = { path = "../ferabido-trace" }
+ferabido-transport = { path = "../ferabido-transport" }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

@@ -5,16 +5,16 @@ does and returns the changed paths as data. The hunks of a path are
 computed when they are asked for, and `Diff::write_patch` writes exactly
 what `git diff` prints (coloured on request). ADR 0005, step 5 (#727).
 
-The machinery is the command line's: `rgit diff`, `diff-files`,
+The machinery is the command line's: `ferabido diff`, `diff-files`,
 `diff-index` and `diff-tree` collect the changed paths with
-`rgit_porcelain::diff::collect`, detect renames through
-`rgit_porcelain::diff::core` and write patches with `rgit_diff`, and so
+`ferabido_porcelain::diff::collect`, detect renames through
+`ferabido_porcelain::diff::core` and write patches with `ferabido_diff`, and so
 does the library.
 
 
 ## Diff of two buffers
 
-`rgit::diff_text(old, new, &TextDiffOptions::new())` is the line diff of
+`ferabido::diff_text(old, new, &TextDiffOptions::new())` is the line diff of
 two byte strings, without a repository: the hunks as `git diff` prints
 them (`TextDiff::as_bytes`), as unified text with `---`/`+++` lines
 (`TextDiff::unified`), or as data (`TextDiff::hunks`, the same `Hunk` and
@@ -39,10 +39,10 @@ A tree may be given as a tree, a commit or a tag of either; use
 ## Entries
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{DiffOptions, DiffStatus};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{DiffOptions, DiffStatus};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let head = repo.rev_parse("HEAD")?;
 let diff = repo.diff(DiffOptions::tree_to_index(head))?;
 for entry in diff.entries() {
@@ -70,10 +70,10 @@ diff (every changed work tree file is), as `git diff` shows it on the
 ## Hunks, lazily
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{DiffOptions, LineOrigin};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{DiffOptions, LineOrigin};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let diff = repo.diff(DiffOptions::index_to_work_tree().context_lines(1))?;
 for entry in diff.entries() {
     // The contents are read and diffed here, one entry at a time.
@@ -112,11 +112,11 @@ hunks and lines borrow from it.
 ## The whole patch
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let a = repo.rev_parse("HEAD~1")?;
 let b = repo.rev_parse("HEAD")?;
-let diff = repo.diff(rgit::DiffOptions::tree_to_tree(Some(a), Some(b)))?;
+let diff = repo.diff(ferabido::DiffOptions::tree_to_tree(Some(a), Some(b)))?;
 diff.write_patch(&mut std::io::stdout().lock())?;
 # Ok(())
 # }
@@ -129,9 +129,9 @@ were read while building the diff).
 ## Statistics
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let diff = repo.diff(rgit::DiffOptions::index_to_work_tree())?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let diff = repo.diff(ferabido::DiffOptions::index_to_work_tree())?;
 for entry in diff.entries() {
     if let Some(s) = diff.file_stats(entry)? {
         if s.binary {
@@ -153,14 +153,14 @@ println!("{}", diff.stats()?);
 ## The other formats
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
 let a = repo.rev_parse("HEAD~1")?;
 let b = repo.rev_parse("HEAD")?;
-let diff = repo.diff(rgit::DiffOptions::tree_to_tree(Some(a), Some(b)))?;
+let diff = repo.diff(ferabido::DiffOptions::tree_to_tree(Some(a), Some(b)))?;
 let mut out = std::io::stdout().lock();
 // git diff --stat=100
-diff.write_stat(&mut out, &rgit::StatOptions { width: 100, ..Default::default() })?;
+diff.write_stat(&mut out, &ferabido::StatOptions { width: 100, ..Default::default() })?;
 diff.write_summary(&mut out)?; // --summary
 diff.write_numstat(&mut out)?; // --numstat
 diff.write_name_only(&mut out)?; // --name-only
@@ -171,7 +171,7 @@ diff.write_raw(&mut out)?; // --raw
 ```
 
 Each writer prints what `git diff` prints with that option, byte for
-byte (the command line uses the same code in `rgit_porcelain::diff`).
+byte (the command line uses the same code in `ferabido_porcelain::diff`).
 `StatOptions` has git's `--stat` layout parameters; the width defaults to
 80 (git takes the terminal's), the name and graph widths to
 `diff.statNameWidth` / `diff.statGraphWidth`. `nul_terminated(true)` is
@@ -185,15 +185,15 @@ directory. `DirstatOptions` takes git's parameters, either from
 `compact_summary` for `--stat --compact-summary`:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let diff = repo.diff(rgit::DiffOptions::index_to_work_tree())?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let diff = repo.diff(ferabido::DiffOptions::index_to_work_tree())?;
 let mut out = std::io::stdout().lock();
 // git diff --dirstat=lines,cumulative,10
-let dirstat = rgit::DirstatOptions::from_config(&repo)?.parse("lines,cumulative,10")?;
+let dirstat = ferabido::DirstatOptions::from_config(&repo)?.parse("lines,cumulative,10")?;
 diff.write_dirstat(&mut out, &dirstat)?;
 // git diff --stat --compact-summary
-let stat = rgit::StatOptions { compact_summary: true, ..Default::default() };
+let stat = ferabido::StatOptions { compact_summary: true, ..Default::default() };
 diff.write_stat(&mut out, &stat)?;
 # Ok(())
 # }
@@ -210,12 +210,12 @@ terminal) is the caller's decision. The combined diffs of conflicts are
 coloured as git colours them: whole lines, without whitespace errors.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
+# fn main() -> ferabido::Result<()> {
 use std::io::IsTerminal;
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let tty = std::io::stdout().is_terminal();
-let diff = repo.diff(rgit::DiffOptions::index_to_work_tree().color(tty))?;
+let diff = repo.diff(ferabido::DiffOptions::index_to_work_tree().color(tty))?;
 diff.write_patch(&mut std::io::stdout().lock())?;
 # Ok(())
 # }
@@ -237,10 +237,10 @@ mode `Error::InvalidArgument`. With moved lines `write_patch` writes
 everything at the end, once all patches are known.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{ColorMoved, ColorMovedWs, DiffOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{ColorMoved, ColorMovedWs, DiffOptions};
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let options = DiffOptions::tree_to_index(repo.rev_parse("HEAD")?)
     .color(true)
     .color_moved(ColorMoved::DimmedZebra)
@@ -254,13 +254,13 @@ repo.diff(options)?.write_patch(&mut std::io::stdout().lock())?;
 
 The pickaxe, `--diff-filter`, break detection, `--relative`, `-R` and the
 order file run as in `git diff` (the command line's
-`rgit_porcelain::diff::core::transform` and `diff::order`):
+`ferabido_porcelain::diff::core::transform` and `diff::order`):
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::DiffOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::DiffOptions;
 
-let repo = rgit::Repository::open(".")?;
+let repo = ferabido::Repository::open(".")?;
 let a = repo.rev_parse("HEAD~5")?;
 let b = repo.rev_parse("HEAD")?;
 let range = || DiffOptions::tree_to_tree(Some(a), Some(b));
@@ -319,9 +319,9 @@ program runs with the handle's environment (`OpenOptions::environment`).
 It is off by default: the library starts no programs unless asked.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open(".")?;
-let options = rgit::DiffOptions::index_to_work_tree().external_diff(true);
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open(".")?;
+let options = ferabido::DiffOptions::index_to_work_tree().external_diff(true);
 let mut out = Vec::new();
 repo.diff(options)?.write_patch(&mut out)?;
 # Ok(())

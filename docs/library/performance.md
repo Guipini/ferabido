@@ -1,10 +1,10 @@
 # Performance of the library layer
 
-rgit is to be faster than git and to use less memory (milestone M8). The
+ferabido is to be faster than git and to use less memory (milestone M8). The
 library must not get in the way of that: a program that calls
-`rgit::Repository::log` must get the same speed as `rgit log`, and moving
-code from `rgit-cli` into `rgit-porcelain` must not make the command line
-slower. This page states the rules for code in `rgit`, `rgit-porcelain` and
+`ferabido::Repository::log` must get the same speed as `ferabido log`, and moving
+code from `ferabido-cli` into `ferabido-porcelain` must not make the command line
+slower. This page states the rules for code in `ferabido`, `ferabido-porcelain` and
 the plumbing crates they call, and how they relate to the M8 work.
 
 ## Rules
@@ -119,7 +119,7 @@ suite measures. What is still the facade's own and not tuned:
 - **The untracked walk of `status`** is the facade's own; the command line
   also uses the untracked cache.
 
-These are listed so that nobody measures the facade against `rgit` and
+These are listed so that nobody measures the facade against `ferabido` and
 draws conclusions about the design; they are not design decisions.
 
 ## Resident memory of the pack commands (#654)
@@ -127,7 +127,7 @@ draws conclusions about the design; they are not design decisions.
 Owner decision of 2026-12-10: the commands that read through whole packs
 (`cat-file`, `fsck`, `index-pack`, `pack-objects`, `repack`,
 `verify-pack`, and `cherry-pick`, `revert`, `rebase`, `merge` and `am`;
-`PACK_COMMANDS` in `crates/rgit-cli/src/main.rs`) never use
+`PACK_COMMANDS` in `crates/ferabido-cli/src/main.rs`) never use
 more resident memory than git, with and without `core.packedGitLimit` /
 `core.packedGitWindowSize`. Two measures, which partly reverse the #952
 choice of transparent huge pages for the commands that walk history:
@@ -142,7 +142,7 @@ choice of transparent huge pages for the commands that walk history:
   runs and costs a few per cent of one core.
 
 Where `core.packedGitLimit` is set, the pages of the packs are given back
-too (`rgit-pack`, `mmap.rs`): the windows read last are kept, up to three
+too (`ferabido-pack`, `mmap.rs`): the windows read last are kept, up to three
 quarters of limit / window size, the pages of the others are dropped.
 
 `rev-list` keeps huge pages: on linux.git its peak is already below git's

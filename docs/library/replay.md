@@ -11,11 +11,11 @@ They are `Send`, hold no global state and are usable from `spawn_blocking`.
 ## One commit: `cherry_pick_tree`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("project.git")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("project.git")?;
 let commit = repo.rev_parse("topic")?;
 let onto = repo.rev_parse("release")?;
-let picked = repo.cherry_pick_tree(&commit, &onto, &rgit::PickTreeOptions::new())?;
+let picked = repo.cherry_pick_tree(&commit, &onto, &ferabido::PickTreeOptions::new())?;
 if picked.is_clean() {
     println!("new tree {}", picked.tree);
 } else {
@@ -44,16 +44,16 @@ abbreviation is the shortest unique one, at least 7 digits.
 ## Several commits: `replay`
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("project.git")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("project.git")?;
 let onto = repo.rev_parse("main")?;
 let commits: Vec<_> = repo
-    .log(rgit::LogOptions::new().rev("main..topic").reverse(true).first_parent(true))?
+    .log(ferabido::LogOptions::new().rev("main..topic").reverse(true).first_parent(true))?
     .map(|c| c.map(|c| c.id))
-    .collect::<rgit::Result<_>>()?;
-let committer = rgit::Signature::new("Rebase Bot", "bot@example.com")
-    .with_time(rgit::Time { seconds: 1_800_000_000, offset_minutes: 0 });
-let outcome = repo.replay(&commits, &onto, &rgit::ReplayOptions::new(committer))?;
+    .collect::<ferabido::Result<_>>()?;
+let committer = ferabido::Signature::new("Rebase Bot", "bot@example.com")
+    .with_time(ferabido::Time { seconds: 1_800_000_000, offset_minutes: 0 });
+let outcome = repo.replay(&commits, &onto, &ferabido::ReplayOptions::new(committer))?;
 match outcome.conflict {
     None => println!("new tip {}", outcome.tip), // move the branch there yourself
     Some(c) => println!("stopped at {}: {} conflicts", c.commit, c.conflicts.len()),

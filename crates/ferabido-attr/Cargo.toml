@@ -1,0 +1,23 @@
+[package]
+name = "ferabido-attr"
+description = "Git attributes for ferabido: .gitattributes parsing, macros, sources and precedence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ferabido-fs = { path = "../ferabido-fs" }
+ferabido-hash = { path = "../ferabido-hash" }
+ferabido-index = { path = "../ferabido-index" }
+ferabido-object = { path = "../ferabido-object" }
+ferabido-odb = { path = "../ferabido-odb" }
+ferabido-pathspec = { path = "../ferabido-pathspec" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.186"

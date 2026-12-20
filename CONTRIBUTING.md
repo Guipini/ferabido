@@ -1,6 +1,6 @@
-# Contributing to rgit
+# Contributing to ferabido
 
-rgit is an unofficial clean-room reimplementation of git in Rust, licensed under
+ferabido is an unofficial clean-room reimplementation of git in Rust, licensed under
 MIT. These rules apply to every contribution, from humans and from AI agents.
 They keep the provenance of the code explicit and the repository free of
 GPL-derived material.
@@ -27,8 +27,8 @@ The full policy is [CLEANROOM.md](CLEANROOM.md). The short version:
 
 | Work | Reads | Writes to | License |
 |---|---|---|---|
-| **Implementation** (rgit itself) | Documentation, `git` binary behaviour, the ported conformance tests | this repository (`crates/`, `docs/`, `scripts/`) | MIT |
-| **Test porting** | `upstream/git/t/*.sh`, `t/lib-*.sh`, `t/test-lib*.sh`, `t/unit-tests/*` | [rgit-conformance](https://github.com/BaamStudios/rgit-conformance) only | GPL-2.0 |
+| **Implementation** (ferabido itself) | Documentation, `git` binary behaviour, the ported conformance tests | this repository (`crates/`, `docs/`, `scripts/`) | MIT |
+| **Test porting** | `upstream/git/t/*.sh`, `t/lib-*.sh`, `t/test-lib*.sh`, `t/unit-tests/*` | [ferabido-conformance](https://github.com/ferabido/conformance) only | GPL-2.0 |
 
 A pull request does one kind of work, never both. Implementation work may run
 and read the ported tests, but not git's C sources or C unit tests.
@@ -81,7 +81,7 @@ Put dependency versions in your crate's own `Cargo.toml`, not in
 
 ```sh
 cargo build --release
-./target/release/rgit --version
+./target/release/ferabido --version
 scripts/fetch-upstream.sh          # reference git into upstream/git (not committed)
 ```
 
@@ -103,15 +103,15 @@ scripts/check-lib-purity.py    # library crates: docs/library/purity.md
 
 - **Unit tests** live in each crate and run with `cargo test --all`. Test data
   in this repository must be written by us, never copied from git's tests.
-- **Differential tests** run the same operation with `git` and `rgit` and compare
+- **Differential tests** run the same operation with `git` and `ferabido` and compare
   repository state and output. They belong to the crate (or CLI) they exercise.
 - **Conformance tests** are git's own test suite, ported into the separate
-  repository [rgit-conformance](https://github.com/BaamStudios/rgit-conformance)
+  repository [ferabido-conformance](https://github.com/ferabido/conformance)
   (GPL-2.0). This repository pins the expected revision in
   [`conformance.lock`](conformance.lock). Each script runs first against the
-  reference `git`, then against `rgit` installed as `git`; see
+  reference `git`, then against `ferabido` installed as `git`; see
   [ADR 0001](docs/adr/0001-conformance-strategy.md) and the README of
-  rgit-conformance for how to run them.
+  ferabido-conformance for how to run them.
 
 ### Compatibility table in the README
 
@@ -121,18 +121,18 @@ not edit it by hand.
 **Refresh.** No workflow touches the table. The maintainer regenerates it
 locally and commits it inside each integration batch (branch
 `integration/<date><letter>`), so README.md always matches `main`. Needs `gh`,
-a built `rgit` and `upstream/git` (`scripts/fetch-upstream.sh`):
+a built `ferabido` and `upstream/git` (`scripts/fetch-upstream.sh`):
 
 ```sh
-cargo build --bin rgit
+cargo build --bin ferabido
 # newest successful Conformance run on main (downloads its artifact):
 scripts/compat-table.py --update-readme
 # or a given run, downloaded by the script or beforehand:
 scripts/compat-table.py --update-readme --run <run-id>
 gh run download <run-id> -n conformance-results -D /tmp/res
 scripts/compat-table.py --update-readme --run <run-id> /tmp/res
-# or local results of rgit-conformance's ./run (commit defaults to HEAD):
-scripts/compat-table.py --update-readme ../rgit-conformance/results
+# or local results of ferabido-conformance's ./run (commit defaults to HEAD):
+scripts/compat-table.py --update-readme ../ferabido-conformance/results
 git add README.md docs/compat/compat.json
 ```
 

@@ -23,9 +23,9 @@ The library honours both; nothing has to be switched on.
 | every index write | a sparse index is written sparse again, as git would (new directories outside the cone collapsed, directories listed file by file kept so) |
 
 ```rust,no_run
-use rgit::{AddOptions, OpenOptions, SwitchOptions};
+use ferabido::{AddOptions, OpenOptions, SwitchOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = OpenOptions::new().discover(".")?;
     let done = repo.add(["."], AddOptions::new())?;
     for path in &done.outside_sparse {
@@ -50,9 +50,9 @@ removed; its exit code is 1. `RemoveOptions::sparse(true)` (`--sparse`)
 removes them too, `ignore_unmatch(true)` keeps quiet about them.
 
 ```rust,no_run
-use rgit::{Error, OpenOptions, RemoveOptions};
+use ferabido::{Error, OpenOptions, RemoveOptions};
 
-fn main() -> rgit::Result<()> {
+fn main() -> ferabido::Result<()> {
     let repo = OpenOptions::new().discover(".")?;
     match repo.remove(["docs/", "src/old.rs"], RemoveOptions::new().recursive(true)) {
         Ok(removed) => println!("{} removed", removed.len()),
@@ -65,10 +65,10 @@ fn main() -> rgit::Result<()> {
 }
 ```
 
-## The building blocks (`rgit_porcelain::sparse`)
+## The building blocks (`ferabido_porcelain::sparse`)
 
 The command line and the facade share the code in
-`rgit_porcelain::sparse`. Everything is a value of one operation; nothing
+`ferabido_porcelain::sparse`. Everything is a value of one operation; nothing
 is kept per process:
 
 - `load`, `clear_present`, `Outside`: the patterns, the skip-worktree
@@ -88,23 +88,23 @@ is kept per process:
   index file, what changed besides the entries).
 
 ```rust,no_run
-use rgit_porcelain::sparse::{IndexIo, SparseIndex, SparseSettings, tree_reader};
+use ferabido_porcelain::sparse::{IndexIo, SparseIndex, SparseSettings, tree_reader};
 
-fn stage(repo: &rgit_porcelain::Repo) -> Result<(), Box<dyn std::error::Error>> {
-    let env = rgit_config::SystemEnv::default();
+fn stage(repo: &ferabido_porcelain::Repo) -> Result<(), Box<dyn std::error::Error>> {
+    let env = ferabido_config::SystemEnv::default();
     let mut sparse = SparseIndex::new(SparseSettings::of(repo, &env), repo.odb.clone());
     let path = repo.setup.cwd.join(repo.index_path());
     let reader = tree_reader(&repo.odb);
     let mut index = IndexIo::new()
         .tree_reader(&reader)
-        .read(&path, repo.hash, &rgit_index::ReadOptions::default(), None)?;
+        .read(&path, repo.hash, &ferabido_index::ReadOptions::default(), None)?;
     sparse.after_read(&mut index);
     // ... change `index` ...
     IndexIo::new().sparse(&sparse).write(
         &index,
         &path,
-        &rgit_fs::LockOptions::outside_repository(),
-        &rgit_index::WriteOptions::default(),
+        &ferabido_fs::LockOptions::outside_repository(),
+        &ferabido_index::WriteOptions::default(),
     )?;
     Ok(())
 }
@@ -133,11 +133,11 @@ methods of `Repository`:
 | `git sparse-checkout list` | `sparse_checkout_list()` → `SparsePatterns` |
 
 ```rust,no_run
-use rgit::{SparseCheckoutOptions, SparsePatterns};
+use ferabido::{SparseCheckoutOptions, SparsePatterns};
 
-# fn main() -> rgit::Result<()> {
+# fn main() -> ferabido::Result<()> {
 // Cone mode: only `src/` and `docs/` (and the files at the top).
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.sparse_checkout_set(["src", "docs"], SparseCheckoutOptions::new().sparse_index(true))?;
 for d in repo.take_diagnostics() {
     // Files left behind because of local changes, directories outside
@@ -147,10 +147,10 @@ for d in repo.take_diagnostics() {
 
 // A handle keeps the configuration it was opened with: open the
 // repository again to work with the new settings.
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.sparse_checkout_add(["tests"], SparseCheckoutOptions::new())?;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 if let SparsePatterns::Cone(dirs) = repo.sparse_checkout_list()? {
     assert!(dirs.iter().any(|d| d == "tests"));
 }
@@ -191,5 +191,5 @@ directory that is a file in the index).
 | Bare repository | `BareRepository` |
 
 The building blocks (the new pattern file, the listing, the settings, the
-cone-mode cleanup) are `rgit_porcelain::sparse_checkout`, which
-`rgit sparse-checkout` uses too.
+cone-mode cleanup) are `ferabido_porcelain::sparse_checkout`, which
+`ferabido sparse-checkout` uses too.

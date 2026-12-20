@@ -9,9 +9,9 @@ signs, so a server can verify with its own key store instead of running
 ```rust
 if let Some(signed) = repo.commit_signature(&id)? {
     match signed.format() {
-        rgit::SignatureFormat::OpenPgp => { /* verify with an OpenPGP library */ }
-        rgit::SignatureFormat::Ssh => { /* SSHSIG: namespace "git" */ }
-        rgit::SignatureFormat::X509 => { /* CMS detached signature */ }
+        ferabido::SignatureFormat::OpenPgp => { /* verify with an OpenPGP library */ }
+        ferabido::SignatureFormat::Ssh => { /* SSHSIG: namespace "git" */ }
+        ferabido::SignatureFormat::X509 => { /* CMS detached signature */ }
         _ => { /* unknown armor */ }
     }
     let (signature, payload) = signed.into_parts();

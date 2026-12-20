@@ -28,7 +28,7 @@ docs/library/purity.md.
 Allowlist format, one occurrence per line (a file with three allowed
 `eprintln!` lists the line three times):
 
-    crates/rgit-odb/src/lib.rs:std::env::var  #724 GIT_OBJECT_DIRECTORY
+    crates/ferabido-odb/src/lib.rs:std::env::var  #724 GIT_OBJECT_DIRECTORY
 
 Every entry needs an issue reference (`#<number>`) after the pattern.
 
@@ -52,7 +52,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWLIST = os.path.join("ci", "lib-purity-allow.txt")
 
 # Crates that are programs or test tools, not library code.
-EXCLUDED_CRATES = {"rgit-cli", "rgit-difftest", "rgit-simcheck", "rgit-test-tool"}
+EXCLUDED_CRATES = {"ferabido-cli", "ferabido-difftest", "ferabido-simcheck", "ferabido-test-tool"}
 
 # Rule name -> what it stands for (used for reasons and the --list output).
 RULES = {
@@ -71,12 +71,12 @@ RULES = {
 # paths, and cannot be allowed. (`upload_pack/pack.rs` keeps the optional
 # `pack-objects` child of git's process model and is not in the list.)
 SPAWN_FREE = (
-    "crates/rgit-ingest/src/",
-    "crates/rgit-server/src/pack_gen/",
-    "crates/rgit-server/src/receive_pack/library.rs",
-    "crates/rgit-server/src/receive_pack/ingest.rs",
-    "crates/rgit-server/src/receive_pack/refs.rs",
-    "crates/rgit-lib/src/serve.rs",
+    "crates/ferabido-ingest/src/",
+    "crates/ferabido-server/src/pack_gen/",
+    "crates/ferabido-server/src/receive_pack/library.rs",
+    "crates/ferabido-server/src/receive_pack/ingest.rs",
+    "crates/ferabido-server/src/receive_pack/refs.rs",
+    "crates/ferabido-lib/src/serve.rs",
 )
 
 PRINT_MACROS = {"print", "println", "eprint", "eprintln", "dbg"}
@@ -412,8 +412,8 @@ def scan_file(path, src):
             rule = STD_PATHS.get(key)
             if rule is None and (
                 key.startswith(("std::process::Command", "std::process::Child"))
-                or key.startswith("rgit_fs::spawn::")
-                or key.startswith("rgit_hook::")
+                or key.startswith("ferabido_fs::spawn::")
+                or key.startswith("ferabido_hook::")
             ):
                 rule = "spawn"
             if rule:

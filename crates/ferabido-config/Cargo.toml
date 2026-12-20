@@ -1,0 +1,21 @@
+[package]
+name = "ferabido-config"
+description = "ferabido: git configuration files, typed values, scopes and includes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bstr = { version = "1.13", default-features = false, features = ["std"] }
+thiserror = "2"
+ferabido-bstr = { path = "../ferabido-bstr" }
+regex = { version = "1.13", default-features = false, features = ["std", "perf"] }
+ferabido-fs = { path = "../ferabido-fs" }
+
+[dev-dependencies]

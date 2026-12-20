@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 #
-# Minimal Git LFS server for the interoperability check (rgit #112): the
+# Minimal Git LFS server for the interoperability check (ferabido #112): the
 # batch API (basic transfer), object upload/download and verify, storing the
 # objects in a directory. No authentication; listens on 127.0.0.1 only.
 #

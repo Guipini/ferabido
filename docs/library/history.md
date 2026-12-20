@@ -1,7 +1,7 @@
 # History: path limiting, filters, merge bases, describe, blame
 
 This page shows how to ask the history questions beyond a plain log with
-the `rgit-lib` facade (ADR 0005, step 6, #728). The plain walk is in
+the `ferabido-lib` facade (ADR 0005, step 6, #728). The plain walk is in
 [Getting started](getting-started.md). Every call takes `&self`, so one
 `Repository` can serve several threads.
 
@@ -13,9 +13,9 @@ tree. git's magic works too, for example `:(glob)src/**/*.rs`. Several
 calls add alternatives.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    let options = rgit::LogOptions::new().path("src/lib.rs").path("Cargo.toml");
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    let options = ferabido::LogOptions::new().path("src/lib.rs").path("Cargo.toml");
     for commit in repo.log(options)? {
         let commit = commit?;
         println!("{:.7} {}", commit.id, commit.summary());
@@ -45,12 +45,12 @@ unchanged from is followed.
 ```rust,no_run
 use std::time::Duration;
 
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let head = repo.rev_parse("HEAD")?;
 
     // "" or "/" is the root; the directory is looked up at `head`.
-    let options = rgit::LastCommitOptions::new().time_budget(Duration::from_secs(2));
+    let options = ferabido::LastCommitOptions::new().time_budget(Duration::from_secs(2));
     let last = repo.last_commits(&head, "src", options)?;
     for entry in &last.entries {
         match entry.commit {
@@ -100,8 +100,8 @@ the blobs among them that are LFS pointer files (at most 1 KiB, the
 `size`) with their path, blob id, the id of the large file and its size.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let old = repo.rev_parse("origin/main")?;
     let new = repo.rev_parse("HEAD")?;
     for object in repo.rev_list_objects(&[new], &[old])? {
@@ -122,9 +122,9 @@ fn main() -> rgit::Result<()> {
 `--author`, `--committer`):
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    use rgit::{LogOptions, PatternSyntax};
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    use ferabido::{LogOptions, PatternSyntax};
 
     let fixes = LogOptions::new()
         .grep("^fix")
@@ -157,8 +157,8 @@ in git.
 ## Merge bases and ancestry
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
     let main = repo.rev_parse("main")?;
     let topic = repo.rev_parse("topic")?;
 
@@ -184,9 +184,9 @@ Tags are peeled to their commits. An object that is not a commit gives
 git prints:
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    use rgit::DescribeOptions;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    use ferabido::DescribeOptions;
 
     let version = repo.describe(DescribeOptions::new().tags(true).always(true))?;
     println!("built from {version}");             // v1.2-3-gabc1234
@@ -221,9 +221,9 @@ newest commit whose tree has it, with its path in `Description::path`
 (`v1.2-3-gabc1234:src/lib.rs`):
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    use rgit::DescribeOptions;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    use ferabido::DescribeOptions;
 
     // git describe --contains HEAD~3
     let after = repo.describe(DescribeOptions::new().rev("HEAD~3").contains(true))?;
@@ -246,9 +246,9 @@ fn main() -> rgit::Result<()> {
 ## Blame
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    use rgit::BlameOptions;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    use ferabido::BlameOptions;
 
     let blame = repo.blame("src/lib.rs", BlameOptions::new().lines(10, 40))?;
     for line in blame.lines() {
@@ -270,7 +270,7 @@ fn main() -> rgit::Result<()> {
 }
 ```
 
-The computation is the same as for `rgit blame`: renames are followed,
+The computation is the same as for `ferabido blame`: renames are followed,
 `detect_moves(true)` and `detect_copies(1..=3)` correspond to `-M` and
 `-C`, `ignore_rev(id)` to `--ignore-rev`, `ignore_whitespace(true)` to
 `-w`, and `first_parent(true)` to `--first-parent`. Without
@@ -297,9 +297,9 @@ named before it. The textconv filter of the file's diff driver runs on
 each version unless `textconv(false)`.
 
 ```rust,no_run
-fn main() -> rgit::Result<()> {
-    let repo = rgit::Repository::open(".")?;
-    use rgit::BlameOptions;
+fn main() -> ferabido::Result<()> {
+    let repo = ferabido::Repository::open(".")?;
+    use ferabido::BlameOptions;
 
     // git blame --ignore-revs-file .git-blame-ignore-revs src/lib.rs
     let blame = repo.blame(
@@ -326,8 +326,8 @@ fn main() -> rgit::Result<()> {
   the directories the pathspec can match. Root trees are taken from the
   commits the walk has already read. Before the trees are compared, the
   changed-path Bloom filters of the commit-graph are asked whether the
-  path can have changed in the commit (`rgit_porcelain::bloom`, the code
-  of `rgit log`); a "no" skips the comparison (#953).
+  path can have changed in the commit (`ferabido_porcelain::bloom`, the code
+  of `ferabido log`); a "no" skips the comparison (#953).
 - The text filters read the raw commit a second time per commit (it
   usually comes from the object cache). The commit is read once when the
   log parses commits only once.

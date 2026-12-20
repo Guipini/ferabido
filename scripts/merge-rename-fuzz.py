@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Differential generator for rename merges: git against rgit.
+"""Differential generator for rename merges: git against ferabido.
 
-usage: merge-rename-fuzz.py RGIT_BIN [--seeds A:B] [--git /usr/bin/git] [--ref OLD_RGIT] [--keep DIR]
+usage: merge-rename-fuzz.py FERABIDO_BIN [--seeds A:B] [--git /usr/bin/git] [--ref OLD_FERABIDO] [--keep DIR]
 
 Per seed: a random base tree, then renames, directory renames, edits,
 deletions, additions into renamed directories and type changes on two
@@ -251,7 +251,7 @@ SCENARIOS = [
 ]
 
 
-def compare(seed, git, rgit, keep, ref=None):
+def compare(seed, git, ferabido, keep, ref=None):
     rnd = random.Random(seed)
     work = tempfile.mkdtemp(prefix="mrf%d-" % seed, dir=os.environ.get("TMPDIR", "/tmp"))
     try:
@@ -261,7 +261,7 @@ def compare(seed, git, rgit, keep, ref=None):
         bad = []
         for name, cmds, mutates in SCENARIOS:
             res = []
-            for tag, binary in (("g", ref or git), ("r", rgit)):
+            for tag, binary in (("g", ref or git), ("r", ferabido)):
                 d = os.path.join(work, tag)
                 if os.path.exists(d):
                     shutil.rmtree(d)
@@ -291,7 +291,7 @@ def compare(seed, git, rgit, keep, ref=None):
                     shutil.rmtree(dd, ignore_errors=True)
                     shutil.copytree(src, dd, symlinks=True)
                     with open(dd + ".diff", "w") as f:
-                        f.write("git: %r\nrgit: %r\n" % (res[0][0], res[1][0]))
+                        f.write("git: %r\nferabido: %r\n" % (res[0][0], res[1][0]))
                         for a, b in zip(res[0][1], res[1][1]):
                             if a != b:
                                 f.write("state differs:\n%r\n%r\n" % (a, b))
@@ -302,18 +302,18 @@ def compare(seed, git, rgit, keep, ref=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("rgit")
+    ap.add_argument("ferabido")
     ap.add_argument("--seeds", default="0:50")
     ap.add_argument("--git", default="/usr/bin/git")
     ap.add_argument("--keep")
-    ap.add_argument("--ref", help="compare against this binary (an older rgit) instead of git")
+    ap.add_argument("--ref", help="compare against this binary (an older ferabido) instead of git")
     a = ap.parse_args()
     lo, hi = map(int, a.seeds.split(":"))
     if a.keep:
         os.makedirs(a.keep, exist_ok=True)
     nbad = 0
     for s in range(lo, hi):
-        bad = compare(s, a.git, os.path.abspath(a.rgit), a.keep, os.path.abspath(a.ref) if a.ref else None)
+        bad = compare(s, a.git, os.path.abspath(a.ferabido), a.keep, os.path.abspath(a.ref) if a.ref else None)
         if bad:
             nbad += 1
             print("seed", s, "DIFF", " ".join(bad), flush=True)

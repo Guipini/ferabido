@@ -1,9 +1,9 @@
 # Index and commit
 
-How to stage changes, make commits and undo them with the `rgit`
+How to stage changes, make commits and undo them with the `ferabido`
 library: the API of step 7 of [ADR 0005](../adr/0005-library-api.md)
 (#729). Everything here works on an open
-[`Repository`](getting-started.md); the examples use `rgit::Result` and
+[`Repository`](getting-started.md); the examples use `ferabido::Result` and
 `?`.
 
 | Task | `git` | API |
@@ -18,8 +18,8 @@ library: the API of step 7 of [ADR 0005](../adr/0005-library-api.md)
 | Restore files | `git restore` | `Repository::restore(RestoreOptions)` |
 | Set changes aside | `git stash` | `Repository::stash_push`, ... (see [Stash](stash.md)) |
 
-A complete program is in `crates/rgit-lib/examples/commit.rs`
-(`cargo run -p rgit-lib --example commit -- <dir> <message>`).
+A complete program is in `crates/ferabido-lib/examples/commit.rs`
+(`cargo run -p ferabido-lib --example commit -- <dir> <message>`).
 
 ## Reading the index
 
@@ -27,8 +27,8 @@ A complete program is in `crates/rgit-lib/examples/commit.rs`
 The entries are borrowed from it; iterating copies nothing.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-let repo = rgit::Repository::open("/path/to/checkout")?;
+# fn main() -> ferabido::Result<()> {
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let index = repo.index()?;
 println!("{} entries", index.len());
 for entry in index.entries() {
@@ -53,10 +53,10 @@ the whole work tree (`git add -A`). Pathspecs count from the top of the
 work tree and use git's syntax (`*.rs`, `:(glob)src/**`, `:!vendor`).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::AddOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::AddOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let done = repo.add(["src", "Cargo.toml"], AddOptions::new())?;
 for path in &done.added {
     println!("add '{path}'");
@@ -90,7 +90,7 @@ Files above `core.bigFileThreshold` that need no conversion are hashed
 and stored as a stream (into a pack of their own), as `git add` does;
 the file is never read into memory whole. The command line and the
 library make the entry with the same function,
-`rgit_porcelain::add::worktree_entry`.
+`ferabido_porcelain::add::worktree_entry`.
 
 A pathspec that is not valid or matches nothing is
 `Error::InvalidArgument` with git's message (`pathspec 'x' did not match
@@ -103,10 +103,10 @@ For tools that compute content themselves (generators, merge tools), the
 `write()`. Dropping it without `write()` changes nothing.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::EntryMode;
+# fn main() -> ferabido::Result<()> {
+use ferabido::EntryMode;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let blob = repo.write_blob(b"generated\n")?;
 let mut editor = repo.index_editor()?;
 editor.add_entry("gen/data.txt", EntryMode::BLOB, blob)?; // no work tree file needed
@@ -129,10 +129,10 @@ index entry that differs from `HEAD` (`Error::Conflict` with git's
 message and the paths).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{Error, RemoveOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{Error, RemoveOptions};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 match repo.remove(["build/"], RemoveOptions::new().recursive(true)) {
     Ok(removed) => println!("{} files removed", removed.len()),
     Err(Error::Conflict { paths, .. }) => eprintln!("would lose changes in {paths:?}"),
@@ -144,21 +144,21 @@ repo.remove(["secrets.env"], RemoveOptions::new().cached(true))?;
 # }
 ```
 
-The checks and the removal are `rgit_porcelain::rm`, the same code as
-`rgit rm`.
+The checks and the removal are `ferabido_porcelain::rm`, the same code as
+`ferabido rm`.
 
 Removing a submodule works as in git: a `.git` directory inside the
 submodule is first moved to `.git/modules/<name>` (absorbed, shared code
-in `rgit_porcelain::submodule_dirs`), then the directory goes, its
+in `ferabido_porcelain::submodule_dirs`), then the directory goes, its
 section leaves `.gitmodules` and `.gitmodules` is staged. Unstaged
 changes to `.gitmodules` refuse the call (`Error::Refused`, `please
 stage your changes to .gitmodules or stash them to proceed`).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::RemoveOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::RemoveOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.remove(["vendor/lib"], RemoveOptions::new())?;
 // The history of the submodule is kept in .git/modules/<name>.
 assert!(repo.git_dir().join("modules/vendor/lib").is_dir());
@@ -184,10 +184,10 @@ overwrites, `skip_errors(true)` skips sources that fail their check
 (`-k`), `dry_run(true)` only reports.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::MoveOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::MoveOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.rename("README", "README.md", MoveOptions::new())?;
 for (from, to) in repo.rename("src/old", "src/new", MoveOptions::new().dry_run(true))? {
     println!("would move {from} to {to}");
@@ -203,10 +203,10 @@ a warning in the diagnostics). As with `remove`, unstaged changes to
 `.gitmodules` refuse the move.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::MoveOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::MoveOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.rename("lib", "third_party/lib", MoveOptions::new())?;
 for d in repo.take_diagnostics() {
     eprintln!("{d}");
@@ -215,8 +215,8 @@ for d in repo.take_diagnostics() {
 # }
 ```
 
-The planning and the moves are `rgit_porcelain::mv`, shared with
-`rgit mv`. Moving a submodule is `Error::Unsupported` (its
+The planning and the moves are `ferabido_porcelain::mv`, shared with
+`ferabido mv`. Moving a submodule is `Error::Unsupported` (its
 `.gitmodules` entry would have to change too).
 
 ## Committing
@@ -227,11 +227,11 @@ It is cleaned up like `git commit -m` (`MessageCleanup::Whitespace`;
 `Strip` also removes comment lines, `Verbatim` keeps it as it is).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{CommitOptions, Error};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{CommitOptions, Error};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
-repo.add([] as [&str; 0], rgit::AddOptions::new())?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
+repo.add([] as [&str; 0], ferabido::AddOptions::new())?;
 match repo.commit(CommitOptions::new().message("Update the docs")) {
     Ok(id) => println!("committed {id:.7}"),
     Err(Error::NothingToCommit) => println!("nothing to commit"),
@@ -248,10 +248,10 @@ the environment of the handle (`GIT_AUTHOR_NAME`, `GIT_COMMITTER_DATE`,
 `Error::Config` and git's message. A server sets them per call:
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{CommitOptions, Signature, Time};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{CommitOptions, Signature, Time};
 
-let repo = rgit::OpenOptions::isolated().open("/srv/git/project")?;
+let repo = ferabido::OpenOptions::isolated().open("/srv/git/project")?;
 let bot = Signature::new("Release Bot", "bot@example.com");
 let id = repo.commit(
     CommitOptions::new()
@@ -293,10 +293,10 @@ standard streams of your process: a failing hook is
 ones goes to the `on_hook_output` callback.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{CommitOptions, Error};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{CommitOptions, Error};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 let options = CommitOptions::new()
     .message("Fix the parser")
     .run_hooks(true)
@@ -316,11 +316,11 @@ library runs nothing itself. A callback that fails is `Error::Refused`
 (`failed to write commit object`), and nothing is written.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::CommitOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::CommitOptions;
 
 # fn my_signer(_: &[u8]) -> Result<Vec<u8>, String> { Ok(Vec::new()) }
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.commit(
     CommitOptions::new()
         .message("Signed release")
@@ -331,7 +331,7 @@ repo.commit(
 ```
 
 Or the library runs the configured program as `git commit -S` does
-(shared code: `rgit_porcelain::signing`): `sign_with_key(key)` is
+(shared code: `ferabido_porcelain::signing`): `sign_with_key(key)` is
 `-S[<key>]`, and `config_signing(true)` reads `commit.gpgSign` and signs
 when it is true. `gpg.format` picks `gpg`, `gpgsm` or `ssh-keygen`
 (`gpg.program`, `gpg.<format>.program`); the key is the one given, else
@@ -342,10 +342,10 @@ with the program's messages in the diagnostics; a missing SSH key
 setting is `Error::Config`.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{CommitOptions, Error};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{CommitOptions, Error};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // Sign if the repository asks for it (commit.gpgSign).
 repo.commit(CommitOptions::new().message("Routine").config_signing(true))?;
 // Always sign, with a given key.
@@ -378,10 +378,10 @@ with the handle's child environment); without, a configured
 `geometric-repack`) with a warning rather than run a command unasked.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::CommitOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::CommitOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.commit(
     CommitOptions::new()
         .message("Merge branch 'side'")
@@ -402,8 +402,8 @@ the new one as `git commit --amend` does (`notes.rewrite.amend`,
 The order of the steps after the commit object (sign, write, update
 `HEAD` in one transaction, conclude a merge or pick, then rerere,
 `post-commit`, notes, `post-rewrite`, automatic maintenance) is
-`rgit_porcelain::commit::{record, after_commit}`, the same code as
-`rgit commit`.
+`ferabido_porcelain::commit::{record, after_commit}`, the same code as
+`ferabido commit`.
 
 ## Resetting
 
@@ -415,10 +415,10 @@ forgotten. With pathspecs only index entries are reset and `HEAD` stays
 (only `Mixed`; other modes are `Error::Refused` with git's message).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::ResetMode;
+# fn main() -> ferabido::Result<()> {
+use ferabido::ResetMode;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.reset("HEAD", ResetMode::Mixed, ["src/"])?;               // unstage src/
 repo.reset("HEAD~1", ResetMode::Soft, [] as [&str; 0])?;       // undo the last commit, keep its changes staged
 repo.reset("origin/main", ResetMode::Hard, [] as [&str; 0])?; // discard everything local
@@ -434,10 +434,10 @@ both. Paths the source does not have are removed (git's no-overlay
 mode).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::RestoreOptions;
+# fn main() -> ferabido::Result<()> {
+use ferabido::RestoreOptions;
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.restore(RestoreOptions::new(["src/lib.rs"]))?;                             // discard unstaged changes
 repo.restore(RestoreOptions::new(["src/lib.rs"]).staged(true).worktree(false))?; // unstage
 repo.restore(RestoreOptions::new(["docs/"]).source("v1.0").staged(true))?;       // both, from a tag
@@ -448,7 +448,7 @@ repo.restore(RestoreOptions::new(["docs/"]).source("v1.0").staged(true))?;      
 Restoring a conflicted path from the index is `Error::Conflict`
 (`path 'x' is unmerged`). The command line's `restore` and
 `checkout -- <paths>` use the same function,
-`rgit_porcelain::restore::checkout_paths`.
+`ferabido_porcelain::restore::checkout_paths`.
 
 ### Submodules
 
@@ -466,10 +466,10 @@ fail with `Error::Refused` (git's `Submodule '<path>' cannot checkout
 new HEAD.`); the reason is in the diagnostics.
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{ResetMode, ResetOptions, RestoreOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{ResetMode, ResetOptions, RestoreOptions};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 repo.reset_with(
     "HEAD~1",
     ResetMode::Hard,
@@ -502,14 +502,14 @@ unset it, `:(attr:!foo)` those that leave it unspecified and
 `:(attr:diff=c)` those with that value; `builtin_objectmode` is the
 file's mode. The attributes come from `attr.tree` when it is set, else
 from the work tree with the index as fall-back, and are read only when
-an item with `attr:` reaches a path (`rgit_porcelain::pathspec_attrs`,
+an item with `attr:` reaches a path (`ferabido_porcelain::pathspec_attrs`,
 shared with the command line).
 
 ```rust,no_run
-# fn main() -> rgit::Result<()> {
-use rgit::{AddOptions, RestoreOptions};
+# fn main() -> ferabido::Result<()> {
+use ferabido::{AddOptions, RestoreOptions};
 
-let repo = rgit::Repository::open("/path/to/checkout")?;
+let repo = ferabido::Repository::open("/path/to/checkout")?;
 // Stage the generated files only.
 repo.add([":(attr:generated)"], AddOptions::new())?;
 // Throw away the changes to everything else below src/.
@@ -529,9 +529,9 @@ repositories, for SHA-1 and SHA-256, touch no index, work tree, reference,
 hook or configuration, start no program and read no environment variable.
 
 ```no_run
-use rgit::{EntryMode, NewCommit, Repository, Signature, Time};
+use ferabido::{EntryMode, NewCommit, Repository, Signature, Time};
 
-# fn main() -> rgit::Result<()> {
+# fn main() -> ferabido::Result<()> {
 let repo = Repository::open("/srv/git/project.git")?;
 let base = repo.rev_parse("main^{tree}")?;
 let parent = repo.rev_parse("main")?;

@@ -1,14 +1,21 @@
-# rgit
+# Ferabido
 
-rgit is an unofficial, native reimplementation of [git](https://git-scm.com/) in Rust: same
-repository format, same wire protocol, same command line. The goal is a drop-in
-`git` replacement, client and server side, that interoperates byte-for-byte with
-existing repositories and hosts (GitHub, Gitea, Forgejo, GitLab).
+**A Git-compatible version control system written in Rust.**
 
-**What works today:** rgit passes git's own test suite. Every case that the
-reference git passes, rgit passes too, with every `git` call in the test
-running rgit (strict mode): 34,429 of 34,429 cases in the latest CI run. 149 of git's 161
-commands are native, the other 12 are programs git ships separately and rgit runs
+Ferabido (`ferabido`, short `fer`) is an unofficial, native reimplementation of
+[Git](https://git-scm.com/) in Rust: same repository format, same wire protocol,
+same command line. The goal is a drop-in replacement for the `git` command,
+client and server side, that interoperates byte-for-byte with existing
+repositories and hosts (GitHub, Gitea, Forgejo, GitLab). It is also usable as a
+Rust library ([`ferabido-lib`](crates/ferabido-lib/)).
+
+The name is a play on the Esperanto *ferarbido*, "iron offshoot": an offshoot of
+Git, grown in Rust.
+
+**What works today:** ferabido passes git's own test suite. Every case that the
+reference git passes, ferabido passes too, with every `git` call in the test
+running ferabido (strict mode): 34,429 of 34,429 cases in the latest CI run. 149 of git's 161
+commands are native, the other 12 are programs git ships separately and ferabido runs
 through. A small set of [exceptions](#exceptions-and-hand-offs)
 (legacy bridges such as `git svn`, Windows shell tools, a few deliberate
 differences) is handled in a defined way and documented below. The
@@ -16,36 +23,49 @@ differences) is handled in a defined way and documented below. The
 
 Status: Linux is fully verified. Windows and macOS are targeted and being
 verified ([platforms](docs/platforms.md)). The library API
-([`crates/rgit-lib`](crates/rgit-lib/)) is in an early stage, and performance against
+([`crates/ferabido-lib`](crates/ferabido-lib/)) is in an early stage, and performance against
 git is being measured ([`bench/`](bench/)) but is not claimed. The roadmap lives in the
-[epics](https://github.com/BaamStudios/rgit/issues?q=label%3Aepic) and
-[milestones](https://github.com/BaamStudios/rgit/milestones).
+[epics](https://github.com/ferabido/ferabido/issues?q=label%3Aepic) and
+[milestones](https://github.com/ferabido/ferabido/milestones).
 
-rgit is developed as a **clean-room implementation** under the MIT license. It is
+ferabido is developed as a **clean-room implementation** under the MIT license. It is
 written from git's public documentation and from the observable behaviour of the
 `git` binary, never from git's GPL source code. See [CLEANROOM.md](CLEANROOM.md).
 
 > [!IMPORTANT]
-> **rgit is not git.** rgit is an independent reimplementation of git written
+> **Ferabido is not Git.** Ferabido is an independent reimplementation of git written
 > from scratch in Rust. It is **not** the official git, not a fork of it, and not
 > affiliated with, endorsed by or supported by the Git project or Software Freedom
 > Conservancy. "Git" is a trademark of Software Freedom Conservancy and is used
-> here only to describe compatibility. Report rgit bugs here, never to the git
+> here only to describe compatibility. Report ferabido bugs here, never to the git
 > mailing list. The official git lives at <https://git-scm.com/>.
+
+## Installing
+
+```sh
+cargo install --locked ferabido      # once released; until then: cargo install --path crates/ferabido-cli
+```
+
+This installs the program `ferabido`. Ferabido also answers to the short
+name `fer`: create a link with that name, e.g. `ln -s ferabido ~/.local/bin/fer`.
+
+Ferabido does not install itself as `git`. If you want to use it as a drop-in
+replacement, that is your choice on your machine, e.g. with a shell alias
+(`alias git=ferabido`) or a link named `git` early in your `PATH`.
 
 ## Directory layout
 
 | Path | Contents |
 |---|---|
-| `crates/rgit-cli/` | The `rgit` binary (command-line front end); one file per command in `src/commands/` |
-| `crates/rgit-lib/` | rgit as a library: the documented API for Rust programs ([ADR 0005](docs/adr/0005-library-api.md)) |
-| `crates/rgit-options/` | Option parser with git's parse-options semantics |
+| `crates/ferabido-cli/` | The program (package `ferabido`, binary `ferabido`): command-line front end, one file per command in `src/commands/` |
+| `crates/ferabido-lib/` | ferabido as a library: the documented API for Rust programs ([ADR 0005](docs/adr/0005-library-api.md)) |
+| `crates/ferabido-options/` | Option parser with git's parse-options semantics |
 | `crates/` | Library crates, one per subsystem (objects, packs, refs, index, protocol, ...) |
-| `conformance.lock` | Pinned commit of the conformance suite ([rgit-conformance](https://github.com/BaamStudios/rgit-conformance), GPL-2.0, separate repository) |
+| `conformance.lock` | Pinned commit of the conformance suite ([ferabido/conformance](https://github.com/ferabido/conformance), GPL-2.0, separate repository) |
 | `docs/` | Design notes and architecture decision records |
-| `docs/library/` | Using rgit as a Rust library: [overview](docs/library/README.md), getting started, architecture, roadmap |
+| `docs/library/` | Using ferabido as a Rust library: [overview](docs/library/README.md), getting started, architecture, roadmap |
 | `scripts/fetch-upstream.sh` | Fetches the reference git version into `upstream/git` (not committed) |
-| `bench/` | Benchmark suite rgit vs. git (hyperfine) and results per version |
+| `bench/` | Benchmark suite ferabido vs. git (hyperfine) and results per version |
 | `scripts/check-*.sh` | License guards run in CI: SPDX headers, banned dependencies, DCO sign-off |
 | `scripts/compat-table.py` | Generates the compatibility table below from conformance results |
 | `deny.toml` | cargo-deny policy: license allowlist, banned crates (ADR 0002), crates.io only |
@@ -56,24 +76,24 @@ written from git's public documentation and from the observable behaviour of the
 
 ## Compatibility with git
 
-Every command of git's command list, with rgit's status and how much of git's
-own test suite for it passes when every git call runs rgit (strict mode of
-[rgit-conformance](https://github.com/BaamStudios/rgit-conformance)). The table
+Every command of git's command list, with ferabido's status and how much of git's
+own test suite for it passes when every git call runs ferabido (strict mode of
+[ferabido-conformance](https://github.com/ferabido/conformance)). The table
 is generated by [`scripts/compat-table.py`](scripts/compat-table.py) from a
 Conformance run on `main` and refreshed with each integration batch; the raw
 numbers are in
 [`docs/compat/compat.json`](docs/compat/compat.json).
 
 <!-- compat-table:start -->
-Generated by `scripts/compat-table.py` from the [Conformance run 46994813693](https://github.com/BaamStudios/rgit/actions/runs/46994813693) of 2026-12-02, rgit [`8c765950f2be`](https://github.com/BaamStudios/rgit/commit/8c765950f2bef0e8076c0cb6739369f35f17336d); reference git v2.56.1. Do not edit by hand.
+Generated by `scripts/compat-table.py` from the [Conformance run 46994813693](https://github.com/ferabido/ferabido/actions/runs/46994813693) of 2026-12-02, ferabido [`8c765950f2be`](https://github.com/ferabido/ferabido/commit/8c765950f2bef0e8076c0cb6739369f35f17336d); reference git v2.56.1. Do not edit by hand.
 
 **149 of 161** git commands are implemented natively, 12 are handed off to an installed git program ([how](#exceptions-and-hand-offs)). **146** commands pass all of their git test cases. Strict mode passes **34,429 of 34,429** valid test cases (100.0 %) from 1060 ported test scripts.
 
-Since the previous table (rgit `d71620664852`): strict pass +2,435, valid cases +2,424, native commands +1.
+Since the previous table (ferabido `d71620664852`): strict pass +2,435, valid cases +2,424, native commands +1.
 
-Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 % · 🟡 50–95 % · 🟠 < 50 % · ⚪ implemented, no ported tests · ↪ handed off to an installed git program, see [Exceptions and hand-offs](#exceptions-and-hand-offs) · ❌ not implemented (issue linked). *git tests (valid)*: cases of git's test suite that pass against the reference git and are attributed to the command (by the script name, otherwise by the most specific command the case calls); each case counts once. *strict pass*: cases that pass with every git call running rgit.
+Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 % · 🟡 50–95 % · 🟠 < 50 % · ⚪ implemented, no ported tests · ↪ handed off to an installed git program, see [Exceptions and hand-offs](#exceptions-and-hand-offs) · ❌ not implemented (issue linked). *git tests (valid)*: cases of git's test suite that pass against the reference git and are attributed to the command (by the script name, otherwise by the most specific command the case calls); each case counts once. *strict pass*: cases that pass with every git call running ferabido.
 
-| git command | rgit | git tests (valid) | strict pass | % |
+| git command | ferabido | git tests (valid) | strict pass | % |
 |---|:-:|--:|--:|--:|
 | **All commands** | 149/161 native | **34,429** | **34,429** | **100.0 %** |
 | ***Main porcelain commands*** | | | | |
@@ -86,7 +106,7 @@ Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 
 | `git bundle` | ✅ | 54 | 54 | 100.0 % |
 | `git checkout` | ✅ | 1,267 | 1,267 | 100.0 % |
 | `git cherry-pick` | ✅ | 256 | 256 | 100.0 % |
-| `git citool` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | no tests | – | – |
+| `git citool` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | no tests | – | – |
 | `git clean` | ✅ | 321 | 321 | 100.0 % |
 | `git clone` | ✅ | 599 | 599 | 100.0 % |
 | `git commit` | ✅ | 385 | 385 | 100.0 % |
@@ -95,9 +115,9 @@ Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 
 | `git fetch` | ✅ | 933 | 933 | 100.0 % |
 | `git format-patch` | ✅ | 281 | 281 | 100.0 % |
 | `git gc` | ✅ | 57 | 57 | 100.0 % |
-| `gitk` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | no tests | – | – |
+| `gitk` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | no tests | – | – |
 | `git grep` | ✅ | 383 | 383 | 100.0 % |
-| `git gui` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | no tests | – | – |
+| `git gui` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | no tests | – | – |
 | `git history` | ✅ | 101 | 101 | 100.0 % |
 | `git init` | ✅ | 331 | 331 | 100.0 % |
 | `git log` | ✅ | 897 | 897 | 100.0 % |
@@ -144,9 +164,9 @@ Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 
 | `git diagnose` | ✅ | 8 | 8 | 100.0 % |
 | `git difftool` | ✅ | 98 | 98 | 100.0 % |
 | `git fsck` | ✅ | 218 | 218 | 100.0 % |
-| `gitweb` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 160 | 160 | 100.0 % |
+| `gitweb` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 160 | 160 | 100.0 % |
 | `git help` | ✅ | 200 | 200 | 100.0 % |
-| `git instaweb` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 4 | 4 | 100.0 % |
+| `git instaweb` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 4 | 4 | 100.0 % |
 | `git merge-tree` | ✅ | 69 | 69 | 100.0 % |
 | `git rerere` | ✅ | 43 | 43 | 100.0 % |
 | `git show-branch` | ✅ | 30 | 30 | 100.0 % |
@@ -155,16 +175,16 @@ Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 
 | `git version` | ⚪ | no tests | – | – |
 | `git whatchanged` | ✅ | 1 | 1 | 100.0 % |
 | ***Interacting with others*** | | | | |
-| `git archimport` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | no tests | – | – |
-| `git cvsexportcommit` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 16 | 16 | 100.0 % |
-| `git cvsimport` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 30 | 30 | 100.0 % |
-| `git cvsserver` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 99 | 99 | 100.0 % |
+| `git archimport` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | no tests | – | – |
+| `git cvsexportcommit` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 16 | 16 | 100.0 % |
+| `git cvsimport` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 30 | 30 | 100.0 % |
+| `git cvsserver` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 99 | 99 | 100.0 % |
 | `git imap-send` | ✅ | 3 | 3 | 100.0 % |
-| `git p4` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 375 | 375 | 100.0 % |
-| `git quiltimport` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 4 | 4 | 100.0 % |
+| `git p4` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 375 | 375 | 100.0 % |
+| `git quiltimport` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 4 | 4 | 100.0 % |
 | `git request-pull` | ✅ | 19 | 19 | 100.0 % |
 | `git send-email` | ✅ | 216 | 216 | 100.0 % |
-| `git svn` | ↪ [#710](https://github.com/BaamStudios/rgit/issues/710) | 452 | 452 | 100.0 % |
+| `git svn` | ↪ [#710](https://github.com/ferabido/ferabido/issues/710) | 452 | 452 | 100.0 % |
 | ***Low-level commands: manipulators*** | | | | |
 | `git apply` | ✅ | 484 | 484 | 100.0 % |
 | `git checkout-index` | ✅ | 58 | 58 | 100.0 % |
@@ -289,40 +309,40 @@ Legend: ✅ implemented and 100 % of the valid strict cases pass · 🟢 ≥ 95 
 
 ## Exceptions and hand-offs
 
-rgit passes every case of git's test suite that the reference git passes, with
+ferabido passes every case of git's test suite that the reference git passes, with
 a few cases handled in a defined way. This section lists all of them.
 
-| What | How rgit handles it | Why |
+| What | How ferabido handles it | Why |
 |---|---|---|
-| Foreign-system bridges: `git svn`, `git p4`, `git cvsimport`, `git cvsexportcommit`, `git cvsserver`, `git archimport` | Handed off to an installed `git-<name>` program (`git --exec-path` or `PATH`), run as a separate process that calls rgit as `git` for all plumbing. If it is not installed, rgit says which package to install and exits 128. | Legacy tools tied to Perl, Python and the foreign systems; owner decision 2026-12-01 ([#710](https://github.com/BaamStudios/rgit/issues/710)). The conformance suite runs them in strict mode through rgit. |
-| Other script and GUI commands: `git quiltimport`, `git instaweb`, `git web--browse`, `git gui`, `git citool` | Same hand-off. | Scripts or Tcl/Tk programs, not worth a native rewrite ([#710](https://github.com/BaamStudios/rgit/issues/710)). |
+| Foreign-system bridges: `git svn`, `git p4`, `git cvsimport`, `git cvsexportcommit`, `git cvsserver`, `git archimport` | Handed off to an installed `git-<name>` program (`git --exec-path` or `PATH`), run as a separate process that calls ferabido as `git` for all plumbing. If it is not installed, ferabido says which package to install and exits 128. | Legacy tools tied to Perl, Python and the foreign systems; owner decision 2026-12-01 ([#710](https://github.com/ferabido/ferabido/issues/710)). The conformance suite runs them in strict mode through ferabido. |
+| Other script and GUI commands: `git quiltimport`, `git instaweb`, `git web--browse`, `git gui`, `git citool` | Same hand-off. | Scripts or Tcl/Tk programs, not worth a native rewrite ([#710](https://github.com/ferabido/ferabido/issues/710)). |
 | Windows: filters, hooks, `!` aliases, editor commands, credential helpers | Run through the `sh.exe` and Unix tools of Git for Windows, exactly like Git for Windows does. | These are shell command lines by definition; owner decision 2026-12-03. |
-| Windows and macOS | Linux is fully verified. Windows is being verified now ([#679](https://github.com/BaamStudios/rgit/issues/679), [#681](https://github.com/BaamStudios/rgit/issues/681), [#682](https://github.com/BaamStudios/rgit/issues/682), [#683](https://github.com/BaamStudios/rgit/issues/683)), macOS likewise ([#680](https://github.com/BaamStudios/rgit/issues/680), [#685](https://github.com/BaamStudios/rgit/issues/685)); the conformance suite on both is [#684](https://github.com/BaamStudios/rgit/issues/684). | Unit and differential tests already run on both in CI; see [docs/platforms.md](docs/platforms.md). |
-| `git push` with a corrupt object (t5504 cases 6-9) | rgit refuses to send the corrupt object, checks it against its id and rejects the push. Before it refuses it looks for an intact copy (other packs, the loose object, alternates) and uses the first one that hashes to the id, saying so on standard error ([#958](https://github.com/BaamStudios/rgit/issues/958)); git sends the corrupt copy and the receiver rejects the push. | Deliberate: a pack writer that verifies objects never ships corrupt data ([#528](https://github.com/BaamStudios/rgit/issues/528)). These are the only cases of the full run that differ from git. |
-| `git grep -P` | PCRE2 syntax is always available; there is no build option. The PCRE2 library is built into the binary (a C compiler is needed to build rgit). | git supports it only when built with PCRE. |
-| `git format-patch` signature and MIME boundary | Carry rgit's version string instead of git's. | They name the program that wrote the patch. |
-| Cases that need Windows or a case-insensitive file system | Not testable in the Linux run. Case-insensitive cases run on a `casefold` tmpfs ([docs/platforms.md](docs/platforms.md)); the rest follow with the Windows and macOS conformance runs. | Planned in [#684](https://github.com/BaamStudios/rgit/issues/684). |
+| Windows and macOS | Linux is fully verified. Windows is being verified now ([#679](https://github.com/ferabido/ferabido/issues/679), [#681](https://github.com/ferabido/ferabido/issues/681), [#682](https://github.com/ferabido/ferabido/issues/682), [#683](https://github.com/ferabido/ferabido/issues/683)), macOS likewise ([#680](https://github.com/ferabido/ferabido/issues/680), [#685](https://github.com/ferabido/ferabido/issues/685)); the conformance suite on both is [#684](https://github.com/ferabido/ferabido/issues/684). | Unit and differential tests already run on both in CI; see [docs/platforms.md](docs/platforms.md). |
+| `git push` with a corrupt object (t5504 cases 6-9) | ferabido refuses to send the corrupt object, checks it against its id and rejects the push. Before it refuses it looks for an intact copy (other packs, the loose object, alternates) and uses the first one that hashes to the id, saying so on standard error ([#958](https://github.com/ferabido/ferabido/issues/958)); git sends the corrupt copy and the receiver rejects the push. | Deliberate: a pack writer that verifies objects never ships corrupt data ([#528](https://github.com/ferabido/ferabido/issues/528)). These are the only cases of the full run that differ from git. |
+| `git grep -P` | PCRE2 syntax is always available; there is no build option. The PCRE2 library is built into the binary (a C compiler is needed to build ferabido). | git supports it only when built with PCRE. |
+| `git format-patch` signature and MIME boundary | Carry ferabido's version string instead of git's. | They name the program that wrote the patch. |
+| Cases that need Windows or a case-insensitive file system | Not testable in the Linux run. Case-insensitive cases run on a `casefold` tmpfs ([docs/platforms.md](docs/platforms.md)); the rest follow with the Windows and macOS conformance runs. | Planned in [#684](https://github.com/ferabido/ferabido/issues/684). |
 
 **Latest full verification (2026-12-02, local):** no exclusions, PCRE reference
 git, `GIT_TEST_LONG`, the legacy tools installed and JGit available. The default,
 reftable and SHA-256 configurations each ran about 34,500 valid cases; only
 t5504 cases 6-9 differ, as described above.
 
-## rgit-only modes
+## ferabido-only modes
 
-By default rgit behaves exactly like git. Two settings git does not have
-switch on modes of rgit's own (details in [docs/modes/](docs/modes/README.md)):
+By default ferabido behaves exactly like git. Two settings git does not have
+switch on modes of ferabido's own (details in [docs/modes/](docs/modes/README.md)):
 
 | Setting (environment) | Values | What it does |
 |---|---|---|
-| `rgit.correctness` (`RGIT_CORRECTNESS`) | `git` (default), `strict` | `strict` behaves as git's test suite says git *should* where git has known breakages (`test_expect_failure`); the cases and their state are tracked in [docs/modes/correctness.md](docs/modes/correctness.md). |
-| `rgit.performance` (`RGIT_PERFORMANCE`) | `default`, `fast`, `max` | more threads and memory (`fast`), plus no flushes to disk (`max`, unsafe); never a different result. Knobs and measurements: [docs/modes/performance.md](docs/modes/performance.md). |
+| `ferabido.correctness` (`FERABIDO_CORRECTNESS`) | `git` (default), `strict` | `strict` behaves as git's test suite says git *should* where git has known breakages (`test_expect_failure`); the cases and their state are tracked in [docs/modes/correctness.md](docs/modes/correctness.md). |
+| `ferabido.performance` (`FERABIDO_PERFORMANCE`) | `default`, `fast`, `max` | more threads and memory (`fast`), plus no flushes to disk (`max`, unsafe); never a different result. Knobs and measurements: [docs/modes/performance.md](docs/modes/performance.md). |
 
 ## Building
 
 ```sh
 cargo build --release
-./target/release/rgit --version
+./target/release/ferabido --version
 ```
 
 Release builds use fat LTO with one codegen unit, so they take a few minutes.
@@ -333,12 +353,12 @@ code a trivial command runs, which lowers the resident size of small commands
 by 1-3 MB (`version` 7.3 to 6.0 MB, `add -A` 11.7 to 8.9 MB); use it for
 binaries you distribute. It needs `rustup component add llvm-tools`.
 The binary uses mimalloc as its allocator (needs a C compiler);
-`cargo build --release -p rgit-cli --no-default-features` builds it with the
+`cargo build --release -p ferabido --no-default-features` builds it with the
 system allocator instead.
 
 Shell scripts written for git source `git-sh-setup` and `git-sh-i18n` from
-`git --exec-path`. rgit carries its own versions (`crates/rgit-cli/sh/`) and
-writes them next to the binary with `rgit --install-shell-libs` (or into a
+`git --exec-path`. ferabido carries its own versions (`crates/ferabido-cli/sh/`) and
+writes them next to the binary with `ferabido --install-shell-libs` (or into a
 given directory with `--install-shell-libs=<dir>`).
 
 To get the reference implementation and its documentation:
@@ -350,12 +370,12 @@ scripts/fetch-upstream.sh   # clones git v2.56.1 into upstream/git
 ## Testing strategy
 
 1. Unit tests per crate.
-2. Differential tests: run the same operation with `git` and `rgit`, compare
+2. Differential tests: run the same operation with `git` and `ferabido`, compare
    repository state and output.
 3. Conformance: git's own test suite (`t/`) is ported into the separate repository
-   [rgit-conformance](https://github.com/BaamStudios/rgit-conformance) (GPL-2.0). Every
+   [ferabido-conformance](https://github.com/ferabido/conformance) (GPL-2.0). Every
    ported test passes against the reference `git` first and is then the
-   acceptance check for rgit.
+   acceptance check for ferabido.
 
 ## Contributing
 
@@ -366,4 +386,4 @@ to everyone.
 ## License
 
 MIT, see [LICENSE](LICENSE). This repository contains no GPL code; the ported
-git tests live in [rgit-conformance](https://github.com/BaamStudios/rgit-conformance) (GPL-2.0).
+git tests live in [ferabido-conformance](https://github.com/ferabido/conformance) (GPL-2.0).

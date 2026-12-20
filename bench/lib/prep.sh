@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Untimed preparation steps for the benchmark scenarios (issue #77). They run
-# before every timed run with the reference git ($BENCH_GIT), so git and rgit
+# before every timed run with the reference git ($BENCH_GIT), so git and ferabido
 # always start from the same state.
 #
 #   prep.sh rmrf PATH...            remove paths
