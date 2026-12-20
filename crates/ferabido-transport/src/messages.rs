@@ -228,6 +228,14 @@ pub fn value_contains_cr(key: &str) -> String {
 /// `fatal:` when `credential.interactive` forbids asking.
 pub const UNABLE_TO_GET_PASSWORD: &str = "unable to get password from user";
 
+/// Hint when a password was needed but no credential helper is set up
+/// (Windows, where ferabido asks no terminal: Git Credential Manager signs
+/// in to GitHub, GitLab, Bitbucket and Azure Repos in the browser).
+pub const NO_CREDENTIAL_HELPER: [&str; 2] = [
+    "No credential helper is set up to sign in to this server.",
+    "Install Git Credential Manager with: ferabido setup --credential-manager",
+];
+
 /// `error:` when the askpass program fails.
 pub fn askpass_failed(program: &str) -> String {
     format!("unable to read askpass response from '{program}'")

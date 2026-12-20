@@ -301,3 +301,42 @@ fn missing_fields() {
     let mut c = read("username=u\n");
     c.approve(&mut ctx).unwrap();
 }
+
+/// Collects the messages sent to a [`Sink`].
+#[derive(Default)]
+struct Collect(std::sync::Mutex<Vec<String>>);
+
+impl ferabido_progress::callback::Messages for Collect {
+    fn message(&self, _level: ferabido_progress::callback::Level, text: &str) {
+        self.0.lock().unwrap().push(text.to_owned());
+    }
+}
+
+/// A sign-in that fails without any helper suggests Git Credential
+/// Manager on Windows (ferabido asks no terminal there), and only there;
+/// with a helper configured nothing is suggested.
+#[test]
+fn failed_sign_in_without_helper_suggests_credential_manager() {
+    let run = |cfg: &ConfigSet, protocol: &str| {
+        let collected = std::sync::Arc::new(Collect::default());
+        let sink = Sink::new(collected.clone());
+        let mut p = FakePrompter { asked: Vec::new() };
+        let env = ferabido_config::MapEnv::new([("GIT_ASKPASS", "")]);
+        let mut ctx = CredentialContext {
+            env: &env,
+            config: cfg,
+            child_env: &ferabido_config::ChildEnv::inherit(),
+            base_env: &[],
+            prompter: Some(&mut p),
+            sink: &sink,
+        };
+        let mut c = read(&format!("protocol={protocol}\nhost=example.com\n"));
+        assert!(c.fill(&mut ctx).is_err());
+        let got = collected.0.lock().unwrap().clone();
+        got.iter()
+            .any(|m| m.contains("ferabido setup --credential-manager"))
+    };
+    assert_eq!(run(&ConfigSet::new(), "https"), cfg!(windows));
+    assert!(!run(&ConfigSet::new(), "smtp"));
+    assert!(!run(&config(&[("credential.helper", "!false")]), "https"));
+}

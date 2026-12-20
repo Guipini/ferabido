@@ -8,6 +8,19 @@ of the workspace share one version.
 
 ## [Unreleased]
 
+### Added
+
+- `ferabido setup --credential-manager`: installs Git Credential Manager
+  3.0.2 (checked by SHA-256) and makes it the credential helper when none
+  is set; `--status` and `--undo` as for `--as-git`. See docs/as-git.md.
+- On Windows, a sign-in that fails because no credential helper is set up
+  suggests `ferabido setup --credential-manager`.
+
+### Fixed
+
+- Windows without Git for Windows: a credential helper given as a plain
+  command (a path and arguments) runs without `sh.exe`.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added

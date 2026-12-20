@@ -90,6 +90,7 @@ pub mod read_tree;
 pub mod rebase;
 pub mod recurse_submodules;
 pub use ferabido_porcelain::ref_filter::messages as ref_filter;
+pub mod credential_manager;
 pub mod reflog;
 pub mod refs;
 pub mod remote;

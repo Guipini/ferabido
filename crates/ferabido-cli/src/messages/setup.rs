@@ -7,14 +7,20 @@ pub const USAGE: &str = "\
 usage: ferabido setup --as-git [--ask] [--dir <directory>]
    or: ferabido setup --as-git --undo [--dir <directory>]
    or: ferabido setup --status [--dir <directory>]
+   or: ferabido setup --credential-manager [--undo | --status] [--dir <directory>]
 
     --as-git    create git, git-upload-pack, git-receive-pack and
                 git-upload-archive as links to ferabido
     --ask       show the git in use and ask first (default: yes)
     --undo      remove them again (only when they are ferabido)
     --status    show what `git` is now, change nothing
+    --credential-manager
+                install Git Credential Manager (sign-in to GitHub, GitLab,
+                Bitbucket, Azure Repos) and make it the credential helper
+                when none is set
     --dir <directory>
-                where the links go (default: the directory of ferabido)
+                where the links go (default: the directory of ferabido),
+                or Git Credential Manager (default: the user's data directory)
 ";
 
 pub const PATH_NONE: &str = "No `git` in PATH.";
