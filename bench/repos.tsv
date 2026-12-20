@@ -1,0 +1,12 @@
+# Benchmark repositories, each pinned so results stay comparable over time.
+# bench/fetch-repos.sh fetches the history up to <pin> (and the listed tags,
+# which scenarios.sh uses) into <dir>/<name>.git with the branch `main` at
+# <pin>. Moving a pin changes every number of that repository: do it on
+# purpose, with a note in bench/README.md.
+#
+# name	url	pin	tags
+git	https://github.com/git/git.git	v2.56.1	v2.40.0 v2.49.0 v2.50.0 v2.56.1
+linux	https://github.com/torvalds/linux.git	v7.3	v6.1 v6.5 v6.6 v7.3
+nixpkgs	https://github.com/NixOS/nixpkgs.git	bbc17c015f8d2300e4839576929bd9e8eeb7f96b	-
+homebrew-core	https://github.com/Homebrew/homebrew-core.git	d6e8563068a73e8315468184797a85eb45305f6e	-
+winget-pkgs	https://github.com/microsoft/winget-pkgs.git	06816609f8090779e0020c42b189b978e0b99cb5	-
