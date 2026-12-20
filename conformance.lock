@@ -1,4 +1,4 @@
 # Version of the conformance suite this ferabido revision is tested against.
 # Repository: https://github.com/ferabido/conformance (GPL-2.0, separate work)
 repo = "https://github.com/ferabido/conformance.git"
-commit = "85f17750150213a4a2177d282ed10b602e4eaeb2"
+commit = "12db2742fd54947d445aa8f2fc9ca894cf87b355"
