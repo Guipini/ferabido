@@ -1,27 +1,56 @@
 # Benchmarks: ferabido vs. git
 
 A hyperfine-based suite that runs the same operations with ferabido and with the
-reference git on real repositories (git, gitea, linux) and records wall time,
-CPU time and peak memory per release (issue #77).
+reference git on real repositories and records wall time, CPU time and peak
+memory (issue #77). It runs on GitHub, on request: **Actions → Run benchmark →
+Run workflow** (`.github/workflows/run-benchmark.yml`). The result goes to the
+branch `bench-results` (`latest.json`), which ferabido.org shows.
+
+The repositories (`repos.tsv`, each pinned to one commit so that the numbers
+stay comparable):
+
+| Repository | Why |
+|---|---|
+| git | the reference project itself, a mid-sized history |
+| linux | many merges and a wide history graph: log, merge-base, commit-graph |
+| nixpkgs | a long history and a huge work tree (over 40,000 directories): status, index, diff-tree |
+| homebrew-core | very many tiny commits on many small files: revision walks, pack efficiency |
+| winget-pkgs | the same, with even more files |
+
+chromium (the largest history and the most data) is left out for now: about
+67 GB do not fit a standard GitHub runner.
 
 | Path | Contents |
 |---|---|
+| `repos.tsv` | The repositories, their URLs and pins |
+| `fetch-repos.sh` | Fetches the pinned history of each repository as `<name>.git` |
 | `run.sh` | Driver: setup, one validation run per tool, hyperfine timing, result JSON |
+| `merge.sh` | Merges the results of several jobs into one |
 | `scenarios.sh` | The scenarios and the per-repository parameters (ranges, files, patterns) |
 | `render.sh` | Renders a result JSON as a Markdown table |
 | `lib/prep.sh` | Untimed preparation steps (fresh copies, reset or dirty worktrees) |
 | `results/<version>.json`, `.md` | Results per version |
 
-## Running
+## On GitHub
+
+The workflow builds ferabido from the chosen branch and git 2.56.1 from its
+release tarball, then runs one job per repository and scenario group (`read`,
+`write`, `pack`) on a standard runner (4 CPUs, 16 GB), so that each stays within
+the six hours of a job; git and ferabido always run on the same runner. Inputs:
+repositories, groups, runs per scenario, and whether to publish. A push to a
+branch `bench-test/...` runs git.git once as a test of the workflow.
+
+The website takes `latest.json` from `bench-results` with its nightly build, or
+at once when the repository secret `WEBSITE_DISPATCH_TOKEN` (a token that may
+start workflows in ferabido/website) is set.
+
+## Running locally
 
 Requirements: `hyperfine`, `jq`, GNU `time` (`/usr/bin/time`), bash, coreutils,
-about 25 GB of disk for the three repositories and their worktrees.
+and disk for the repositories (linux alone about 6 GB) and their worktrees.
 
 ```sh
-mkdir -p ~/bench/repos && cd ~/bench/repos
-git clone --bare https://github.com/git/git.git git.git
-git clone --bare https://github.com/go-gitea/gitea.git gitea.git
-git clone --bare https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git linux.git
+bench/fetch-repos.sh --git /path/to/git-2.56.1/bin/git --dir ~/bench/repos git linux
 
 cargo build --release -p ferabido
 bench/run.sh --repos ~/bench/repos --ferabido target/release/ferabido \
