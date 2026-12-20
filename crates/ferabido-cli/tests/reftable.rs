@@ -51,7 +51,7 @@ impl Pair {
         let base = fx.home_dir().join("sides");
         // Names of the same length: paths in reflog messages (`clone`)
         // then give blocks of the same size.
-        let (git, ferabido) = (base.join("gitx"), base.join("ferabido"));
+        let (git, ferabido) = (base.join("git-side"), base.join("ferabido"));
         std::fs::create_dir_all(&git).unwrap();
         std::fs::create_dir_all(&ferabido).unwrap();
         Some(Pair {
