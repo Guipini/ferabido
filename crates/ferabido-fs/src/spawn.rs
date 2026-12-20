@@ -384,10 +384,30 @@ mod imp {
             {
                 return Some(r);
             }
-            let path = std::env::var_os("PATH")?;
-            std::env::split_paths(&path)
+            // `PATH` directories that hold a `git.exe`: a ferabido installed
+            // as `git.exe` has no `usr` and `etc` above it and is skipped.
+            let path = std::env::var_os("PATH").unwrap_or_default();
+            if let Some(r) = std::env::split_paths(&path)
                 .filter(|d| d.join("git.exe").is_file())
                 .find_map(|d| up(&d))
+            {
+                return Some(r);
+            }
+            // The standard locations, as for `sh.exe`: a Git for Windows
+            // that is not in `PATH` still provides its configuration and
+            // helpers (the credential manager).
+            let mut standard: Vec<PathBuf> = ["ProgramFiles", "ProgramW6432"]
+                .iter()
+                .filter_map(|v| std::env::var_os(v))
+                .map(|b| Path::new(&b).join("Git"))
+                .collect();
+            if let Some(b) = std::env::var_os("LOCALAPPDATA") {
+                standard.push(Path::new(&b).join("Programs").join("Git"));
+            }
+            standard
+                .into_iter()
+                .find(|d| is_root(d))
+                .map(|d| lexical_normalize(&d))
         })
         .as_deref()
     }

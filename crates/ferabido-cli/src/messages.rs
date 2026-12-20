@@ -106,6 +106,7 @@ pub mod rm;
 pub mod scalar;
 pub mod send_email;
 pub mod sequencer;
+pub mod setup;
 pub mod shell;
 pub mod shortlog;
 pub mod show_branch;
