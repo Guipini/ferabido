@@ -68,9 +68,11 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq libcurl4-openssl-dev libexpat1-dev gettext zlib1g-dev libssl-dev
-          curl -fsSL "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" | tar xJ
+          # Outside the checkout: git's Rust part must not see ferabido's
+          # Cargo workspace.
+          curl -fsSL "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" | tar xJ -C "$RUNNER_TEMP"
           # Relocatable: the bench jobs unpack it somewhere else.
-          make -C "git-$GIT_VERSION" -j"$(nproc)" prefix="$PWD/refgit" RUNTIME_PREFIX=YesPlease NO_TCLTK=1 all install >/dev/null
+          make -C "$RUNNER_TEMP/git-$GIT_VERSION" -j"$(nproc)" prefix="$PWD/refgit" RUNTIME_PREFIX=YesPlease NO_TCLTK=1 all install >/dev/null
       - name: Versions
         run: |
           target/release/ferabido --version
@@ -155,7 +157,7 @@ jobs:
 
   publish:
     needs: bench
-    if: always() && needs.bench.result != 'cancelled'
+    if: always() && (needs.bench.result == 'success' || needs.bench.result == 'failure')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
