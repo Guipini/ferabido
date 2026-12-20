@@ -61,6 +61,8 @@ crates/ferabido-fs/src/spawn.rs:std::env::current_exe  #734 self_exe: the ferabi
 crates/ferabido-fs/src/spawn.rs:std::env::set_var  #683 Git for Windows tools first in PATH, called once by the command line at start
 crates/ferabido-fs/src/spawn.rs:std::env::var_os  #683 reads PATH to put the tools of Git for Windows into it
 crates/ferabido-fs/src/spawn.rs:std::env::var_os  #734 PATH lookup of the Git for Windows installation (Windows); the child inherits that PATH
+crates/ferabido-fs/src/spawn.rs:std::env::var_os  #1006 standard locations of Git for Windows (%ProgramFiles%, %ProgramW6432%) when it is not in PATH (Windows)
+crates/ferabido-fs/src/spawn.rs:std::env::var_os  #1006 standard location of Git for Windows (%LOCALAPPDATA%\Programs) when it is not in PATH (Windows)
 crates/ferabido-fs/src/spawn.rs:std::env::var_os  #734 PATH lookup of the shell and programs a child is started from (Windows); the child inherits that PATH
 crates/ferabido-fs/src/spawn.rs:std::env::var_os  #734 PATH lookup of the shell and programs a child is started from (Windows); the child inherits that PATH
 crates/ferabido-fs/src/spawn.rs:std::env::var_os  #734 PATH lookup of the shell and programs a child is started from (Windows); the child inherits that PATH
