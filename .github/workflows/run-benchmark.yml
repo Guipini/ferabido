@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: MIT
+#
+# Ferabido vs. git benchmark (bench/), on GitHub-hosted runners, on request
+# only (Actions → Run benchmark → Run workflow).
+#
+# 1. build: ferabido (release) from the chosen ref and the reference git
+#    2.56.1 from its release tarball.
+# 2. bench: one job per repository of bench/repos.tsv and scenario group
+#    (read, write, pack), so that each fits the six hours of a job. Within a
+#    job git and ferabido run alternately on the same runner.
+# 3. publish: merges the results (bench/merge.sh) and commits them to the
+#    branch `bench-results`: results/<date>-<commit>.{json,md} and
+#    latest.{json,md}. The website reads latest.json when it is built
+#    (nightly, or at once when the secret WEBSITE_DISPATCH_TOKEN can start
+#    its workflow).
+name: Run benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: Repositories (comma-separated, from bench/repos.tsv)
+        default: git,linux,nixpkgs,homebrew-core,winget-pkgs
+      groups:
+        description: Scenario groups (read, write, pack)
+        default: read,write,pack
+      runs:
+        description: Timed runs per tool and scenario
+        default: "5"
+      publish:
+        description: Commit the result to bench-results (and so to the website)
+        type: boolean
+        default: true
+  # A push to bench-test/** is a smoke test of the workflow: git.git only,
+  # one run, nothing published.
+  push:
+    branches: ["bench-test/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: run-benchmark
+  cancel-in-progress: false
+
+env:
+  GIT_VERSION: 2.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build ferabido
+        run: cargo build --locked --release -p ferabido --bin ferabido
+      - name: Reference git (cache)
+        id: gitcache
+        uses: actions/cache@v4
+        with:
+          path: refgit
+          key: refgit-${{ env.GIT_VERSION }}-ubuntu-24.04-v2
+      - name: Build the reference git
+        if: steps.gitcache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libcurl4-openssl-dev libexpat1-dev gettext zlib1g-dev libssl-dev
+          curl -fsSL "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" | tar xJ
+          # Relocatable: the bench jobs unpack it somewhere else.
+          make -C "git-$GIT_VERSION" -j"$(nproc)" prefix="$PWD/refgit" RUNTIME_PREFIX=YesPlease NO_TCLTK=1 all install >/dev/null
+      - name: Versions
+        run: |
+          target/release/ferabido --version
+          refgit/bin/git version --build-options
+      - name: Bundle
+        run: |
+          mkdir -p tools
+          cp target/release/ferabido tools/
+          tar -czf tools/refgit.tar.gz refgit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tools
+          path: tools/
+          retention-days: 3
+      - name: Matrix
+        id: matrix
+        env:
+          REPOS: ${{ inputs.repos || 'git' }}
+          GROUP_LIST: ${{ inputs.groups || 'read,write,pack' }}
+        run: |
+          jq -cn --arg r "$REPOS" --arg g "$GROUP_LIST" '
+            {include: [($r | split(",") | map(gsub(" "; ""))[]) as $repo
+                       | ($g | split(",") | map(gsub(" "; ""))[]) as $group
+                       | {repo: $repo, group: $group}]}' >matrix.json
+          cat matrix.json
+          echo "matrix=$(cat matrix.json)" >>"$GITHUB_OUTPUT"
+
+  bench:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.build.outputs.matrix) }}
+    name: ${{ matrix.repo }} / ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tools
+          path: tools
+      - name: Prepare the runner
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq hyperfine jq time
+          # The large temporary disk of the runner holds repositories and work trees.
+          base=/mnt/bench
+          sudo mkdir -p "$base" && sudo chown "$USER" "$base"
+          df -h / /mnt
+          tar -xzf tools/refgit.tar.gz -C "$base"
+          install -m755 tools/ferabido "$base/ferabido"
+          echo "BENCH=$base" >>"$GITHUB_ENV"
+          # The suite writes commits in its scratch repositories.
+          git config --global user.name bench
+          git config --global user.email bench@ferabido.org
+      - name: Fetch ${{ matrix.repo }}
+        run: bench/fetch-repos.sh --git "$BENCH/refgit/bin/git" --dir "$BENCH/repos" "${{ matrix.repo }}"
+      - name: Run
+        env:
+          GROUP: ${{ matrix.group }}
+          RUNS: ${{ inputs.runs || '1' }}
+        run: |
+          case $GROUP in
+            read) only='status-.*,log-.*,rev-list-.*,fsck-connectivity,cat-file-batch-check,diff-stat,blame,grep' ;;
+            write) only='add-A,commit,checkout-.*,clone-local,fetch-noop,pull-ff' ;;
+            pack) only='index-pack,pack-objects,repack-ad,gc' ;;
+            *) echo "::error::unknown group $GROUP"; exit 1 ;;
+          esac
+          mkdir -p results
+          bench/run.sh --repos "$BENCH/repos" --work "$BENCH/work" \
+            --ferabido "$BENCH/ferabido" --git "$BENCH/refgit/bin/git" \
+            --ferabido-commit "$GITHUB_SHA" --repo-list "${{ matrix.repo }}" --only "$only" \
+            --runs "$RUNS" --warmup 1 --slow 60 --slow-runs 3 --timeout 3600 \
+            --out "results/${{ matrix.repo }}-$GROUP.json"
+          df -h /mnt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.repo }}-${{ matrix.group }}
+          path: results/
+          retention-days: 30
+
+  publish:
+    needs: bench
+    if: always() && needs.bench.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: parts
+          merge-multiple: true
+      - name: Merge
+        run: |
+          ls parts
+          stamp="$(date -u +%Y-%m-%d)-${GITHUB_SHA::8}"
+          echo "STAMP=$stamp" >>"$GITHUB_ENV"
+          bench/merge.sh --out "merged.json" parts/*.json
+          cat merged.md >>"$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: merged.*
+          retention-days: 90
+      - name: Commit to bench-results
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin bench-results; then
+            git worktree add -q pub FETCH_HEAD
+            git -C pub switch -q -c bench-results
+          else
+            git worktree add -q --detach pub
+            git -C pub switch -q --orphan bench-results
+            git -C pub rm -rq --cached . 2>/dev/null || true
+            find pub -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            printf '# Benchmark results\n\nWritten by the run-benchmark workflow; `latest.json` is what ferabido.org shows.\n' >pub/README.md
+          fi
+          mkdir -p pub/results
+          cp merged.json "pub/results/$STAMP.json"
+          cp merged.md "pub/results/$STAMP.md"
+          cp merged.json pub/latest.json
+          cp merged.md pub/latest.md
+          git -C pub add -A
+          git -C pub commit -q -m "Benchmark $STAMP (run ${{ github.run_id }})"
+          git -C pub push -q origin bench-results
+      - name: Rebuild the website
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "No WEBSITE_DISPATCH_TOKEN: the website picks the result up with its nightly build."
+            exit 0
+          fi
+          gh workflow run pages.yml -R ferabido/website

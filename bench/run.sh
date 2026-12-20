@@ -5,9 +5,9 @@
 #
 #   bench/run.sh --repos DIR --ferabido PATH --git PATH --out bench/results/<version>.json
 #
-# DIR holds bare clones named git.git, gitea.git and linux.git (missing ones are
-# skipped). Every scenario of bench/scenarios.sh runs once per tool as a
-# validation run (exit status, stdout checksum, peak RSS via /usr/bin/time -v)
+# DIR holds the bare repositories of bench/repos.tsv as <name>.git, as
+# bench/fetch-repos.sh makes them (missing ones are skipped). Every scenario
+# of bench/scenarios.sh runs once per tool as a validation run (exit status, stdout checksum, peak RSS via /usr/bin/time -v)
 # and is then timed with hyperfine (warm cache). The JSON result goes to --out,
 # the Markdown table (bench/render.sh) next to it with the suffix .md.
 #
@@ -22,7 +22,7 @@
 #   --only LIST        comma-separated scenarios to run; each item is a scenario
 #                      name or "<scenario>/<repo>" (extended regexes, matched
 #                      whole), e.g. --only fetch-noop,status-.*,log-L/linux
-#   --repo-list LIST   comma-separated repositories (default: git,gitea,linux)
+#   --repo-list LIST   comma-separated repositories (default: all of repos.tsv)
 #   --tool both|ferabido   time both tools (default) or only ferabido; with ferabido the
 #                      git side of every scenario comes from --baseline
 #   --baseline FILE    earlier result JSON of this suite (required with --tool ferabido)
@@ -48,7 +48,7 @@ die() {
 }
 
 repos='' ferabido='' git='' out='' work='' label='' ferabido_commit='' only='' check='' tool_sel=both baseline=''
-repo_list=git,gitea,linux runs=10 warmup=2 slow=60 slow_runs=3 timeout_s=1800 dirty_files=1000
+repo_list=git,linux,nixpkgs,homebrew-core,winget-pkgs runs=10 warmup=2 slow=60 slow_runs=3 timeout_s=1800 dirty_files=1000
 while (($#)); do
     case $1 in
     --repos) repos=$2 ;;
@@ -161,10 +161,47 @@ setup_repo() {
     bash "$bench_dir/lib/prep.sh" dirty "$DIRTY" "$BASE" "$dirty_files"
     [[ -s $OBJS ]] || "$git" -C "$BARE" rev-list --objects --all >"$OBJS"
     PACK=$(ls -S "$BARE"/objects/pack/*.pack | head -n 1)
+    setup_pull "$r"
     # Let racily clean index entries age, then settle both indexes.
     sleep 2
     "$git" -C "$WT" status >/dev/null
     "$git" -C "$DIRTY" status >/dev/null
+}
+
+# The repositories of pull-ff: $REMOTE, a hard-linked copy of the source
+# with branch `bench` at $PULL_NEW, and $BEHIND, a clone of it made when
+# `bench` was still at $PULL_OLD, so it lacks the objects of the release
+# step. Runs start from hard-linked copies of $BEHIND: its files are made
+# read-only (a tool writing one in place fails instead of changing it),
+# reflogs are off (they would be appended in place) and ctime is not
+# trusted (linking changes it on every file).
+setup_pull() {
+    local r=$1 old new
+    REMOTE=$work/remote/$r BEHIND=$work/behind/$r
+    # PULL_OLD and PULL_NEW from the parameter block of scenarios.sh.
+    read -r old new < <(
+        REPO=$r
+        # shellcheck disable=SC1090
+        source <(sed -n '/^case \$REPO in/,/^esac/p' "$bench_dir/scenarios.sh")
+        echo "${PULL_OLD:-} ${PULL_NEW:-}"
+    )
+    [[ -n $old && -n $new ]] || die "no PULL_OLD/PULL_NEW for $r"
+    [[ -f $BEHIND.ready ]] && return 0
+    log "setup: pull repositories for $r ($old -> $new)"
+    rm -rf "$REMOTE" "$BEHIND" "$BEHIND.ready"
+    mkdir -p "$work/remote" "$work/behind"
+    cp -al "$BARE" "$REMOTE"
+    "$git" -C "$REMOTE" update-ref refs/heads/bench "$old^{commit}"
+    "$git" clone -q --no-local --single-branch --branch bench --no-tags "$REMOTE" "$BEHIND"
+    "$git" -C "$REMOTE" update-ref refs/heads/bench "$new^{commit}"
+    "$git" -C "$BEHIND" config core.logAllRefUpdates false
+    "$git" -C "$BEHIND" config core.trustctime false
+    "$git" -C "$BEHIND" config pull.rebase false
+    "$git" -C "$BEHIND" config gc.auto 0
+    rm -rf "$BEHIND/.git/logs" "$BEHIND/.git/FETCH_HEAD"
+    "$git" -C "$BEHIND" status >/dev/null
+    find "$BEHIND" -type f -perm /222 -exec chmod a-w {} +
+    touch "$BEHIND.ready"
 }
 
 # ---------------------------------------------------------------- one run
