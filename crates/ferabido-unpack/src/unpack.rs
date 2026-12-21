@@ -818,7 +818,9 @@ pub fn plan(
         index,
         wt,
         opts,
-        result: Vec::with_capacity(new.len()),
+        // The entries below subtrees both trees share are kept from the
+        // index without being in `new`: room for whichever is more.
+        result: Vec::with_capacity(new.len().max(index.len())),
         update: Vec::new(),
         remove: Vec::new(),
         removed: HashSet::new(),

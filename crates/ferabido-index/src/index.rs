@@ -399,6 +399,9 @@ impl Index {
         let sorted = entries
             .windows(2)
             .all(|w| (&*w[0].path, w[0].stage) < (&*w[1].path, w[1].stage));
+        if sorted && self.entries.is_empty() {
+            return self.can_add_sorted_into_empty(entries, opts);
+        }
         let mut seen = std::collections::HashSet::new();
         if !sorted {
             seen.reserve(entries.len());
@@ -442,6 +445,32 @@ impl Index {
                         && !self
                             .dir_range(&e.path)
                             .any(|i| self.entries[i].stage == e.stage)))
+        })
+    }
+
+    /// [`Index::can_add_all`] for `entries` in index order into an empty
+    /// index, in one pass: a path at a stage that is a leading directory
+    /// of a later one is a string prefix of every path between the two
+    /// (the paths that start with it are one run in index order), so the
+    /// chain of entries whose paths are prefixes of the current one holds
+    /// every entry it can conflict with.
+    fn can_add_sorted_into_empty(&self, entries: &[Entry], opts: &AddOptions) -> bool {
+        let mut chain: Vec<&Entry> = Vec::new();
+        entries.iter().all(|e| {
+            if !(opts.skip_path_check || verify_path_mode(&e.path, e.mode, &opts.paths)) {
+                return false;
+            }
+            if opts.skip_df_check {
+                return true;
+            }
+            while chain.last().is_some_and(|p| !e.path.starts_with(&p.path)) {
+                chain.pop();
+            }
+            let conflict = chain
+                .iter()
+                .any(|p| p.stage == e.stage && e.path.get(p.path.len()) == Some(&b'/'));
+            chain.push(e);
+            !conflict
         })
     }
 
