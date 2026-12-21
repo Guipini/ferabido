@@ -230,6 +230,9 @@ pub fn refresh_stat(index: &mut Index, checker: &Checker) {
 /// [`refresh_stat`] on several threads unless `core.preloadIndex` is off.
 pub fn refresh_stat_repo(repo: &Repo, index: &mut Index, checker: &Checker) {
     let threads = crate::commands::status::preload_threads(repo);
+    if threads > 1 {
+        crate::small_pages_from_now();
+    }
     ferabido_porcelain::switch::refresh_stat_threads(index, checker, threads);
 }
 
