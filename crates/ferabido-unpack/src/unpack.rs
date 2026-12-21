@@ -1127,7 +1127,7 @@ fn three_way(
         index,
         wt,
         opts,
-        result: Vec::new(),
+        result: Vec::with_capacity(index.len()),
         update: Vec::new(),
         remove: Vec::new(),
         removed: HashSet::new(),

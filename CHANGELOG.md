@@ -19,6 +19,11 @@ of the workspace share one version.
 - `pull` no longer computes the merge base twice to tell that a
   fast-forward is not "already up to date", and `merge` reuses merge bases
   it computed for the same commits.
+- `merge` (and so `pull`) in large work trees: the index refresh before
+  the merge looks at the files on several threads (`core.preloadIndex`),
+  and the new index is built without growing and re-sorting it entry by
+  entry. On winget-pkgs (545,000 files), a fast-forward merge went from
+  4.8 s to 1.0 s (git: 0.85 s).
 
 ## [0.1.2] - 2026-12-20
 

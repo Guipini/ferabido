@@ -548,6 +548,11 @@ impl Checker {
         }
     }
 
+    /// Makes room for `n` more [`Checker::note_uptodate`] calls.
+    pub fn reserve_uptodate(&self, n: usize) {
+        self.uptodate.borrow_mut().reserve(n);
+    }
+
     /// Marks `entry` as up to date: its file was just found unchanged, or
     /// written, with the stat data the entry records. [`Checker::check`]
     /// and the racy smudging then take it as unchanged while the entry
