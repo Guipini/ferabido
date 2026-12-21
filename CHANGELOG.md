@@ -29,6 +29,13 @@ of the workspace share one version.
   and marks every file it refreshed, and both used to copy each path
   again. A fast-forward merge on winget-pkgs needs 650 MB instead of
   810 MB, which also saves time where memory is tight.
+- `merge` (and so `pull`) in large work trees no longer uses transparent
+  huge pages once the threaded refresh starts (as `status` already did):
+  with little free memory they cost compaction and reclaim. Rebuilding
+  the index after the merge checks file/directory conflicts in one pass
+  instead of one search per directory, and reading an index hashes each
+  entry's stat data word-wise. On a GitHub runner (4 CPUs), `pull
+  --ff-only` on winget-pkgs went from 1.52x git's time to 0.93x.
 
 ## [0.1.2] - 2026-12-20
 
