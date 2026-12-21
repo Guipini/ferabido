@@ -8,6 +8,18 @@ of the workspace share one version.
 
 ## [Unreleased]
 
+### Fixed
+
+- `pull` and `fetch` in large repositories: the check for new submodule
+  commits is skipped when no submodule is configured (as git does), diffs
+  merges as a combined diff (a gitlink counts only where it differs from
+  every parent, as in git) and looks tree entries up by name instead of
+  searching each directory. On nixpkgs, `pull --ff-only` 200 commits behind
+  went from 23 s to 3 s (git: 3.6 s).
+- `pull` no longer computes the merge base twice to tell that a
+  fast-forward is not "already up to date", and `merge` reuses merge bases
+  it computed for the same commits.
+
 ## [0.1.2] - 2026-12-20
 
 ### Added

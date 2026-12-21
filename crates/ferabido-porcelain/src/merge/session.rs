@@ -562,6 +562,7 @@ pub fn run<H: Host>(host: &mut H, options: Options, heads: Vec<Head>) -> Result<
         made_by: None,
         stash: None,
         trim_final: false,
+        bases: Vec::new(),
     };
     s.merge(heads)
 }
@@ -582,6 +583,10 @@ struct Session<'h, H: Host> {
     /// title or the shortlog): a commit without an editor drops it, as
     /// git does.
     trim_final: bool,
+    /// Merge bases computed so far, by the pair asked for: each is a walk
+    /// of the history, and a fast-forward asks for the same pair up to
+    /// three times (which heads are independent, then the bases).
+    bases: Vec<((ObjectId, ObjectId), Vec<ObjectId>)>,
 }
 
 impl<H: Host> Session<'_, H> {
@@ -639,13 +644,42 @@ impl<H: Host> Session<'_, H> {
     /// The commits of `tips` that are not ancestors of another one, in
     /// their order.
     fn independent(&mut self, tips: &[ObjectId]) -> Result<Vec<ObjectId>, H::Error> {
-        let r = strategy::independent(&self.commits(), tips);
-        r.map_err(|e| self.fatal_err(&e))
+        let mut out = Vec::new();
+        'outer: for (i, a) in tips.iter().enumerate() {
+            for (j, b) in tips.iter().enumerate() {
+                if i == j || a == b {
+                    continue;
+                }
+                if self.is_ancestor(a, b)? {
+                    continue 'outer;
+                }
+            }
+            out.push(*a);
+        }
+        Ok(out)
+    }
+
+    /// Whether `a` is an ancestor of `b`: a merge base of the two, which
+    /// the bases of either order tell.
+    fn is_ancestor(&mut self, a: &ObjectId, b: &ObjectId) -> Result<bool, H::Error> {
+        if let Some((_, bases)) = self
+            .bases
+            .iter()
+            .find(|((x, y), _)| (x, y) == (a, b) || (x, y) == (b, a))
+        {
+            return Ok(bases.contains(a));
+        }
+        Ok(self.merge_bases(a, b)?.contains(a))
     }
 
     fn merge_bases(&mut self, a: &ObjectId, b: &ObjectId) -> Result<Vec<ObjectId>, H::Error> {
+        if let Some((_, bases)) = self.bases.iter().find(|((x, y), _)| (x, y) == (a, b)) {
+            return Ok(bases.clone());
+        }
         let r = ferabido_merge::merge_bases(&self.commits(), a, b);
-        r.map_err(|e| self.fatal_err(&e))
+        let bases = r.map_err(|e| self.fatal_err(&e))?;
+        self.bases.push(((*a, *b), bases.clone()));
+        Ok(bases)
     }
 
     fn not_possible_ff(&mut self) -> H::Error {
