@@ -36,6 +36,7 @@ use std::fs::Metadata;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use ferabido_hash::{HashKind, ObjectId, hash_object};
 use ferabido_index::{Entry, Index, Mode, Stat, Time};
@@ -508,8 +509,12 @@ pub struct Checker {
     /// the blob, mode and stat data the entry had then. An entry that
     /// still has them is taken as unchanged without looking at the file
     /// again, like git's in-core "up to date" mark.
-    uptodate: RefCell<HashMap<Vec<u8>, (ObjectId, u32, Stat)>>,
+    uptodate: RefCell<HashMap<Arc<[u8]>, Mark>>,
 }
+
+/// What an up-to-date or verified mark records: the blob, the mode and
+/// the stat data.
+type Mark = (ObjectId, u32, Stat);
 
 impl std::fmt::Debug for Checker {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -561,7 +566,7 @@ impl Checker {
     pub fn note_uptodate(&self, entry: &Entry) {
         self.uptodate
             .borrow_mut()
-            .insert(entry.path().to_vec(), (entry.id, entry.mode.0, entry.stat));
+            .insert(entry.shared_path(), (entry.id, entry.mode.0, entry.stat));
     }
 
     /// Whether `entry` was marked with [`Checker::note_uptodate`] and still

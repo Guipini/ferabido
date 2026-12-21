@@ -280,7 +280,7 @@ fn parse_entries(
             path.extend_from_slice(&body[pos..pos + nul]);
             pos += nul + 1;
             prev_path.clone_from(&path);
-            path
+            std::sync::Arc::<[u8]>::from(path)
         } else {
             let rest = &body[pos..];
             let len = if name_len < usize::from(bits::NAME_MASK) {
@@ -293,7 +293,7 @@ fn parse_entries(
                     .position(|&b| b == 0)
                     .ok_or(Error::Corrupt("unterminated path"))?
             };
-            let path = rest[..len].to_vec();
+            let path = std::sync::Arc::<[u8]>::from(&rest[..len]);
             // 1 to 8 NUL bytes pad the entry to a multiple of eight.
             let entry_len = (pos - start + len + 8) & !7;
             if start + entry_len > body.len() {
@@ -308,7 +308,7 @@ fn parse_entries(
             id,
             flags,
             stage,
-            path: path.into_boxed_slice(),
+            path,
             base: 0,
             fsm_valid: false,
             read_stat: crate::entry::stat_signature(&stat),
