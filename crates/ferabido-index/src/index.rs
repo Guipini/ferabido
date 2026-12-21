@@ -281,7 +281,7 @@ impl Index {
     /// [`AddOptions::ok_to_replace`] removes those entries).
     pub fn add(&mut self, entry: Entry, opts: AddOptions) -> Result<(), AddError> {
         if !opts.skip_path_check && !verify_path_mode(&entry.path, entry.mode, &opts.paths) {
-            return Err(AddError::InvalidPath(entry.path.into_vec()));
+            return Err(AddError::InvalidPath(entry.path.to_vec()));
         }
         let stage = entry.stage;
         if !opts.skip_df_check {
@@ -299,7 +299,7 @@ impl Index {
                 .collect();
             if !files.is_empty() || !below.is_empty() {
                 if !opts.ok_to_replace {
-                    return Err(AddError::FileDirectoryConflict(entry.path.into_vec()));
+                    return Err(AddError::FileDirectoryConflict(entry.path.to_vec()));
                 }
                 let mut doomed: Vec<usize> = files.into_iter().chain(below).collect();
                 doomed.sort_unstable();
@@ -423,7 +423,7 @@ impl Index {
                 Some(p) if p.stage == e.stage => p
                     .path
                     .iter()
-                    .zip(&e.path)
+                    .zip(e.path.iter())
                     .take_while(|(a, b)| a == b)
                     .count(),
                 _ => 0,

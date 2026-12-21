@@ -24,6 +24,11 @@ of the workspace share one version.
   and the new index is built without growing and re-sorting it entry by
   entry. On winget-pkgs (545,000 files), a fast-forward merge went from
   4.8 s to 1.0 s (git: 0.85 s).
+- Index entries share their path between copies, and the in-process
+  "up to date" marks share it too: a merge copies every entry it keeps
+  and marks every file it refreshed, and both used to copy each path
+  again. A fast-forward merge on winget-pkgs needs 650 MB instead of
+  810 MB, which also saves time where memory is tight.
 
 ## [0.1.2] - 2026-12-20
 

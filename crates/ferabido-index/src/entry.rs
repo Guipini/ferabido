@@ -186,7 +186,9 @@ pub struct Entry {
     /// Flags besides the stage.
     pub flags: Flags,
     pub(crate) stage: Stage,
-    pub(crate) path: Box<[u8]>,
+    /// Shared: copies of an entry (a merge keeps most entries as they
+    /// are) share the path instead of allocating it again.
+    pub(crate) path: std::sync::Arc<[u8]>,
     /// Split index: 1 + the position of the shared index entry this one
     /// came from, 0 for an entry the shared index does not have. Not part
     /// of the entry's value (ignored by `==`).
@@ -255,7 +257,7 @@ impl Entry {
             id,
             flags: Flags::default(),
             stage,
-            path: path.into().into_boxed_slice(),
+            path: path.into().into(),
             base: 0,
             fsm_valid: false,
             read_stat: 0,
@@ -284,11 +286,17 @@ impl Entry {
         &self.path
     }
 
+    /// The path, shared with this entry (no copy).
+    #[must_use]
+    pub fn shared_path(&self) -> std::sync::Arc<[u8]> {
+        std::sync::Arc::clone(&self.path)
+    }
+
     /// The same entry under another path (`core.ignoreCase`: a new entry
     /// takes the spelling the index already uses for its directory).
     #[must_use]
     pub fn with_path(mut self, path: impl Into<Vec<u8>>) -> Entry {
-        self.path = path.into().into_boxed_slice();
+        self.path = path.into().into();
         self
     }
 
