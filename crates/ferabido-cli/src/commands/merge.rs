@@ -764,7 +764,7 @@ impl Session<'_> {
         let lock = LockFile::acquire(&index_path, &repo.index_lock_options()).map_err(lock_failed)?;
         let (mut index, mtime) = repo.read_index_sparse()?;
         let checker = repo.checker(mtime)?;
-        crate::switch_branch::refresh_stat(&mut index, &checker);
+        crate::switch_branch::refresh_stat_repo(repo, &mut index, &checker);
         let mut excludes = crate::commands::add::build_excludes(repo, &work_tree);
         let wt = Worktree {
             root: &work_tree,
@@ -1127,7 +1127,7 @@ impl session::Host for Session<'_> {
         let root = repo.work_tree()?;
         let (mut index, mtime) = repo.read_index()?;
         let checker = repo.checker(mtime)?;
-        crate::switch_branch::refresh_stat(&mut index, &checker);
+        crate::switch_branch::refresh_stat_repo(repo, &mut index, &checker);
         let mut snapshot = index.clone();
         let mut dirty = Vec::new();
         for (pos, e) in index.entries().iter().enumerate() {

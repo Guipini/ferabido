@@ -342,6 +342,18 @@ impl Index {
             }
             return Ok(());
         }
+        // Into an empty index without extensions to keep up, entries in
+        // index order are the result as they are.
+        if self.entries.is_empty()
+            && self.tree.is_none()
+            && self.untracked.is_none()
+            && entries
+                .windows(2)
+                .all(|w| (&*w[0].path, w[0].stage) < (&*w[1].path, w[1].stage))
+        {
+            self.entries = entries;
+            return Ok(());
+        }
         let mut new = Vec::new();
         for entry in entries {
             self.invalidate_path(&entry.path);

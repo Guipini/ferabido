@@ -99,6 +99,7 @@ pub fn refresh_stat_threads(index: &mut Index, checker: &Checker, threads: usize
     } else {
         Vec::new()
     };
+    checker.reserve_uptodate(index.len());
     for pos in 0..index.len() {
         let e = &index.entries()[pos];
         if e.stage() != Stage::MERGED
