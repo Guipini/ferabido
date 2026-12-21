@@ -718,7 +718,9 @@ pub fn run(ctx: &mut Context, argv: &[String]) -> CmdResult {
         .collect();
     let all_commits = commits.len() == merge_heads.len();
     let can_ff = all_commits && commits.len() == 1 && is_ancestor(&repo, &head, &commits[0])?;
-    let up_to_date = all_commits && {
+    // A commit HEAD is an ancestor of, but not HEAD itself, cannot also be
+    // an ancestor of HEAD: no second walk of the history then.
+    let up_to_date = all_commits && if can_ff { commits[0] == head } else {
         let mut all = true;
         for c in &commits {
             all &= is_ancestor(&repo, c, &head)?;

@@ -140,17 +140,17 @@ fn changed_submodules(
         };
         let Ok(tree) = commit.tree() else { continue };
         let parents = commit.parents().unwrap_or_default();
-        let mut found = Vec::new();
-        if parents.is_empty() {
-            gitlink_changes(repo, None, Some(&tree), b"", &mut found);
-        }
-        for p in &parents {
-            let ptree = match repo.read_object(p) {
+        // As a combined diff (git's diff_tree_combined_merge): a merge
+        // changes a gitlink only where it differs from every parent.
+        let ptrees: Vec<Option<ObjectId>> = parents
+            .iter()
+            .map(|p| match repo.read_object(p) {
                 Some(Object::Commit(pc)) => pc.tree().ok(),
                 _ => None,
-            };
-            gitlink_changes(repo, ptree.as_ref(), Some(&tree), b"", &mut found);
-        }
+            })
+            .collect();
+        let mut found = Vec::new();
+        combined_gitlink_changes(repo, &ptrees, &tree, b"", &mut found);
         if found.is_empty() {
             continue;
         }
@@ -228,32 +228,69 @@ pub(crate) fn gitlink_changes(
     base: &[u8],
     out: &mut Vec<(Vec<u8>, ObjectId)>,
 ) {
-    if old == new {
+    let Some(new) = new else { return };
+    let olds: Vec<Option<ObjectId>> = vec![old.copied()];
+    combined_gitlink_changes(repo, &olds, new, base, out);
+}
+
+/// Gitlinks of `new` that differ from the same path in every one of
+/// `parents` (all of them, as in a combined diff of a merge; none: every
+/// gitlink of `new`), with their full paths. Only directories that differ
+/// from every parent are read.
+pub(crate) fn combined_gitlink_changes(
+    repo: &Repo,
+    parents: &[Option<ObjectId>],
+    new: &ObjectId,
+    base: &[u8],
+    out: &mut Vec<(Vec<u8>, ObjectId)>,
+) {
+    if parents.iter().any(|p| p.as_ref() == Some(new)) {
         return;
     }
-    let olds = tree_entries(repo, old);
-    for e in tree_entries(repo, new) {
-        let before = olds.iter().find(|o| o.name == e.name);
+    // Only trees and gitlinks matter; looked up by name, as a large
+    // directory (thousands of entries) made a linear search quadratic.
+    let parent_entries: Vec<Vec<ferabido_object::TreeEntry>> = parents
+        .iter()
+        .map(|p| tree_entries(repo, p.as_ref()))
+        .collect();
+    let maps: Vec<HashMap<&[u8], &ferabido_object::TreeEntry>> = parent_entries
+        .iter()
+        .map(|entries| {
+            entries
+                .iter()
+                .filter(|o| matches!(o.mode.object_kind(), ObjectKind::Commit | ObjectKind::Tree))
+                .map(|o| (o.name.as_slice(), o))
+                .collect()
+        })
+        .collect();
+    for e in tree_entries(repo, Some(new)) {
+        let kind = e.mode.object_kind();
+        if !matches!(kind, ObjectKind::Commit | ObjectKind::Tree) {
+            continue;
+        }
+        let before: Vec<Option<&ferabido_object::TreeEntry>> = maps
+            .iter()
+            .map(|m| m.get(e.name.as_slice()).copied())
+            .collect();
         let mut path = base.to_vec();
         path.extend_from_slice(&e.name);
-        match e.mode.object_kind() {
-            ObjectKind::Commit => {
-                let same = before
-                    .is_some_and(|b| b.mode.object_kind() == ObjectKind::Commit && b.oid == e.oid);
-                if !same {
-                    out.push((path, e.oid));
-                }
+        if kind == ObjectKind::Commit {
+            let same_in_one = before.iter().any(|b| {
+                b.is_some_and(|b| b.mode.object_kind() == ObjectKind::Commit && b.oid == e.oid)
+            });
+            if !same_in_one {
+                out.push((path, e.oid));
             }
-            ObjectKind::Tree => {
-                let prev = before
-                    .filter(|b| b.mode.object_kind() == ObjectKind::Tree)
-                    .map(|b| b.oid);
-                if prev != Some(e.oid) {
-                    path.push(b'/');
-                    gitlink_changes(repo, prev.as_ref(), Some(&e.oid), &path, out);
-                }
-            }
-            _ => {}
+        } else {
+            let prevs: Vec<Option<ObjectId>> = before
+                .iter()
+                .map(|b| {
+                    b.filter(|b| b.mode.object_kind() == ObjectKind::Tree)
+                        .map(|b| b.oid)
+                })
+                .collect();
+            path.push(b'/');
+            combined_gitlink_changes(repo, &prevs, &e.oid, &path, out);
         }
     }
 }
@@ -286,6 +323,18 @@ struct Task {
     wanted: Vec<ObjectId>,
 }
 
+/// Whether a submodule is configured in `.gitmodules` (of the work tree,
+/// the index or `HEAD`) or a submodule repository lives in
+/// `$GIT_DIR/modules`: only then can new commits change one that matters.
+fn may_have_submodules(repo: &Repo) -> bool {
+    let index = repo.read_index().ok().map(|(i, _)| i);
+    let configured = ferabido_porcelain::submodule::read_gitmodules(repo, index.as_ref())
+        .map_or(true, |(gm, _)| !gm.is_empty());
+    configured
+        || std::fs::read_dir(repo.setup.git_dir.join("modules"))
+            .is_ok_and(|mut d| d.next().is_some())
+}
+
 /// Fetch the submodules after the superproject fetched `new` (the refs
 /// were `old` before). Returns the exit code contribution (1 when a
 /// submodule fetch failed).
@@ -298,7 +347,14 @@ pub fn fetch(repo: &Repo, opts: &Options, old: &[ObjectId], new: &[ObjectId]) ->
         .or(opts.default)
         .unwrap_or(FetchRecurse::OnDemand);
     let objects = Objects::open(&repo.setup);
-    let changed = changed_submodules(repo, &objects, new, old);
+    // As git: no history walk when no submodule is configured and none
+    // was absorbed into $GIT_DIR/modules (a fetch of a large repository
+    // without submodules spent seconds diffing the new commits).
+    let changed = if may_have_submodules(repo) {
+        changed_submodules(repo, &objects, new, old)
+    } else {
+        Vec::new()
+    };
     let jobs = match opts.jobs {
         Some(n) => n,
         None => config
