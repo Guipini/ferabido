@@ -386,6 +386,40 @@ fn file_directory_conflicts() {
 }
 
 #[test]
+fn add_all_into_empty_matches_single_adds() {
+    let kind = HashKind::Sha1;
+    let replace = AddOptions {
+        ok_to_replace: true,
+        skip_path_check: true,
+        ..AddOptions::default()
+    };
+    let cases: &[&[(&str, u8)]] = &[
+        &[("a", 0), ("a-b", 0), ("a.c", 0), ("a/c", 0)],
+        &[("a", 0), ("a-b/x", 0), ("a/c/d", 0), ("b", 0)],
+        &[("a", 2), ("a-b", 0), ("a/c", 3)],
+        &[("a", 1), ("a/c", 1), ("ab/c", 1)],
+        &[("d/e", 0), ("d/e/f", 0)],
+        &[("x/y", 0), ("x/yz", 0), ("x/z/w", 0)],
+    ];
+    for case in cases {
+        let entries: Vec<Entry> = case.iter().map(|(p, s)| entry(kind, p, *s)).collect();
+        let mut one = Index::new(kind);
+        for e in entries.clone() {
+            one.add(e, replace).unwrap();
+        }
+        let mut all = Index::new(kind);
+        all.add_all(entries, replace).unwrap();
+        let paths = |i: &Index| -> Vec<(Vec<u8>, Stage)> {
+            i.entries()
+                .iter()
+                .map(|e| (e.path().to_vec(), e.stage()))
+                .collect()
+        };
+        assert_eq!(paths(&all), paths(&one), "{case:?}");
+    }
+}
+
+#[test]
 fn edits_invalidate_cache_tree() {
     let kind = HashKind::Sha1;
     let mut index = sample(kind);
