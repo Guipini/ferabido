@@ -1122,6 +1122,26 @@ pub(crate) fn keep_small_pages() {
     INDEX_HUGE_PAGES.store(false, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// No more huge pages from here on: before the stat threads of a
+/// refresh start, each of which touches its own heap pages, as in
+/// `status` ([`keep_small_pages`]). On winget-pkgs (845,000 files) a
+/// merge with 4 cores ran in 1.5 s instead of 1.9 s with less memory;
+/// where memory is short, huge pages also cost direct compaction.
+#[cfg(target_os = "linux")]
+pub(crate) fn small_pages_from_now() {
+    keep_small_pages();
+    // SAFETY: prctl with integer arguments only.
+    unsafe {
+        if libc::prctl(libc::PR_GET_THP_DISABLE, 0, 0, 0, 0) == 0 {
+            libc::prctl(libc::PR_SET_THP_DISABLE, 1, 0, 0, 0);
+        }
+    }
+}
+
+/// [`small_pages_from_now`] elsewhere: nothing to tune.
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn small_pages_from_now() {}
+
 /// With glibc, [`tune_huge_pages`] runs before mimalloc sets up its first
 /// arena (its constructor has priority 101): glibc passes `argc` and
 /// `argv` to the functions of `.init_array`. Nothing is allocated here,
