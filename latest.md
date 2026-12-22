@@ -4,7 +4,7 @@
 - git: git version 2.56.1 (reference build)
 - Machine: runnervmdxvd2, AMD EPYC 7763 64-Core Processor, 4 CPUs, 16 GB RAM, kernel 7.0.0-1020-azure, CPU governor unknown
 - hyperfine 1.18.0, warm cache, 5 runs after 1 warmups (3 runs without warmup when one validation run takes over 60 s); 1000 files dirty for status-dirty, add-A, commit
-- Run 2026-12-22T11:06:06Z – 2026-12-22T13:29:32Z
+- Run 2026-12-22T11:06:06Z – 2026-12-22T14:35:50Z
 
 Times are hyperfine medians (wall clock); CPU is mean user + system time per run; RSS is the peak resident set size of one validation run (`/usr/bin/time -v`). Ratio = ferabido / git (below 1 means ferabido is faster).
 
@@ -86,6 +86,19 @@ Times are hyperfine medians (wall clock); CPU is mean user + system time per run
 | pack-objects | nixpkgs | 35.26 s | 23.46 s | 0.67× | 37.32 s | 40.61 s | 4.5 GB | 4.7 GB | 5 | ok |
 | repack-ad | nixpkgs | 381 s | 176 s | 0.46× | 380 s | 312 s | 6.3 GB | 4 GB | 3 | ok |
 | gc | nixpkgs | 395 s | 185 s | 0.47× | 393 s | 319 s | 6.3 GB | 4 GB | 3 | ok |
+| status-clean | nixpkgs | 388 ms | 261 ms | 0.67× | 524 ms | 687 ms | 27 MB | 60 MB | 5 | ok |
+| status-dirty | nixpkgs | 399 ms | 272 ms | 0.68× | 530 ms | 716 ms | 26 MB | 76 MB | 5 | ok |
+| log-oneline | nixpkgs | 9.11 s | 6.89 s | 0.76× | 9.08 s | 6.9 s | 976 MB | 1.2 GB | 5 | ok |
+| log-p-200 | nixpkgs | 54 ms | 49 ms | 0.91× | 54 ms | 49 ms | 211 MB | 237 MB | 5 | ok |
+| log-L | nixpkgs | 10.54 s | 9.54 s | 0.91× | 10.52 s | 9.6 s | 2.6 GB | 2.4 GB | 5 | ok |
+| rev-list-objects | nixpkgs | 127 s | 82.89 s | 0.65× | 126 s | 83.67 s | 3.8 GB | 3.6 GB | 3 | ok |
+| fsck-connectivity | nixpkgs | 136 s | 101 s | 0.74× | 135 s | 382 s | 4.2 GB | 2.4 GB | 3 | ok |
+| cat-file-batch-check | nixpkgs | 13.02 s | 7.93 s | 0.61× | 13.01 s | 7.92 s | 3 GB | 3.4 GB | 5 | ok |
+| diff-stat | nixpkgs | 820 ms | 684 ms | 0.83× | 817 ms | 705 ms | 499 MB | 634 MB | 5 | ok |
+| blame | nixpkgs | 4.14 s | 3.68 s | 0.89× | 4.14 s | 3.69 s | 1.5 GB | 1.6 GB | 5 | ok |
+| log-path | nixpkgs | 4.3 s | 3.13 s | 0.73× | 4.27 s | 3.16 s | 1.8 GB | 1.6 GB | 5 | ok |
+| rev-list-count-dir | nixpkgs | 53.63 s | 25.81 s | 0.48× | 53.15 s | 25.91 s | 2.4 GB | 2.8 GB | 5 | ok |
+| grep | nixpkgs | 478 ms | 173 ms | 0.36× | 1.25 s | 600 ms | 39 MB | 117 MB | 5 | ok |
 | fetch-noop | nixpkgs | 26 ms | 10 ms | 0.38× | 26 ms | 9 ms | 26 MB | 21 MB | 5 | ok |
 | clone-local | nixpkgs | 5.16 s | 3.53 s | 0.68× | 4.87 s | 4.91 s | 395 MB | 390 MB | 5 | ok |
 | checkout-full | nixpkgs | 5.08 s | 3.79 s | 0.75× | 4.85 s | 5.59 s | 395 MB | 465 MB | 5 | ok |
