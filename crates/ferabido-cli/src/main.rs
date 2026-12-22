@@ -161,6 +161,7 @@ mod tracking;
 mod tree_changes;
 mod untracked;
 mod untracked_cache;
+mod wait;
 mod worktrees;
 mod wt_status;
 
@@ -1329,6 +1330,7 @@ fn main() {
         not(test)
     ))]
     mimalloc_environment::restore();
+    let waited = wait::for_command();
     let start = std::time::Instant::now();
     #[cfg(all(target_os = "linux", not(target_env = "gnu")))]
     {
@@ -1373,7 +1375,11 @@ fn main() {
     ferabido_fs::cwd::record();
     refs_support::init_reftable_defaults();
     #[allow(unused_mut)]
-    let mut args: Vec<String> = std::env::args_os().map(argv::to_string).collect();
+    let mut args: Vec<String> = waited
+        .unwrap_or_else(|| std::env::args_os().collect())
+        .into_iter()
+        .map(argv::to_string)
+        .collect();
     #[cfg(windows)]
     take_dashed_argv0(&mut args);
     #[cfg(windows)]
