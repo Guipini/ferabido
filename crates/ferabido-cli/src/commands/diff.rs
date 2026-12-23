@@ -267,7 +267,7 @@ pub fn run(ctx: &mut Context, argv: &[String]) -> CmdResult {
     let repo = repo;
     let mut unmerged = Vec::new();
     // The index needs no refresh: all files matched their stat data.
-    let mut stat_fresh = false;
+    let mut stale: Option<Vec<Vec<u8>>> = None;
     // Files whose contents matched their entries: a refresh needs no hashing.
     let mut stat_only: Vec<Vec<u8>> = Vec::new();
     if trees.len() > 2 && !cached {
@@ -302,8 +302,8 @@ pub fn run(ctx: &mut Context, argv: &[String]) -> CmdResult {
                 stat_only: Default::default(),
                 preload: crate::commands::status::preload_threads(&repo),
             };
-            let (mut pairs, fresh) = collect::files_with_freshness(&index, &pathspec, &wt, false)?;
-            stat_fresh = fresh;
+            let (mut pairs, paths) = collect::files_with_freshness(&index, &pathspec, &wt, false)?;
+            stale = paths;
             unmerged = collect::unmerged(&index, &pathspec, &wt)?;
             // --ita-visible-in-index: intent-to-add entries are empty files
             // in the index, so the work tree file is a modification.
@@ -414,8 +414,8 @@ pub fn run(ctx: &mut Context, argv: &[String]) -> CmdResult {
     crate::submodules::IgnoreRules::drop_ignored(&repo, &mut pairs, opts.ignore_submodules()?, true)?;
     diff::attr_retain(&repo, &mut pairs, attr_filter)?;
     diff::retain_max_depth(&mut pairs, &pathspec, depth);
-    if !cached && trees.is_empty() && !stat_fresh {
-        auto_refresh_index(&repo, &stat_only);
+    if !cached && trees.is_empty() && stale.as_ref().is_none_or(|paths| !paths.is_empty()) {
+        auto_refresh_index(&repo, &stat_only, stale.as_deref());
     }
     let index_read = trees.len() != 2;
     page(ctx, Some(&repo), &opts)?;
@@ -443,8 +443,10 @@ pub fn run(ctx: &mut Context, argv: &[String]) -> CmdResult {
 
 /// `diff.autoRefreshIndex` (on by default): before comparing the index
 /// with the work tree, the cached stat data of files whose contents did not change is
-/// updated and the index written back, if it can be locked.
-fn auto_refresh_index(repo: &Repo, known: &[Vec<u8>]) {
+/// updated and the index written back, if it can be locked. `known` are
+/// files found unchanged in content; `stale`, when known, holds the only
+/// paths that need looking at.
+fn auto_refresh_index(repo: &Repo, known: &[Vec<u8>], stale: Option<&[Vec<u8>]>) {
     use ferabido_worktree::stat::Status;
     let on = repo
         .config
@@ -466,13 +468,19 @@ fn auto_refresh_index(repo: &Repo, known: &[Vec<u8>]) {
     let known: std::collections::HashSet<&[u8]> = known.iter().map(Vec::as_slice).collect();
     // The `lstat` data of all files, gathered on several threads
     // (`core.preloadIndex`); files not examined there are looked at here.
-    let metas = checker.preload(
-        index.entries(),
-        crate::commands::status::preload_threads(repo),
-    );
+    let metas = match stale {
+        Some(_) => vec![None; index.len()],
+        None => checker.preload(
+            index.entries(),
+            crate::commands::status::preload_threads(repo),
+        ),
+    };
+    let stale: Option<std::collections::HashSet<&[u8]>> =
+        stale.map(|paths| paths.iter().map(Vec::as_slice).collect());
     for (pos, meta) in metas.iter().enumerate() {
         let e = &index.entries()[pos];
-        if e.stage().is_conflict()
+        if stale.as_ref().is_some_and(|paths| !paths.contains(e.path()))
+            || e.stage().is_conflict()
             || e.flags.skip_worktree
             || e.flags.assume_valid
             || e.flags.intent_to_add
@@ -482,7 +490,7 @@ fn auto_refresh_index(repo: &Repo, known: &[Vec<u8>]) {
         }
         let status = match meta {
             // Hashed when the diff was made: only the stat data is new.
-            Some(_) if known.contains(e.path()) => Ok(Status::StatOnly),
+            _ if known.contains(e.path()) => Ok(Status::StatOnly),
             Some(meta) => checker.check_stat(e, meta),
             None => checker.check(e),
         };

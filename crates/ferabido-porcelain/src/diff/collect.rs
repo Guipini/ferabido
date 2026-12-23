@@ -860,20 +860,23 @@ pub fn files(
     files_stage(index, ps, wt, skip_deleted, 2)
 }
 
-/// [`files`], and whether the stat data of the index is fresh: every file
-/// was examined up front ([`WorkTree::preload`]) and matched its entry by
-/// its `lstat` data alone, without being racily clean. A refresh of the
-/// index (`diff.autoRefreshIndex`) then has nothing to update. `false`
-/// when unsure.
+/// The paths whose stat data may need a refresh; `None` when any may.
+pub type Stale = Option<Vec<Vec<u8>>>;
+
+/// [`files`], and the paths whose stat data in the index may need a refresh
+/// (`diff.autoRefreshIndex`): every file was examined up front
+/// ([`WorkTree::preload`]), and the others matched their entry by their
+/// `lstat` data alone, without being racily clean. `None` when unsure:
+/// any path may need it.
 pub fn files_with_freshness(
     index: &Index,
     ps: &Pathspec,
     wt: &WorkTree<'_>,
     skip_deleted: bool,
-) -> Result<(Vec<Pair>, bool), Die> {
-    let mut fresh = true;
-    let pairs = files_impl(index, ps, wt, skip_deleted, 2, &mut fresh)?;
-    Ok((pairs, fresh))
+) -> Result<(Vec<Pair>, Stale), Die> {
+    let mut stale = Some(Vec::new());
+    let pairs = files_impl(index, ps, wt, skip_deleted, 2, &mut stale)?;
+    Ok((pairs, stale))
 }
 
 /// [`files`] comparing unmerged paths' conflict `stage` (1 base, 2 ours,
@@ -885,25 +888,27 @@ pub fn files_stage(
     skip_deleted: bool,
     stage: usize,
 ) -> Result<Vec<Pair>, Die> {
-    files_impl(index, ps, wt, skip_deleted, stage, &mut true)
+    files_impl(index, ps, wt, skip_deleted, stage, &mut None)
 }
 
-/// [`files_stage`]; clears `fresh` unless the stat data of the index is
-/// fresh (see [`files_with_freshness`]).
+/// [`files_stage`]; adds the paths that may need a refresh to `stale`
+/// (see [`files_with_freshness`]).
 fn files_impl(
     index: &Index,
     ps: &Pathspec,
     wt: &WorkTree<'_>,
     skip_deleted: bool,
     stage: usize,
-    fresh: &mut bool,
+    stale: &mut Stale,
 ) -> Result<Vec<Pair>, Die> {
     let mut pairs = Vec::new();
     // Without a pathspec every file is looked at: their `lstat` data is
     // gathered up front on several threads, as git preloads the index.
     let checked = (wt.preload > 1 && ps.is_empty())
         .then(|| wt.checker.preload_checked(index.entries(), wt.preload));
-    *fresh &= checked.is_some();
+    if checked.is_none() {
+        *stale = None;
+    }
     let (preloaded, clean) = match checked {
         Some((pre, clean)) => (Some(pre), Some(clean)),
         None => (None, None),
@@ -916,11 +921,18 @@ fn files_impl(
     for ip in paths {
         if let (Some(e), Some(pre)) = (ip.stage0, &preloaded) {
             if wt.stat_unchanged(e, pre[ip.pos0].as_ref()) {
-                *fresh &= wt.refresh_free(e);
+                if let Some(stale) = stale.as_mut().filter(|_| !wt.refresh_free(e)) {
+                    stale.push(ip.path.to_vec());
+                }
                 continue;
             }
-            // A refresh leaves these alone.
-            *fresh &= e.flags.intent_to_add || e.mode.is_gitlink();
+            // A refresh leaves the others alone.
+            if let Some(stale) = stale
+                .as_mut()
+                .filter(|_| !(e.flags.intent_to_add || e.mode.is_gitlink()))
+            {
+                stale.push(ip.path.to_vec());
+            }
         }
         let path = ip.path.to_vec();
         if let Some(e) = ip.stage0 {

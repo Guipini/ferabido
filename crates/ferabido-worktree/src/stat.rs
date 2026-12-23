@@ -1158,6 +1158,90 @@ pub fn smudge_racy_entries_with(
     Ok(smudge.len())
 }
 
+/// The fewest files looked at in a directory for which it is listed.
+#[cfg(windows)]
+const LISTED_FROM: usize = 3;
+
+/// The stat data of many files, taken from listings of their directories.
+/// Windows needs a file opened and closed for its `lstat`, but a listing
+/// holds the size and times of every file; git's `core.fscache` (on by
+/// default) reads them there too.
+#[cfg(windows)]
+struct Listings<'a> {
+    root: &'a Path,
+    /// By directory (empty or ending in `/`): how many files are looked at.
+    wanted: HashMap<&'a [u8], usize>,
+    read: HashMap<&'a [u8], HashMap<String, FileStat>>,
+}
+
+#[cfg(windows)]
+impl<'a> Listings<'a> {
+    fn new(root: &'a Path, entries: &'a [Entry]) -> Listings<'a> {
+        let mut wanted = HashMap::new();
+        for e in entries {
+            if !e.flags.skip_worktree && !e.mode.is_dir() {
+                *wanted.entry(split_dir(e.path()).0).or_default() += 1;
+            }
+        }
+        Listings {
+            root,
+            wanted,
+            read: HashMap::new(),
+        }
+    }
+
+    /// The data of a regular file whose directory is listed and holds a
+    /// name spelled exactly so; `None` leaves the answer to `lstat`.
+    fn stat(&mut self, path: &'a [u8]) -> Option<FileStat> {
+        let (dir, name) = split_dir(path);
+        let wanted = *self.wanted.get(dir)?;
+        if wanted < LISTED_FROM {
+            return None;
+        }
+        let root = self.root;
+        let files = self
+            .read
+            .entry(dir)
+            .or_insert_with(|| list_files(&os::join(root, dir), wanted).unwrap_or_default());
+        files.get(std::str::from_utf8(name).ok()?).copied()
+    }
+}
+
+/// `path` as its directory (empty or ending in `/`) and its name.
+#[cfg(windows)]
+fn split_dir(path: &[u8]) -> (&[u8], &[u8]) {
+    path.split_at(path.iter().rposition(|&b| b == b'/').map_or(0, |i| i + 1))
+}
+
+/// The regular files of the directory `dir`; `None` when it cannot be
+/// read, or holds so much more than the `wanted` files that looking at
+/// those one by one is faster, or when a path in it may be too long.
+#[cfg(windows)]
+fn list_files(dir: &Path, wanted: usize) -> Option<HashMap<String, FileStat>> {
+    use ferabido_fs::longpath;
+    let length = longpath::absolute_len(dir);
+    let most = 1000 + 50 * wanted;
+    let mut files = HashMap::new();
+    for (n, e) in std::fs::read_dir(dir).ok()?.enumerate() {
+        if n >= most {
+            return None;
+        }
+        let e = e.ok()?;
+        let Ok(name) = e.file_name().into_string() else {
+            continue;
+        };
+        let units = length + 1 + name.encode_utf16().count();
+        if !longpath::long_paths() && longpath::exceeds(longpath::Call::Stat, units) {
+            continue;
+        }
+        let meta = e.metadata().ok()?;
+        if meta.file_type().is_file() {
+            files.insert(name, FileStat::from_metadata(&meta));
+        }
+    }
+    Some(files)
+}
+
 /// [`Checker::preload`] apart from its checker ([`Checker::preloader`]).
 #[derive(Clone, Copy, Debug)]
 pub struct Preloader<'a> {
@@ -1191,6 +1275,8 @@ impl Preloader<'_> {
         let (opts, mtime) = (self.opts, self.index_mtime);
         let run = move |chunk: &[Entry], out: &mut [Option<FileStat>], clean: &mut [bool]| {
             let mut cache = Vec::new();
+            #[cfg(windows)]
+            let mut listings = Listings::new(self.root, chunk);
             let is_real_dir =
                 |rel: &[u8]| root.lstat(rel).is_ok_and(|m| m.is_some_and(|m| m.is_dir()));
             for ((e, slot), clean) in chunk.iter().zip(out).zip(clean) {
@@ -1204,7 +1290,11 @@ impl Preloader<'_> {
                     continue;
                 }
                 if !beyond_symlink(e.path(), &mut cache, is_real_dir) {
-                    *slot = root.lstat(e.path()).ok().flatten();
+                    #[cfg(windows)]
+                    let listed = listings.stat(e.path());
+                    #[cfg(not(windows))]
+                    let listed = None;
+                    *slot = listed.or_else(|| root.lstat(e.path()).ok().flatten());
                     if let Some(fs) = slot {
                         *clean = e.stage().get() == 0
                             && !e.flags.intent_to_add
