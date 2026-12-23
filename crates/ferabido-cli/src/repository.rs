@@ -303,10 +303,7 @@ impl Repo {
         let Some(setup) = repo::setup_gently(ctx)? else {
             return Ok(None);
         };
-        let repo = Repo::wrap(repo_objects::Repo::open(ctx, setup)?);
-        crate::odb_env::remember_sets(repo.pack_sets());
-        crate::sparse_index::install(&repo);
-        Ok(Some(repo))
+        Repo::from_setup(ctx, setup).map(Some)
     }
 
     fn wrap(inner: repo_objects::Repo) -> Repo {

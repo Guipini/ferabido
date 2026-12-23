@@ -340,7 +340,7 @@ fn textconv(repo: &mut Repo, name: &str, path: Option<&str>) -> CmdResult {
     if let Some(cmd) = cmd {
         // The filter reads the work tree form (line endings, smudge).
         let text = conv.to_worktree(path.as_bytes(), &oid, data);
-        data = crate::diff::driver::run_textconv(&cmd, &text)
+        data = crate::diff::driver::run_textconv(&cmd, &text, path.as_bytes())
             .map_err(|()| Die::Fatal(msg::textconv_failed(name)))?;
     }
     let mut out = std::io::stdout().lock();
@@ -1179,7 +1179,7 @@ fn show_object(
                 match cmd {
                     Some(cmd) => {
                         let text = conv.to_worktree(req.rest, real, raw);
-                        match crate::diff::driver::run_textconv(&cmd, &text) {
+                        match crate::diff::driver::run_textconv(&cmd, &text, req.rest) {
                             Ok(t) => Some(t),
                             Err(()) => {
                                 out.put(&line);

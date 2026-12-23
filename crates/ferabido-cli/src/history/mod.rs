@@ -3315,7 +3315,7 @@ fn textconv_blob(p: &Printer<'_, '_>, name: &str, data: Vec<u8>) -> Result<Vec<u
         _ => None,
     };
     match cmd {
-        Some(cmd) => crate::diff::driver::run_textconv(&cmd, &data)
+        Some(cmd) => crate::diff::driver::run_textconv(&cmd, &data, path.as_bytes())
             .map_err(|()| Die::Fatal(crate::messages::cat_file::textconv_failed(name))),
         None => Ok(data),
     }

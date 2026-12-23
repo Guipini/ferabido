@@ -34,6 +34,7 @@ impl Drivers {
 
 /// Run textconv program `cmd` on `data` (written to a temporary file
 /// whose name is the program's argument).
-pub fn run_textconv(cmd: &str, data: &[u8]) -> Result<Vec<u8>, ()> {
-    shared::run_textconv(cmd, data, &std::env::temp_dir()).map_err(|_| ())
+pub fn run_textconv(cmd: &str, data: &[u8], path: &[u8]) -> Result<Vec<u8>, ()> {
+    let env = ferabido_config::ChildEnv::inherit();
+    shared::run_textconv_named(cmd, data, path, &std::env::temp_dir(), &env).map_err(|_| ())
 }

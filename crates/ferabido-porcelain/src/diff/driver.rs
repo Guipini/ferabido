@@ -247,7 +247,23 @@ pub fn run_textconv_with(
     tmp_dir: &Path,
     env: &ferabido_config::ChildEnv,
 ) -> Result<Vec<u8>, TextconvFailed> {
-    let tmp = BlobFile::new(data, b"", tmp_dir).map_err(|_| TextconvFailed)?;
+    run_textconv_named(cmd, data, b"", tmp_dir, env)
+}
+
+/// [`run_textconv_with`] for the contents of `path`: the temporary file
+/// has its last component as name, as git's has, for a program that looks
+/// at the extension.
+///
+/// # Errors
+/// As [`run_textconv`].
+pub fn run_textconv_named(
+    cmd: &str,
+    data: &[u8],
+    path: &[u8],
+    tmp_dir: &Path,
+    env: &ferabido_config::ChildEnv,
+) -> Result<Vec<u8>, TextconvFailed> {
+    let tmp = BlobFile::new(data, path, tmp_dir).map_err(|_| TextconvFailed)?;
     let mut command = ferabido_ident::editor::shell_command(cmd, &[tmp.path.as_os_str()]);
     env.apply(&mut command);
     let out = command.stdin(std::process::Stdio::null()).output();

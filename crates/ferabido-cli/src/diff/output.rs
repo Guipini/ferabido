@@ -1110,7 +1110,7 @@ impl<'a> Output<'a> {
                 .ok()
                 .and_then(|a| a.textconv().map(str::to_owned))
             {
-                Some(cmd) => super::driver::run_textconv(&cmd, &data).unwrap_or_else(|()| {
+                Some(cmd) => super::driver::run_textconv(&cmd, &data, &s.path).unwrap_or_else(|()| {
                     conv_failed.set(true);
                     Vec::new()
                 }),
@@ -1964,7 +1964,7 @@ impl Output<'_> {
         let attr = self.diff_attr(path)?;
         if self.textconv {
             if let Some(cmd) = attr.textconv() {
-                if let Ok(conv) = super::driver::run_textconv(cmd, &data) {
+                if let Ok(conv) = super::driver::run_textconv(cmd, &data, path) {
                     return Ok((conv, Some(false)));
                 }
             }
@@ -2034,7 +2034,7 @@ impl Output<'_> {
                 return Ok(());
             }
         }
-        match super::driver::run_textconv(cmd, &l.data) {
+        match super::driver::run_textconv(cmd, &l.data, path) {
             Ok(conv) => {
                 if let Some((repo, name)) = cache {
                     if let Some(c) = self.textconv_caches.borrow_mut().get_mut(name) {
