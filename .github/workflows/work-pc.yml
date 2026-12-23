@@ -1,0 +1,41 @@
+name: work-pc
+
+# Builds the Windows program for our own use and keeps it with the run: no release.
+on:
+  push:
+    branches: [work-pc]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.100.1
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - name: Build
+        shell: bash
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --locked -p ferabido
+      - name: Checksum
+        shell: bash
+        run: |
+          mkdir dist
+          cp target/release/ferabido.exe dist/
+          cd dist
+          ./ferabido.exe --version
+          sha256sum ferabido.exe | tee ferabido.exe.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ferabido-windows
+          path: dist/
+          if-no-files-found: error
